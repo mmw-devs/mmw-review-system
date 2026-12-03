@@ -9,99 +9,33 @@ permissions:
   pull-requests: write
   issues: write
 
+concurrency:
+  group: branch-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   branch-policy:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Validate source branch, target branch and changed paths
+      # Run the exact trusted workflow revision, never the pull request's code.
+      - name: Check out trusted policy
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Validate author, branches and changed paths
         uses: actions/github-script@v7
+        env:
+          TEAM_READ_TOKEN: ${{ secrets.PROJECT_TOKEN }}
         with:
           script: |
-            const { owner, repo } = context.repo;
-            const pr = context.payload.pull_request;
-            const head = pr.head.ref;
-            const base = pr.base.ref;
-
-            async function closeWithReason(body) {
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: pr.number,
-                body,
-              });
-              await github.rest.pulls.update({
-                owner,
-                repo,
-                pull_number: pr.number,
-                state: 'closed',
-              });
-            }
-
-            if (pr.head.repo.full_name !== `${owner}/${repo}`) {
-              await closeWithReason(
-                '此 PR 来自 fork，不符合仓库的分支约定，已自动关闭。请由仓库内有写权限的成员从仓库内分支提交。'
-              );
-              core.setFailed('fork pull requests are not accepted');
-              return;
-            }
-
-            const files = await github.paginate(github.rest.pulls.listFiles, {
-              owner,
-              repo,
-              pull_number: pr.number,
-              per_page: 100,
-            });
-            if (files.length >= 3000) {
-              await closeWithReason(
-                '此 PR 修改的文件过多，无法可靠校验内容与开发文件的边界，已自动关闭。请拆分为更小的 PR。'
-              );
-              core.setFailed('too many changed files');
-              return;
-            }
-
-            const paths = files.map((file) => file.filename);
-            const isContentPath = (path) => path === 'content' || path.startsWith('content/');
-            const hasContent = paths.some(isContentPath);
-            const allContent = paths.every(isContentPath);
-
-            let kind = null;
-            if (head.startsWith('content/')) {
-              kind = 'content';
-            } else if (/^(feat|fix|chore|agent)\//.test(head)) {
-              kind = 'dev';
-            }
-
-            const errors = [];
-            if (!kind) {
-              errors.push(
-                `分支名 \`${head}\` 不符合约定：内容分支用 \`content/*\`，开发分支用 \`feat/*\`、\`fix/*\`、\`chore/*\` 或 \`agent/*\`。`
-              );
-            }
-            if (kind === 'content' && base !== 'lane/content') {
-              errors.push(`内容 PR 的目标分支必须是 \`lane/content\`，当前是 \`${base}\`。`);
-            }
-            if (kind === 'dev' && base !== 'lane/dev') {
-              errors.push(`开发 PR 的目标分支必须是 \`lane/dev\`，当前是 \`${base}\`。`);
-            }
-            if (kind === 'content' && !allContent) {
-              errors.push('内容 PR 只能修改 `content/` 下的文件。');
-            }
-            if (kind === 'dev' && hasContent) {
-              errors.push('开发 PR 不能修改 `content/` 下的文件。');
-            }
-
-            if (errors.length === 0) {
-              core.info(`branch-policy ok: ${head} -> ${base}`);
-              return;
-            }
-
-            await closeWithReason(
-              [
-                '此 PR 不符合仓库的分支与内容约定，已自动关闭。',
-                '',
-                ...errors.map((error) => `- ${error}`),
-                '',
-                '请按 README 的分支模型重新提交。',
-              ].join('\n')
+            const { enforceBranchPolicy } = require(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/branch-policy.js`
             );
-            core.setFailed(errors.join('; '));
+            await enforceBranchPolicy({
+              github,
+              context,
+              core,
+              teamToken: process.env.TEAM_READ_TOKEN,
+            });

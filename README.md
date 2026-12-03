@@ -8,18 +8,18 @@
 
 ## 当前状态
 
-仓库处于重构起点。当前只有项目说明、协作边界、忽略规则和 `content/` 目录占位；业务代码、内容 schema、CI/CD workflow 都还没有落地。
+仓库处于重构起点。当前只有项目说明、协作边界、忽略规则、`content/` 目录占位，以及分支治理所需的 `branch-policy`、`promote-main` 两个 workflow。业务代码、内容 schema、构建和发布流水线还没有落地。
 
-下面描述的是目标模型，不是已经实现的能力。
+分支治理已经生效；目标流程中的“内容校验、构建、发布”仍是目标模型，不是已实现的能力。
 
 ## 目标流程
 
 1. **内容 PR**：审核团队成员或内容 app 从 `content/*` 分支提交，目标分支是 `content-lane`；只能修改 `content/**`；由 `review-team` 审核合并。
 2. **开发 PR**：开发者从 `feat/*`、`fix/*`、`chore/*`、`agent/*` 分支提交，目标分支是 `dev`；不能修改 `content/**`；由 `dev-team` 审核合并。
-3. **晋级**：promotion bot 在 lane CI 通过后，把 `dev` 或 `content-lane` 合并到 `main`。
+3. **晋级**：lane 的 required check 通过后，`promote-main` 把 `dev` 或 `content-lane` 合并到 `main`；`main` 只接受 promotion deploy key 的更新。
 4. **发布**：GitHub Actions 在 `main` 上校验内容、构建产物并发布。
 
-来源分支或目标分支不符合约定的 PR，由 `branch-policy` 检查关闭。`branch-policy`、promotion bot 和发布流水线都还没有实现。
+来源分支、目标分支或改动路径不符合约定的 PR，由 `branch-policy` 检查关闭。`branch-policy` 和 promotion bot 已实现；发布流水线尚未实现。
 
 ## 分支模型
 
@@ -35,7 +35,7 @@
 - `content/*`：从 `content-lane` 切出，PR 目标为 `content-lane`。
 - `main` 不接受人工 PR。
 
-分支保护、ruleset、CODEOWNERS 和 `branch-policy` 尚在配置中。在保护生效前，仍按上面的约定操作。
+`dev` 和 `content-lane` 已启用分支保护：必需 `branch-policy` 检查、1 个批准、code owner review、只允许对应团队合并。`main` 由 ruleset `main-promotion-only` 限制为只允许 promotion deploy key 更新。`CODEOWNERS` 已生效。
 
 ## 内容与开发分离
 
@@ -51,7 +51,8 @@
 | `src/` | 校验、构建、发布等业务代码；待创建 |
 | `schemas/` | 内容格式契约；待创建 |
 | `tests/` | 自动化测试；待创建 |
-| `.github/workflows/` | CI、branch-policy、promotion、发布流水线；待创建 |
+| `.github/workflows/` | `branch-policy`、`promote-main` 已存在；业务 CI 和发布流水线待创建 |
+| `.github/CODEOWNERS` | 内容目录归 `review-team`，其余归 `dev-team` |
 | `docs/` | 设计文档；待创建 |
 | `privacy/` | 开发者本地隐私信息，Git 忽略；不随仓库分发 |
 | `AGENTS.md` | 人类与自动化代理的操作边界 |
@@ -63,7 +64,9 @@
 - 两个团队都不应拥有仓库 Admin 权限；Admin 可以绕过受保护分支限制。
 - `main` 的写入权限只给 promotion bot。
 
-`review-team` 和 promotion bot 尚未创建。
+`review-team` 已创建，但目前只有 `weunimix` 一名成员；内容 PR 要满足“1 个批准 + code owner review”，还需要至少再加入一名审核人。promotion bot 使用仓库 deploy key `promotion-bot`（只用于 `promote-main` 写 `main`），密钥保存在 Actions secret `PROMOTE_DEPLOY_KEY`。
+
+`main` 的 ruleset 只允许这个 deploy key 更新；管理员也不能直接 push。promotion 的端到端验证以 Actions 运行记录为准。
 
 ## 本地开发
 

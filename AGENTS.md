@@ -44,8 +44,8 @@
 当前（迁移前）可用的命令：
 
 ```bash
-npm test                 # 转换器 + H5 服务测试
-node tests/deployment.test.py   # 部署脚本离线测试，需要 python3
+npm test                        # 转换器 + H5 服务测试
+python3 tests/deployment.test.py  # 部署脚本离线测试
 npm start                # 启动旧 H5 服务，需要 .env.local
 npm run convert          # 旧 CLI 转换入口
 ```

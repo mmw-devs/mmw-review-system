@@ -224,17 +224,21 @@ Closes #<编号>
 仓库中与看板相关的自动化：
 
 - `branch-policy`：校验分支名、目标分支、改动路径和 fork PR；
-- `promote-main`：lane PR 合并后，把 lane 推进 `main`。
+- `promote-main`：lane PR 合并后，把 lane 推进 `main`；
+- `project-sync`：把 Issue/PR 加入 Project，并按事件设置 Status、Area、Lane。
 
-看板侧建议的自动化（未实现前以手工为准）：
+`project-sync` 使用 Actions secret `PROJECT_TOKEN`。这个 token 只需要 `project` 和 `read:org` 权限，不需要仓库写权限。事件对应关系：
 
-- 新 Issue/PR 自动加入项目；
-- PR 打开后把 Status 设为 `审核中`；
-- PR 合并进 lane 后设为 `待晋级`；
-- promotion 成功后设为 `已完成`；
-- promotion 失败后设为 `阻塞` 并链接失败的 run。
+- Issue `opened` / `reopened` → `待处理`；`closed` → `已完成`；
+- PR `opened` / `reopened` / `ready_for_review` → `审核中`；`converted_to_draft` → `进行中`；
+- PR 关闭但未合并 → `待处理`；
+- PR 合并进 `lane/dev` 或 `lane/content` → `待晋级`；
+- promotion 的合并步骤成功 → `已完成`；
+- promotion 的合并步骤失败 → `阻塞`；更早的 checkout/配钥匙失败不会改状态。
 
-在自定义自动化落地前，不要假设看板会自动变；状态由负责人手工维护。
+按 PR 的目标分支自动填 Area 和 Lane：`lane/dev` → Area 开发、Lane lane/dev；`lane/content` → Area 内容、Lane lane/content。
+
+不自动填的字段：Kind、Priority、Size；这些由负责人手工设置。自动状态更新失败不会阻塞合并（`continue-on-error`），以 Actions 日志为准；需要看板状态绝对准确时，负责人仍应复核。
 
 ## 11. 看板卫生
 

@@ -8,7 +8,7 @@
 
 ## 当前状态
 
-仓库处于重构起点。当前只有项目说明、协作边界、忽略规则、`content/` 目录占位，以及分支治理所需的 `branch-policy`、`promote-main` 两个 workflow。业务代码、内容 schema、构建和发布流水线还没有落地。
+仓库处于重构起点。当前只有项目说明、协作边界、忽略规则、`content/` 目录占位，以及分支治理和看板自动化所需的 `branch-policy`、`promote-main`、`project-sync` 三个 workflow。业务代码、内容 schema、构建和发布流水线还没有落地。
 
 分支治理已经生效；目标流程中的“内容校验、构建、发布”仍是目标模型，不是已实现的能力。
 
@@ -53,11 +53,19 @@
 | `src/` | 校验、构建、发布等业务代码；待创建 |
 | `schemas/` | 内容格式契约；待创建 |
 | `tests/` | 自动化测试；待创建 |
-| `.github/workflows/` | `branch-policy`、`promote-main` 已存在；业务 CI 和发布流水线待创建 |
+| `.github/workflows/` | `branch-policy`、`promote-main`、`project-sync` 已存在；业务 CI 和发布流水线待创建 |
+| `.github/scripts/` | 看板同步等自动化脚本 |
 | `.github/CODEOWNERS` | 内容目录归 `review-team`，其余归 `dev-team` |
 | `docs/` | 长期有效的客观项目文档，例如架构、契约和设计决策；禁止放临时日志或进度报告 |
 | `privacy/` | 开发者本地隐私信息，Git 忽略；不随仓库分发 |
 | `AGENTS.md` | 人类与自动化代理的操作边界 |
+
+## 看板
+
+- 项目：[mmw-review-system 看板](https://github.com/orgs/mmw-devs/projects/5)
+- 字段和卡片规范见 [`docs/board-card-spec.md`](docs/board-card-spec.md)。
+- `project-sync` 自动把 Issue/PR 加入看板，并按事件设置 Status、Area、Lane；依赖 Actions secret `PROJECT_TOKEN`（只需 `project` 和 `read:org` 权限）。
+- Kind、Priority、Size 需要人工填写；看板视图的 group-by 需要在 GitHub UI 里设置一次。
 
 ## 团队与权限
 

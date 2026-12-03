@@ -22,23 +22,37 @@
 
 一个 PR 只能属于一类。内容 PR 不修改 `content/` 以外的文件；开发 PR 不修改 `content/` 下的文件。两类 PR 使用不同的目标分支。
 
+### 2.1 文档与日志的时效性边界
+
+- 禁止把带时效性的、临时性的文档、日志提交到 GitHub。包括但不限于：运行日志、调试记录、一次性排查笔记、按日期命名的进度或状态报告、会议速记、临时方案草稿、生成的报告或截图。
+- `docs/` 只存放真实的、客观的、对项目本身的描述性文档，例如架构说明、模块职责、接口或数据契约、长期有效的设计决策。文档必须能脱离某次会话独立成立，不依赖“今天”“本周”“刚才”这类时间上下文。
+- 需要保留临时信息时，放在 PR 描述或评论、issue、Actions 日志或本地 `privacy/`，不要写进 `docs/` 或任何被跟踪目录。
+- 无法判断是否长期有效时，先不要提交；在 PR 中说明，由维护者决定是否沉淀为正式文档。
+
+### 2.2 PR 语言
+
+- 所有 PR 的标题、描述和讨论必须使用中文。代码、命令、日志、文件路径和标识符可以保留英文。
+- 不要使用英文标题或中英混排的模板句；中文表达不清时，可以在括号内保留必要的英文术语。
+
 ## 3. 分支与合并（目标模型）
 
-`dev` 和 `content-lane` 已启用分支保护：必需 `branch-policy` 检查、1 个批准、code owner review、只允许对应团队合并。`main` 由 ruleset `main-promotion-only` 限制为只允许 promotion deploy key 更新；管理员也不能直接 push。`CODEOWNERS` 已生效。
+`lane/dev` 和 `lane/content` 已启用分支保护：必需 `branch-policy` 检查、1 个批准、code owner review、只允许对应团队合并。`main` 由 ruleset `main-promotion-only` 限制为只允许 promotion deploy key 更新；管理员也不能直接 push。`CODEOWNERS` 已生效。
+
+长期分支统一放在 `lane/` 下，`main` 是唯一的主干；短分支按改动类型加前缀。这样长期分支和短分支各有稳定前缀，不会互相混淆。
 
 | 分支 | 用途 | 谁可以合并 |
 | --- | --- | --- |
 | `main` | 稳定合集，只由 promotion bot 更新 | 只有 promotion bot |
-| `dev` | 开发集成分支（开发 lane） | `dev-team` |
-| `content-lane` | 内容集成分支（内容 lane） | `review-team` |
+| `lane/dev` | 开发集成分支（开发 lane） | `dev-team` |
+| `lane/content` | 内容集成分支（内容 lane） | `review-team` |
 
 短分支：
 
-- `feat/*`、`fix/*`、`chore/*`、`agent/*` 从 `dev` 切出，PR 目标为 `dev`。
-- `content/*` 从 `content-lane` 切出，PR 目标为 `content-lane`。
+- `feat/*`、`fix/*`、`chore/*`、`agent/*` 从 `lane/dev` 切出，PR 目标为 `lane/dev`。
+- `content/*` 从 `lane/content` 切出，PR 目标为 `lane/content`。
 - 其他分支名、错误的目标分支或越界改动，由 `branch-policy` 检查拒绝并关闭 PR；该检查已生效。
 
-不要直接 push `main`。不要绕过 PR 往 `dev` 或 `content-lane` 推。不要修改分支保护、ruleset 或 CODEOWNERS 来放宽权限；这类改动先提 issue 或找仓库管理员。
+不要直接 push `main`。不要绕过 PR 往 `lane/dev` 或 `lane/content` 推。不要修改分支保护、ruleset 或 CODEOWNERS 来放宽权限；这类改动先提 issue 或找仓库管理员。
 
 `review-team` 已创建（当前只有 `weunimix` 一名成员，内容 PR 还需要另一名审核人才能满足批准要求）；`branch-policy` 和 `promote-main` 已实现。不要把它们写成“已经完成端到端验证”或“已经发布”。
 
@@ -80,6 +94,8 @@
 - 不要把旧仓库的实现文件、文档或部署配置搬回本仓库。
 - 不要伪造命令输出、测试结果或“已部署/已生效”的结论。未执行的只能写“待执行”。
 - 不要为了让检查通过而删除测试、放宽校验或修改忽略规则。
+- 不要把带时效性的临时文档、运行日志、调试记录或进度报告提交到 GitHub；`docs/` 只放长期有效的客观项目文档。
+- PR 的标题、描述和讨论必须使用中文；不要用英文标题代替。
 - 不要读取、复制、上传或总结 `privacy/` 的内容。
 - 不要创建或修改 `main` 的写入权限、分支保护或 promotion bot，除非任务明确要求。
 

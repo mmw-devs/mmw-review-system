@@ -10,7 +10,7 @@
 
 - 旧实现是基于飞书 H5 应用的审核服务，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。
 - 本仓库不继承旧实现的代码、文档和部署配置。
-- 当前只有 README、AGENTS.md、`.gitignore` 和 `content/` 占位，没有可运行业务代码，也没有 CI/CD workflow。
+- 当前只有 README、AGENTS.md、`.gitignore`、`content/` 占位，以及 `branch-policy`、`promote-main` 两个治理 workflow；没有可运行业务代码，也没有业务 CI 或发布流水线。
 - 不要把旧仓库的文件直接复制进来。需要复用某段设计或文档时，先说明来源、复用范围和改造方案，作为一个独立变更提交。
 
 ## 2. 内容与开发分离
@@ -24,7 +24,7 @@
 
 ## 3. 分支与合并（目标模型）
 
-分支保护、ruleset、CODEOWNERS 和 `branch-policy` 尚在配置中。在保护生效前，仍按下面的约定操作，不要因为“还没拦住”就直接推 `main`。
+`dev` 和 `content-lane` 已启用分支保护：必需 `branch-policy` 检查、1 个批准、code owner review、只允许对应团队合并。`main` 由 ruleset `main-promotion-only` 限制为只允许 promotion deploy key 更新；管理员也不能直接 push。`CODEOWNERS` 已生效。
 
 | 分支 | 用途 | 谁可以合并 |
 | --- | --- | --- |
@@ -36,11 +36,11 @@
 
 - `feat/*`、`fix/*`、`chore/*`、`agent/*` 从 `dev` 切出，PR 目标为 `dev`。
 - `content/*` 从 `content-lane` 切出，PR 目标为 `content-lane`。
-- 其他分支名或错误的目标分支，目标上由 `branch-policy` 检查拒绝并关闭 PR；该检查尚待实现。
+- 其他分支名、错误的目标分支或越界改动，由 `branch-policy` 检查拒绝并关闭 PR；该检查已生效。
 
 不要直接 push `main`。不要绕过 PR 往 `dev` 或 `content-lane` 推。不要修改分支保护、ruleset 或 CODEOWNERS 来放宽权限；这类改动先提 issue 或找仓库管理员。
 
-`review-team`、promotion bot 和 `branch-policy` 都还没有创建或实现。不要把它们写成已经生效。
+`review-team` 已创建（当前只有 `weunimix` 一名成员，内容 PR 还需要另一名审核人才能满足批准要求）；`branch-policy` 和 `promote-main` 已实现。不要把它们写成“已经完成端到端验证”或“已经发布”。
 
 ## 4. 本地开发
 

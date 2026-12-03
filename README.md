@@ -16,7 +16,7 @@
 
 1. **内容 PR**：审核团队成员或内容 app 从 `content/*` 分支提交，目标分支是 `content-lane`；只能修改 `content/**`；由 `review-team` 审核合并。
 2. **开发 PR**：开发者从 `feat/*`、`fix/*`、`chore/*`、`agent/*` 分支提交，目标分支是 `dev`；不能修改 `content/**`；由 `dev-team` 审核合并。
-3. **晋级**：lane 的 required check 通过后，`promote-main` 把 `dev` 或 `content-lane` 合并到 `main`；`main` 只接受 promotion deploy key 的更新。
+3. **晋级**：lane PR 合并后，`promote-main` 把 `dev` 或 `content-lane` 合并到 `main`；触发事件是 `pull_request_target: closed`，只有 `merged == true` 才执行；`main` 只接受 promotion deploy key 的更新。
 4. **发布**：GitHub Actions 在 `main` 上校验内容、构建产物并发布。
 
 来源分支、目标分支或改动路径不符合约定的 PR，由 `branch-policy` 检查关闭。`branch-policy` 和 promotion bot 已实现；发布流水线尚未实现。

@@ -1,0 +1,54 @@
+name: promote-main
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches:
+      - lane/dev
+      - lane/content
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: Lane to promote
+        required: true
+        type: choice
+        options:
+          - lane/dev
+          - lane/content
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-main
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure SSH deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.PROMOTE_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          git remote set-url origin git@github.com:mmw-devs/mmw-review-system.git
+      - name: Merge the lane into main
+        env:
+          LANE: ${{ github.event.pull_request.base.ref || github.event.inputs.lane }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$LANE"
+          git merge --no-ff "origin/$LANE" -m "promote: merge $LANE into main"
+          GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes' git push origin HEAD:main

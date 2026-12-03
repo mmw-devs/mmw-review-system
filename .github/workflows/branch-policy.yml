@@ -77,11 +77,11 @@ jobs:
                 `分支名 \`${head}\` 不符合约定：内容分支用 \`content/*\`，开发分支用 \`feat/*\`、\`fix/*\`、\`chore/*\` 或 \`agent/*\`。`
               );
             }
-            if (kind === 'content' && base !== 'content-lane') {
-              errors.push(`内容 PR 的目标分支必须是 \`content-lane\`，当前是 \`${base}\`。`);
+            if (kind === 'content' && base !== 'lane/content') {
+              errors.push(`内容 PR 的目标分支必须是 \`lane/content\`，当前是 \`${base}\`。`);
             }
-            if (kind === 'dev' && base !== 'dev') {
-              errors.push(`开发 PR 的目标分支必须是 \`dev\`，当前是 \`${base}\`。`);
+            if (kind === 'dev' && base !== 'lane/dev') {
+              errors.push(`开发 PR 的目标分支必须是 \`lane/dev\`，当前是 \`${base}\`。`);
             }
             if (kind === 'content' && !allContent) {
               errors.push('内容 PR 只能修改 `content/` 下的文件。');

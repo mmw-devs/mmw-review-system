@@ -10,7 +10,7 @@
 
 - 旧实现是基于飞书 H5 应用的审核服务，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。
 - 本仓库不继承旧实现的代码、文档和部署配置。
-- 当前只有 README、AGENTS.md、`.gitignore`、`content/` 占位，以及 `branch-policy`、`promote-main`、`project-sync` 三个治理 workflow；没有可运行业务代码，也没有业务 CI 或发布流水线。
+- 当前具备项目说明、`content/` 占位、分支与看板治理、投稿资格检查及少量权限策略回归；没有可运行业务代码，也没有业务 CI 或发布流水线。
 - 不要把旧仓库的文件直接复制进来。需要复用某段设计或文档时，先说明来源、复用范围和改造方案，作为一个独立变更提交。
 
 ## 2. 内容与开发分离
@@ -52,17 +52,20 @@
 - `content/*` 从 `lane/content` 切出，PR 目标为 `lane/content`。
 - 其他分支名、错误的目标分支或越界改动，由 `branch-policy` 检查拒绝并关闭 PR；该检查已生效。
 
+投稿资格与合并资格分开：`dev-team` 或 `review-team` 任一有效成员均可提交符合上述分支、路径约定的两类 PR；只有目标 lane 对应团队可以审核合并。没有有效团队身份的作者不能通过投稿检查；身份查询失败时检查失败但保留 PR。检查按 PR 作者数字用户 ID 判断，不按操作或重跑人员判断。详细边界见 [投稿、审核与合并权限](docs/branch-permissions.md)。
+
 不要直接 push `main`。不要绕过 PR 往 `lane/dev` 或 `lane/content` 推。不要修改分支保护、ruleset 或 CODEOWNERS 来放宽权限；这类改动先提 issue 或找仓库管理员。
 
 内容 PR 仍需作者之外的一名审核人；成员不足时按 bootstrap 例外处理。`branch-policy`、`promote-main` 和 `project-sync` 已实现。不要把它们写成“已经完成端到端验证”或“已经发布”。
 
 ## 4. 本地开发
 
-当前没有可运行的应用，也没有安装依赖、运行测试或构建的命令。
+当前没有可运行的业务应用，也没有业务依赖安装、业务测试或构建命令。权限 CI 有少量离线回归，可运行 `node --test tests/branch-policy.test.cjs`，无需安装依赖。
 
 - 目标运行时是 Node.js 24。
 - 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本。
 - 不要编造 `npm test`、`npm run build`、`npm run lint` 等命令，也不要把未配置的检查报告为通过。
+- 离线权限回归不等于真实团队、分支保护或多人合并流程验证；不可混淆。
 - 业务代码落地后，在本节补充真实命令。
 
 ## 5. `privacy/` 目录
@@ -104,3 +107,4 @@
 - [README](README.md)：项目目标、目标流程、分支模型和当前状态
 - [旧仓库归档](https://github.com/mmw-devs/mmw-review-system-archive)：飞书 H5 旧实现和旧文档，仅作历史参考
 - [content/README.md](content/README.md)：内容目录的当前占位说明
+- [投稿、审核与合并权限](docs/branch-permissions.md)：投稿资格、团队审核合并与检查边界

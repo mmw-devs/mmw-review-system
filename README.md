@@ -8,18 +8,18 @@
 
 ## 当前状态
 
-仓库处于重构起点。当前只有项目说明、协作边界、忽略规则、`content/` 目录占位，以及分支治理和看板自动化所需的 `branch-policy`、`promote-main`、`project-sync` 三个 workflow。业务代码、内容 schema、构建和发布流水线还没有落地。
+仓库处于重构起点。当前具备项目说明、协作边界、`content/` 目录占位、分支与看板治理，以及投稿资格检查和少量权限策略回归。业务代码、内容 schema、构建和发布流水线还没有落地。
 
 分支治理已经生效；目标流程中的“内容校验、构建、发布”仍是目标模型，不是已实现的能力。
 
 ## 目标流程
 
-1. **内容 PR**：审核团队成员或内容 app 从 `content/*` 分支提交，目标分支是 `lane/content`；只能修改 `content/**`；由 `review-team` 审核合并。
-2. **开发 PR**：开发者从 `feat/*`、`fix/*`、`chore/*`、`agent/*` 分支提交，目标分支是 `lane/dev`；不能修改 `content/**`；由 `dev-team` 审核合并。
+1. **内容 PR**：`dev-team` 或 `review-team` 有效成员从 `content/*` 分支提交，目标分支是 `lane/content`；只能修改 `content/**`；由 `review-team` 的非作者成员审核，仅该团队可合并。
+2. **开发 PR**：上述任一团队的有效成员从 `feat/*`、`fix/*`、`chore/*`、`agent/*` 分支提交，目标分支是 `lane/dev`；不能修改 `content/**`；由 `dev-team` 的非作者成员审核，仅该团队可合并。
 3. **晋级**：lane PR 合并后，`promote-main` 把 `lane/dev` 或 `lane/content` 合并到 `main`；触发事件是 `pull_request_target: closed`，只有 `merged == true` 才执行；`main` 只接受 promotion deploy key 的更新。
 4. **发布**：GitHub Actions 在 `main` 上校验内容、构建产物并发布。
 
-来源分支、目标分支或改动路径不符合约定的 PR，由 `branch-policy` 检查关闭。`branch-policy` 和 promotion bot 已实现；发布流水线尚未实现。
+无有效投稿团队身份，或来源分支、目标分支、改动路径不符合约定的 PR，由 `branch-policy` 检查关闭。团队身份暂时无法核实时，检查失败并保留 PR。`branch-policy` 和 promotion bot 已实现；发布流水线尚未实现。
 
 ## 分支模型
 
@@ -52,8 +52,8 @@
 | `content/` | 攻略内容及其引用的图片资源；当前为占位说明 |
 | `src/` | 校验、构建、发布等业务代码；待创建 |
 | `schemas/` | 内容格式契约；待创建 |
-| `tests/` | 自动化测试；待创建 |
-| `.github/workflows/` | `branch-policy`、`promote-main`、`project-sync` 已存在；业务 CI 和发布流水线待创建 |
+| `tests/` | 权限策略的离线回归；业务测试待补充 |
+| `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`promote-main`、`project-sync`；业务 CI 和发布流水线待创建 |
 | `.github/scripts/` | 看板同步等自动化脚本 |
 | `.github/CODEOWNERS` | 内容目录归 `review-team`，其余归 `dev-team` |
 | `docs/` | 长期有效的客观项目文档，例如架构、契约和设计决策；禁止放临时日志或进度报告 |
@@ -74,6 +74,8 @@
 - 两个团队都不应拥有仓库 Admin 权限；Admin 可以绕过受保护分支限制。
 - `main` 的写入权限只给 promotion bot。
 
+投稿资格与合并资格不同：开发组可以提交内容 PR，但不能合并内容 PR；审核组可以提交开发 PR，但不能合并开发 PR。团队身份检查使用 `PROJECT_TOKEN` 的组织成员读取权限，实际合并限制仍由 GitHub 分支保护执行。完整矩阵、凭证要求与检查边界见 [投稿、审核与合并权限](docs/branch-permissions.md)。
+
 ## 协作约定
 
 - 所有 PR 的标题、描述和讨论使用中文；代码、命令、日志、文件路径和标识符可以保留英文。
@@ -82,7 +84,13 @@
 
 ## 本地开发
 
-当前没有可运行的应用，也没有安装依赖或执行测试的命令。目标运行时是 Node.js 24；具体命令在业务代码落地后补充。
+当前没有可运行的业务应用或依赖安装命令。目标运行时是 Node.js 24；权限 CI 的少量离线回归可直接运行，无需安装依赖：
+
+```text
+node --test tests/branch-policy.test.cjs
+```
+
+该测试检查投稿策略及故障处理，不能代替真实账号的合并权限验收。业务测试、构建与发布命令仍待业务代码落地后补充。
 
 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本——它们不属于这个仓库。
 
@@ -95,4 +103,5 @@
 ## 文档
 
 - [AGENTS.md](AGENTS.md)：项目边界、分支约定、隐私处理和代理规则
+- [投稿、审核与合并权限](docs/branch-permissions.md)：团队权限矩阵、CI 与 GitHub 分支保护的职责
 - [旧仓库归档](https://github.com/mmw-devs/mmw-review-system-archive)：飞书 H5 旧实现和旧文档，仅作历史参考

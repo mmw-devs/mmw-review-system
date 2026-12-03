@@ -159,7 +159,7 @@ PR 合并进 lane 后，进入 `待晋级`，不是 `已完成`；promotion 成�
 
 - 分支从 `lane/content` 切出，命名 `content/<简短主题>`；
 - PR 目标必须是 `lane/content`；
-- 只能由 `review-team` 合并；`dev-team` 不处理内容 PR；
+- `dev-team`、`review-team` 任一有效成员都可投稿，但只能由 `review-team` 审核合并；开发组的投稿资格不授予内容审核、合并权限；
 - 内容 PR 只改 `content/`，改到其他路径会被 `branch-policy` 关闭；
 - 内容数据必须遵守 `content/` 下已经声明的格式；schema 落地后，内容工作项必须按 schema 校验，不能只靠人工目测。
 
@@ -234,9 +234,10 @@ Closes #<编号>
 
 ## 12. 自动化
 
-仓库中与看板相关的自动化：
+仓库中的协作自动化：
 
-- `branch-policy`：校验分支名、目标分支、改动路径和 fork PR；
+- `branch-policy`：校验 PR 作者的有效团队身份、分支名、目标分支、改动路径和 fork PR；团队查询失败时检查失败但保留 PR，详细边界见 [投稿、审核与合并权限](branch-permissions.md)；
+- `branch-policy-tests`：以只读权限执行少量离线策略回归，不接收组织成员读取 token，不代替真实账号的合并权限验收；
 - `promote-main`：lane PR 合并后，把 lane 推进 `main`；
 - `project-sync`：把 Issue/PR 加入 Project，并按事件设置 Status、Area、Lane。
 

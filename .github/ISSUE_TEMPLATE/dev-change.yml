@@ -55,7 +55,7 @@ body:
     attributes:
       label: 验证方式
       description: 命令、步骤或人工检查方法。
-      placeholder: 例如：node --test tests/branch-policy.test.cjs
+      placeholder: 例如：npm ci && npm run check
     validations:
       required: true
   - type: textarea

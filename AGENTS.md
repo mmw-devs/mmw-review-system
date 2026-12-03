@@ -10,7 +10,7 @@
 
 - 旧实现是基于飞书 H5 应用的审核服务，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。
 - 本仓库不继承旧实现的代码、文档和部署配置。
-- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、分支清理配置及少量权限策略回归；没有可运行业务代码，也没有业务 CI 或发布流水线。
+- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化源码和离线回归；没有可运行业务代码，也没有业务 CI 或发布流水线。
 - 不要把旧仓库的文件直接复制进来。需要复用某段设计或文档时，先说明来源、复用范围和改造方案，作为一个独立变更提交。
 
 ## 2. 内容与开发分离
@@ -61,7 +61,7 @@
 
 ## 4. 本地开发
 
-当前没有可运行的业务应用，也没有业务依赖安装、业务测试或构建命令。权限 CI 有少量离线回归，可运行 `node --test tests/branch-policy.test.cjs tests/branch-cleanup.test.cjs`，无需安装依赖。
+当前没有可运行的业务应用，也没有业务依赖安装、业务测试或构建命令。GitHub Actions 自动化使用 TypeScript；安装开发依赖后运行 `npm ci && npm run check`。`src/github/` 是源码，`.github/scripts/` 是 `npm run build` 生成的 Actions 入口，源码和产物必须一起提交。
 
 - 目标运行时是 Node.js 24。
 - 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本。
@@ -96,6 +96,7 @@
 - 不要直接 push `main`，不要绕过 PR 合并。
 - 不要把内容改动和开发改动混在同一个 PR。
 - 不要把旧仓库的实现文件、文档或部署配置搬回本仓库。
+- 不要手改 `.github/scripts/*.js`；它们是 `src/github/*.ts` 的构建产物，修改源码后运行 `npm run build`。
 - 不要伪造命令输出、测试结果或“已部署/已生效”的结论。未执行的只能写“待执行”。
 - 不要为了让检查通过而删除测试、放宽校验或修改忽略规则。
 - 不要把带时效性的临时文档、运行日志、调试记录或进度报告提交到 GitHub；`docs/` 只放长期有效的客观项目文档。

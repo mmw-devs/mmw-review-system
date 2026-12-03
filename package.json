@@ -1,0 +1,20 @@
+{
+  "name": "mmw-review-system",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MMW 攻略组攻略审核系统的 GitHub Actions 实现",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check": "npm run typecheck && npm run test && npm run build && git diff --exit-code -- .github/scripts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

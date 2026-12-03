@@ -1,14 +1,13 @@
-'use strict';
-
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { selectStaleBranches, cleanupStaleBranches } = require('../.github/scripts/branch-cleanup.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { cleanupStaleBranches, selectStaleBranches } from '../src/github/branch-cleanup';
+import type { Branch, OpenPullRequest } from '../src/github/types';
 
 const now = Date.parse('2026-12-04T00:00:00Z');
-const daysAgo = (days) => new Date(now - days * 24 * 60 * 60 * 1000).toISOString();
+const daysAgo = (days: number): string => new Date(now - days * 24 * 60 * 60 * 1000).toISOString();
 
 test('只选择超过期限、无 open PR、非 lane、未受保护且属于短分支前缀的分支', () => {
-  const branches = [
+  const branches: Branch[] = [
     { name: 'main', protected: true, lastCommitAt: daysAgo(365) },
     { name: 'lane/dev', protected: true, lastCommitAt: daysAgo(365) },
     { name: 'lane/old', protected: false, lastCommitAt: daysAgo(365) },
@@ -20,9 +19,10 @@ test('只选择超过期限、无 open PR、非 lane、未受保护且属于短�
     { name: 'release/old', protected: false, lastCommitAt: daysAgo(365) },
     { name: '', protected: false, lastCommitAt: daysAgo(365) },
   ];
+  const openPullRequests: OpenPullRequest[] = [{ head: { ref: 'fix/open-pr' } }];
   const selected = selectStaleBranches({
     branches,
-    openPullRequests: [{ head: { ref: 'fix/open-pr' } }],
+    openPullRequests,
     defaultBranch: 'main',
     now,
     staleDays: 30,
@@ -46,26 +46,27 @@ const oldSha = '1'.repeat(40);
 const newSha = '2'.repeat(40);
 
 // 所有 API 都是本地模拟，不读取凭据，也不调用 GitHub。
-function createHarness({
-  failAt,
-  afterCommitRead = () => {},
-  beforeBranchRead = () => {},
-  beforeFreshPrRead = () => {},
-  beforeDelete = () => {},
-  metadata = { node_id: 'repository-node-id', default_branch: 'main' },
-  freshPullRequests,
-  mutationResponse,
-} = {}) {
+function createHarness(options: any = {}) {
+  const {
+    failAt,
+    afterCommitRead = () => {},
+    beforeBranchRead = () => {},
+    beforeFreshPrRead = () => {},
+    beforeDelete = () => {},
+    metadata = { node_id: 'repository-node-id', default_branch: 'main' },
+    freshPullRequests,
+    mutationResponse,
+  } = options;
   const live = { sha: oldSha, protected: false, hasOpenPr: false };
-  const calls = [];
-  const mutations = [];
-  const deleted = [];
-  const warnings = [];
-  const fail = (step) => {
+  const calls: string[] = [];
+  const mutations: any[] = [];
+  const deleted: string[] = [];
+  const warnings: string[] = [];
+  const fail = (step: string): void => {
     calls.push(step);
     if (failAt === step) throw new Error('模拟 API 查询失败');
   };
-  const github = {
+  const github: any = {
     rest: {
       repos: {
         async get() {
@@ -73,13 +74,13 @@ function createHarness({
           return { data: metadata };
         },
         listBranches() {},
-        async getCommit({ ref }) {
+        async getCommit({ ref }: { ref: string }) {
           fail('commit');
           assert.equal(ref, oldSha);
           afterCommitRead(live);
           return { data: { commit: { committer: { date: daysAgo(31) } } } };
         },
-        async getBranch({ branch }) {
+        async getBranch({ branch }: { branch: string }) {
           fail('fresh-branch');
           assert.equal(branch, branchName);
           beforeBranchRead(live);
@@ -94,7 +95,7 @@ function createHarness({
         },
       },
     },
-    async paginate(method, parameters) {
+    async paginate(method: any, parameters: any) {
       assert.equal(parameters.per_page, 100);
       if (method === github.rest.repos.listBranches) {
         fail('branches');
@@ -112,7 +113,7 @@ function createHarness({
       if (freshPullRequests !== undefined) return freshPullRequests;
       return live.hasOpenPr ? [{ head: { ref: branchName } }] : [];
     },
-    async graphql(query, variables) {
+    async graphql(query: string, variables: any) {
       fail('conditional-delete');
       assert.match(query, /updateRefs\(input: \$input\)/);
       mutations.push(variables.input);
@@ -124,14 +125,14 @@ function createHarness({
       return { updateRefs: { clientMutationId: variables.input.clientMutationId } };
     },
   };
-  const core = { warning: (value) => warnings.push(value), info() {} };
-  const run = (options = {}) => cleanupStaleBranches({
+  const core: any = { warning: (value: string) => warnings.push(value), info() {} };
+  const run = (runOptions: any = {}) => cleanupStaleBranches({
     github,
-    context: { repo: { owner: 'mmw-devs', repo: 'mmw-review-system' } },
+    context: { repo: { owner: 'mmw-devs', repo: 'mmw-review-system' } } as any,
     core,
     now,
     dryRun: false,
-    ...options,
+    ...runOptions,
   });
   return { live, calls, mutations, deleted, warnings, run };
 }
@@ -156,26 +157,26 @@ test('正常清理先复核分支与最新 PR，再按候选 SHA 条件删除', 
 });
 
 test('快照后推送新提交，跳过已恢复活动的分支', async () => {
-  const harness = createHarness({ afterCommitRead: (live) => { live.sha = newSha; } });
+  const harness = createHarness({ afterCommitRead: (live: any) => { live.sha = newSha; } });
   assert.deepEqual(await harness.run(), { candidates: [branchName], deleted: [], skipped: [branchName] });
   assert.equal(harness.mutations.length, 0);
   assert.deepEqual(harness.deleted, []);
 });
 
 test('快照后新建 PR，最新查询发现后跳过分支', async () => {
-  const harness = createHarness({ beforeFreshPrRead: (live) => { live.hasOpenPr = true; } });
+  const harness = createHarness({ beforeFreshPrRead: (live: any) => { live.hasOpenPr = true; } });
   assert.deepEqual(await harness.run(), { candidates: [branchName], deleted: [], skipped: [branchName] });
   assert.equal(harness.mutations.length, 0);
 });
 
 test('快照后分支启用保护，跳过删除', async () => {
-  const harness = createHarness({ beforeBranchRead: (live) => { live.protected = true; } });
+  const harness = createHarness({ beforeBranchRead: (live: any) => { live.protected = true; } });
   assert.deepEqual(await harness.run(), { candidates: [branchName], deleted: [], skipped: [branchName] });
   assert.equal(harness.mutations.length, 0);
 });
 
 test('复核后临门推送由 beforeOid 拒绝，且不降级为无条件删除', async () => {
-  const harness = createHarness({ beforeDelete: (live) => { live.sha = newSha; } });
+  const harness = createHarness({ beforeDelete: (live: any) => { live.sha = newSha; } });
   assert.deepEqual(await harness.run(), { candidates: [branchName], deleted: [], skipped: [branchName] });
   assert.equal(harness.mutations.length, 1);
   assert.equal(harness.mutations[0].refUpdates[0].beforeOid, oldSha);

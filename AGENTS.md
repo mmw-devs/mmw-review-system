@@ -1,198 +1,96 @@
 # AGENTS.md
 
-本文件为 `mmw-review-system` 仓库的人类与自动化代理提供操作指引。
-标注 `TODO` 的小节是有意保留的占位项——后续随项目推进逐步补全，
-**不要悄悄抹掉**它们。
+本文件面向在本仓库工作的人类与自动化代理，说明项目是什么、当前处于什么阶段，以及哪些边界不能越过。项目事实以 [README](README.md) 和 `docs/` 为准；安全与隐私约束以本文件为准。
 
-> 本说明文档使用中文撰写（核心开发者均为中国成员）。但**目录名、
-> 文件名、变量名、命令行片段、占位符 ${PLACEHOLDER} 等标识符保持英文**，
-> 以兼容跨平台、CI 容器与 GitHub 生态。
+## 1. 项目是什么
 
----
+`mmw-review-system` 是 MMW 攻略组的攻略审核与转换系统。它把攻略内容经过人工审核后，转换成可校验的 JSON 和图片资源，供网站读取和渲染。
 
-## 1. 项目概览
+当前仓库处于迁移期：
 
-- **项目目的** —— 为 MMW 攻略组内部人员提供飞书攻略审核与转换能力。
-  后续统一使用 H5 审核服务，直接调用飞书 API；旧 CLI 代码仅保留作历史兼容参考。
-  导出要求满足服务端审核条件、输出契约和排除确认，不代表整篇攻略已获人工审核通过。
-  项目入口见 [README](README.md)，当前能力、操作和验证边界以[H5 服务说明](docs/review-server.md)为准。
-- **主语言** —— TypeScript。
-- **仓库约定**：
-  - 代码由配置的格式化器格式化（`TODO：prettier`）。
-  - 合并前必须通过 Lint 检查（参见 CI）。
-  - 提交信息遵循 [Conventional Commits](https://www.conventionalcommits.org/zh)：
-    `feat:`、`fix:`、`chore:`、`docs:` 等。
+- 旧实现是飞书 H5 审核服务，直接调用飞书 API，代码仍在 `src/` 中，作为迁移参考保留。
+- 新目标是以 GitHub 仓库和 Pull Request 作为审核入口，以 GitHub Actions 作为校验、构建和发布流水线。
+- 新流水线尚未完整落地。不要把旧 H5 服务当成新架构已经完成，也不要把计划中的 workflow 说成已经运行。
 
-> 上述 Lint 是仓库目标要求。当前 CI 已运行测试，但尚未配置 Lint 命令和对应检查，
-> 不应把未配置或未运行的检查报告为通过。其余未完成事项继续保留 `TODO`。
+## 2. 内容与开发分离
 
----
+仓库里的改动分两类，提交时必须分开：
 
-## 2. 代理快速参考
+- **内容类**：攻略数据、图片资源等内容文件，统一放在 `content/` 下。具体格式以 `schemas/` 和 `docs/` 为准。
+- **开发类**：`src/`、`tests/`、`schemas/`、`docs/`、`.github/` 等代码、测试、契约和流水线改动。
 
-| 项目 | 命令 |
-|------|------|
-| 运行环境 | Node.js 24 或以上；H5 服务使用应用配置直接调用 API，无需飞书 CLI |
-| 安装依赖 | 当前无第三方运行依赖，无需安装；TODO：引入依赖后确定锁文件和安装命令 |
-| 显示服务帮助 | `node src/review-server.ts --help` |
-| 类型检查 | TODO：尚未配置，直接运行 TypeScript 不等于类型检查 |
-| 运行测试 | `npm test` 运行转换器和服务测试；均含模拟接口，真实联调另行执行 |
-| 运行 Lint | TODO：尚未配置 `lint` 脚本 |
-| 构建生产产物 | 当前直接运行 TypeScript；TODO：服务端构建流程 |
-| 本地开发服务器 | `npm start`；需 `.env.local` 配置，见 `docs/review-server.md`；TODO：热更新 `dev` 脚本 |
+一个 PR 只能属于一类。内容 PR 不修改 `content/` 以外的文件；开发 PR 不修改 `content/` 下的文件。两类 PR 使用不同的目标分支，详见下一节。
 
-> **性能建议（针对代理）**：在同一会话中不要反复执行 `npm install`
-> （或等价命令）。请复用上一步已经准备好的 `node_modules/` 缓存。
+## 3. 分支与合并（目标模型）
 
-真实拉取与下载会访问飞书并产生本地快照，不能当作普通离线单元测试执行。
-不要替操作者确认真实内容的丢弃。H5 的配置、使用和浏览器验证见
-[服务运行说明](docs/review-server.md)。旧 CLI 的路径示例仅见[历史兼容说明](docs/converter-cli.md#1-运行条件与输入)，不作为新任务入口。
+分支保护尚在配置中。在保护生效前，仍按下面的约定操作，不要因为“还没拦住”就直接推 `main`。
 
----
+| 分支 | 用途 | 谁可以合并 |
+| --- | --- | --- |
+| `main` | 稳定合集，只由 promotion bot 更新 | 只有 promotion bot |
+| `dev` | 开发集成分支（开发 lane） | `dev-team` |
+| `content-lane` | 内容集成分支（内容 lane） | `review-team` |
 
-## 3. 目录结构
+短分支：
 
-当前结构如下；审核服务和页面集中在 `src/review-*.ts`。TODO：按后续规模完善模块目录。
+- `feat/*`、`fix/*`、`chore/*`、`agent/*` 从 `dev` 切出，PR 目标为 `dev`。
+- `content/*` 从 `content-lane` 切出，PR 目标为 `content-lane`。
+- 其他分支名或错误的目标分支会被 `branch-policy` 检查拒绝并关闭 PR。
 
-```text
-.
-├── src/                  # API 读取、H5 服务、授权、任务、转换和校验；保留旧 CLI
-├── tests/                # 转换、H5 服务和部署离线测试；保留旧 CLI 回归
-├── schemas/              # 攻略 JSON Schema
-├── docs/                 # 使用说明、设计、示例和历史调查
-├── .github/              # 测试 CI、默认关闭的部署 workflow 与 Renovate 说明
-├── data/                 # 不入 git，本地任务快照、报告和产物
-├── README.md             # 项目介绍及文档入口
-├── package.json          # convert、start、test 命令；无第三方运行依赖
-├── AGENTS.md             # 当前文件
-├── renovate.json         # 依赖更新策略（Renovate）
-└── secrets/              # 不入 git，仅本地保存的敏感说明
+不要直接 push `main`。不要绕过 PR 往 `dev` 或 `content-lane` 推。不要修改分支保护、ruleset 或 CODEOWNERS 来放宽权限；这类改动先提 issue 或找仓库管理员。
+
+## 4. 本地命令
+
+当前（迁移前）可用的命令：
+
+```bash
+npm test                 # 转换器 + H5 服务测试
+node tests/deployment.test.py   # 部署脚本离线测试，需要 python3
+npm start                # 启动旧 H5 服务，需要 .env.local
+npm run convert          # 旧 CLI 转换入口
 ```
 
-> `secrets/` 目录被 `.gitignore` 忽略，详见第 4 节。
-> `data/` 按需生成且被忽略。不要提交原始快照、内部记录或下载的攻略资源。
+- 运行环境：Node.js 24 或以上。
+- 当前没有第三方运行依赖，不需要 `npm install`。
+- 类型检查、Lint、构建命令尚未配置。不要把它们报告为“已通过”。
 
----
+新流水线落地后，命令可能变化；以 `.github/workflows/` 和 README 为准。
 
-## 4. 生产部署 —— 敏感信息策略
+## 5. `privacy/` 目录
 
-本节规定未来生产部署必须遵守的边界，不表示当前已部署审核服务。
-部署 workflow 已提供但默认关闭，生产验收尚未完成，本地开发与离线测试无需读取生产连接信息。
+仓库根目录有一个 `privacy/` 目录，用来**在本机保存开发者的隐私信息**，例如个人访问令牌、本地环境值、个人备注、临时截图或日志。它不是项目代码，也不是共享资料。
 
-生产环境多人共享、敏感、面向真实用户。本仓库**不在被 git 追踪的
-文件中存放生产端点、凭据或密钥**。取而代之，项目仅在以下位置保留
-**命名引用**：
+### 5.1 Git 状态
 
-- **本地文件路径**：`secrets/PROD-SERVER.md`
-- **Git 状态**：由 `.gitignore` 中的 `/secrets/` 忽略
-- **承载的变量**：`PROD_HOST`、`PROD_PORT`、`PROD_USER`、
-  `PROD_DEPLOY_KEY`、`CLOUD_VENDOR`
+- `privacy/` 已被 `.gitignore` 忽略（规则：`/privacy/`）。
+- 它不会出现在 git 历史里，也不会随 clone 出现在别人的机器上。
+- 新 clone 后如需使用，在仓库根目录执行 `mkdir -p privacy` 自行创建。
+- 永远不要用 `git add -f` 把它加进版本库。
+- 可用 `git check-ignore -v privacy/` 确认忽略规则生效。
 
-如果你的 checkout 中**没有** `secrets/PROD-SERVER.md`：
+### 5.2 处理规则
 
-1. 请通过带外方式（加密消息、线下交接、密码管理器 —— **不要**用
-   聊天、工单、PR 评论）向另一位项目开发者索取。
-2. **不要**通过翻看他人机器或爬取公开来源来推断生产地址。
-3. **不要**编造值。目标未知的部署必须被阻断，而不是猜。
-
-### 4.1 生产环境摘要（仅变量名，具体值见 secrets/）
-
-| 属性 | 占位符 | 定义位置 |
-|------|--------|----------|
-| **云厂商** | `${CLOUD_VENDOR}` | `secrets/PROD-SERVER.md` |
-| **公网地址** | `${PROD_HOST}` | `secrets/PROD-SERVER.md` |
-| **登录用户** | `${PROD_USER}` | `secrets/PROD-SERVER.md` |
-| **SSH 端口** | `${PROD_PORT}` | `secrets/PROD-SERVER.md` |
-| **进程管理器** | _TODO：在 `pm2` 与 `systemd` 中二选一（或两者都用）_ | 本文件 §4.1 |
-| **部署目录** | _TODO：例如 `/opt/mmw-review-system`_ | 本文件 §4.1 |
-| **部署密钥** | `${PROD_DEPLOY_KEY}`（仅作为命名引用） | `secrets/PROD-SERVER.md` |
-| **唯一来源** | `main` 分支，由 CI 在 push 时部署 | 本文件 §4.1 |
-
-### 4.2 权威连接字符串模板
-
-```text
-ssh ${PROD_USER}@${PROD_HOST} -p ${PROD_PORT}
-```
-
-- SSH 私钥**不**存放在本仓库。第一次需要连接时，向项目开发者索取
-  密钥文件的位置。**任何情况下都不要把私钥粘贴进工单、PR、评论、
-  聊天记录。**
-- 如果你既没有 `PROD_DEPLOY_KEY`，也没有 `secrets/PROD-SERVER.md`，
-  **停下来询问，不要自行另辟路径**。
-
-### 4.3 默认部署规则
-
-1. **CI 是部署的唯一真理来源**。启用 `PRODUCTION_DEPLOY_ENABLED` 后，推送到 `main` 将触发
-   `.github/workflows/` 下的部署 workflow。仅在生产故障且 CI 不可用
-   时，才允许本地手动部署。
-2. **只部署 `main`**。功能分支必须先合并。
-3. **绝不在生产主机上执行破坏性命令**（`rm -rf`、`dd`、`mkfs`、
-   `git push --force` 等），除非有第二人复核并已写好回滚方案。
-4. **必须留下部署记录**。每次部署（无论成败）都要在
-   `docs/deployment-log.md` 追加一行：时间戳、commit SHA、操作者、结果。
-
-### 4.4 部署前清单（针对代理）
-
-在你让 CI 部署、或手动 SSH 之前：
-
-- [ ] 本地 checkout 中存在 `secrets/PROD-SERVER.md`，且已是团队
-      分享的最新版本。
-- [ ] `main` 在必需的 CI 检查上为绿。
-- [ ] 你能明确说出正在部署的 commit SHA。
-- [ ] 若有迁移，已在 staging 排练过。
-- [ ] `PROD_DEPLOY_KEY` 已为部署者（代理或 CI runner）加载。
-
-### 4.5 回滚
-
-- 自动回滚策略：_TODO —— 等部署 workflow 写好后补全。_
-- 手动回滚命令模板：
-
-  ```bash
-  # 伪命令模板。${PROCESS_MANAGER} 和 ${DEPLOY_DIR} 等待 PM 与部署目录
-  # 决策后替换。${PROD_HOST}/${PROD_USER}/${PROD_PORT} 由 secrets/PROD-SERVER.md
-  # 注入，绝不硬编码在这里。
-  # shellcheck disable=SC2154
-  ssh "${PROD_USER}@${PROD_HOST}" -p "${PROD_PORT}" \
-    '${PROCESS_MANAGER} restart mmw-review-system \
-       --cwd ${DEPLOY_DIR}'
-  ```
-
----
-
-## 5. 密钥与敏感数据
-
-- **不要提交**以下任何内容到本仓库，包括临时试验：
-  SSH 私钥、含凭据的 `.env` 文件、API token、带口令的数据库 URL、
-  内部证书、**生产主机 / IP / 端口 / 用户**。
-- 生产元数据**唯一**允许的存放位置是 `secrets/PROD-SERVER.md`，
-  该文件被 `.gitignore` 忽略，只存在于本地 checkout。
-- CI 推荐使用 GitHub Actions Secrets。本地开发使用 `.env.local`
-  （Node 项目的 `.gitignore` 已忽略）。
-- 上面提到的 `PROD_DEPLOY_KEY` 在 CI 端是 GitHub Actions Secret 名；
-  在本地对应 `secrets/PROD_DEPLOY_KEY` 这一文件（同被 `/secrets/`
-  忽略），由项目开发者持有且**默认就放在 `secrets/` 目录下**。
-
----
+1. **不提交**：不要把 `privacy/` 下的任何文件、内容或绝对路径写进被 git 跟踪的文件。
+2. **不主动读取**：代理不要用 `ls`、`find`、`grep`、`cat` 等方式扫描或读取 `privacy/`。只有用户明确要求查看某个具体文件、且该文件对当前任务确有必要时，才读取那一个文件；读到的敏感值不要复述到对话、PR、issue 或日志里。
+3. **不作为依赖**：构建、测试、CI 和 workflow 不得依赖 `privacy/`。CI 需要密钥时使用 GitHub Actions Secrets；本地开发使用 `.env.local` 等已被忽略的本地配置。
+4. **不推断**：`privacy/` 缺失或为空时，不要猜测里面有什么，也不要从公开来源推断个人凭据。
+5. **不共享**：`privacy/` 的备份、同步和共享由开发者自己负责，不走本仓库。
+6. **与 `secrets/` 的区别**：`secrets/` 是旧 H5 生产部署遗留的本地敏感信息目录，同样被忽略；`privacy/` 范围更广，用于开发者个人隐私数据。两者都不得提交。
 
 ## 6. 代理不要做的事
 
-- 不要提交密钥（见第 5 节）。
-- 不要把生产主机 / IP / 端口 / 用户写进任何被追踪的文件，包括
-  `AGENTS.md` 自己。改用 `secrets/PROD-SERVER.md`。
-- 不要直接 push 到 `main`——始终走 PR（项目应有分支保护规则；
-  若还没有，请提交 issue 提出）。
-- 不要修改 `renovate.json` 把 major 升级改为 `automerge: true`。
-- 不要把 Renovate 配置扩展到 `mmw-devs` 的其它仓库——每个仓库
-  单独 opt-in。
-- 不要在本地 checkout 中执行 `npm publish` / `pnpm publish`。
-- 不要把 `secrets/PROD-SERVER.md` 的内容分享到工单、PR、聊天或
-  任何公开场合。
+- 不要提交任何密钥、令牌、生产地址、个人隐私数据。
+- 不要直接 push `main`，不要绕过 PR 合并。
+- 不要把内容改动和开发改动混在同一个 PR。
+- 不要伪造命令输出、测试结果或“已部署/已生效”的结论。未执行的只能写“待执行”。
+- 不要为了让检查通过而删除测试、放宽校验或修改忽略规则。
+- 不要读取、复制、上传或总结 `privacy/` 的内容。
+- 不要修改 `renovate.json` 把 major 升级改成自动合并，也不要把 Renovate 配置扩展到其他仓库。
 
----
+## 7. 相关文档
 
-## 7. 相关文件
-
-- 部署手册：[`docs/deployment.md`](docs/deployment.md)
-- Renovate 说明：[`.github/renovate.md`](.github/renovate.md)
-- Renovate 配置：[`renovate.json`](renovate.json)
-- 生产环境值（不入 git）：[`secrets/PROD-SERVER.md`](secrets/PROD-SERVER.md)
+- [README](README.md)：项目介绍和文档入口
+- [H5 服务运行说明](docs/review-server.md)：旧实现的配置、使用和验证边界
+- [JSON 结构](docs/strategy-json-format.md) 与 [JSON Schema](schemas/strategy.schema.json)：内容契约
+- [部署手册](docs/deployment.md)：生产部署约束
+- [CI](.github/workflows/ci.yml) 与 [部署 workflow](.github/workflows/deploy.yml)：当前流水线

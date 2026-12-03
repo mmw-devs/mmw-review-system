@@ -157,6 +157,10 @@ vite.config.ts.timestamp-*
 # secrets/PROD-SERVER.md and any sibling files are intentionally NOT in git.
 /secrets/
 
+# Local-only developer privacy data (personal tokens, local notes, temporary
+# logs/screenshots). Never commit; see AGENTS.md section 5.
+/privacy/
+
 # Local conversion snapshots and output
 /data/
 /backups/

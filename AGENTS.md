@@ -10,7 +10,7 @@
 
 - 旧实现是基于飞书 H5 应用的审核服务，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。
 - 本仓库不继承旧实现的代码、文档和部署配置。
-- 当前只有 README、AGENTS.md、`.gitignore`、`content/` 占位，以及 `branch-policy`、`promote-main` 两个治理 workflow；没有可运行业务代码，也没有业务 CI 或发布流水线。
+- 当前只有 README、AGENTS.md、`.gitignore`、`content/` 占位，以及 `branch-policy`、`promote-main`、`project-sync` 三个治理 workflow；没有可运行业务代码，也没有业务 CI 或发布流水线。
 - 不要把旧仓库的文件直接复制进来。需要复用某段设计或文档时，先说明来源、复用范围和改造方案，作为一个独立变更提交。
 
 ## 2. 内容与开发分离
@@ -54,7 +54,7 @@
 
 不要直接 push `main`。不要绕过 PR 往 `lane/dev` 或 `lane/content` 推。不要修改分支保护、ruleset 或 CODEOWNERS 来放宽权限；这类改动先提 issue 或找仓库管理员。
 
-`review-team` 已创建（当前只有 `weunimix` 一名成员，内容 PR 还需要另一名审核人才能满足批准要求）；`branch-policy` 和 `promote-main` 已实现。不要把它们写成“已经完成端到端验证”或“已经发布”。
+`review-team` 已创建（当前只有 `weunimix` 一名成员，内容 PR 还需要另一名审核人才能满足批准要求）；`branch-policy`、`promote-main` 和 `project-sync` 已实现。不要把它们写成“已经完成端到端验证”或“已经发布”。
 
 ## 4. 本地开发
 

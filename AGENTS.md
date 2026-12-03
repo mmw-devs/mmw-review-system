@@ -54,7 +54,7 @@
 
 不要直接 push `main`。不要绕过 PR 往 `lane/dev` 或 `lane/content` 推。不要修改分支保护、ruleset 或 CODEOWNERS 来放宽权限；这类改动先提 issue 或找仓库管理员。
 
-`review-team` 已创建（当前只有 `weunimix` 一名成员，内容 PR 还需要另一名审核人才能满足批准要求）；`branch-policy`、`promote-main` 和 `project-sync` 已实现。不要把它们写成“已经完成端到端验证”或“已经发布”。
+内容 PR 仍需作者之外的一名审核人；成员不足时按 bootstrap 例外处理。`branch-policy`、`promote-main` 和 `project-sync` 已实现。不要把它们写成“已经完成端到端验证”或“已经发布”。
 
 ## 4. 本地开发
 

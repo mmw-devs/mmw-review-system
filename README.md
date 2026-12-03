@@ -74,10 +74,6 @@
 - 两个团队都不应拥有仓库 Admin 权限；Admin 可以绕过受保护分支限制。
 - `main` 的写入权限只给 promotion bot。
 
-`review-team` 已创建，但目前只有 `weunimix` 一名成员；内容 PR 要满足“1 个批准 + code owner review”，还需要至少再加入一名审核人。promotion bot 使用仓库 deploy key `promotion-bot`（只用于 `promote-main` 写 `main`），密钥保存在 Actions secret `PROMOTE_DEPLOY_KEY`。
-
-`main` 的 ruleset 只允许这个 deploy key 更新；管理员也不能直接 push。promotion 的端到端验证以 Actions 运行记录为准。
-
 ## 协作约定
 
 - 所有 PR 的标题、描述和讨论使用中文；代码、命令、日志、文件路径和标识符可以保留英文。

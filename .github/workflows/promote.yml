@@ -4,8 +4,8 @@ on:
   pull_request_target:
     types: [closed]
     branches:
-      - dev
-      - content-lane
+      - lane/dev
+      - lane/content
   workflow_dispatch:
     inputs:
       lane:
@@ -13,8 +13,8 @@ on:
         required: true
         type: choice
         options:
-          - dev
-          - content-lane
+          - lane/dev
+          - lane/content
 
 permissions:
   contents: read

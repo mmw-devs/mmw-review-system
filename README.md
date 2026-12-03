@@ -14,9 +14,9 @@
 
 ## 目标流程
 
-1. **内容 PR**：审核团队成员或内容 app 从 `content/*` 分支提交，目标分支是 `content-lane`；只能修改 `content/**`；由 `review-team` 审核合并。
-2. **开发 PR**：开发者从 `feat/*`、`fix/*`、`chore/*`、`agent/*` 分支提交，目标分支是 `dev`；不能修改 `content/**`；由 `dev-team` 审核合并。
-3. **晋级**：lane PR 合并后，`promote-main` 把 `dev` 或 `content-lane` 合并到 `main`；触发事件是 `pull_request_target: closed`，只有 `merged == true` 才执行；`main` 只接受 promotion deploy key 的更新。
+1. **内容 PR**：审核团队成员或内容 app 从 `content/*` 分支提交，目标分支是 `lane/content`；只能修改 `content/**`；由 `review-team` 审核合并。
+2. **开发 PR**：开发者从 `feat/*`、`fix/*`、`chore/*`、`agent/*` 分支提交，目标分支是 `lane/dev`；不能修改 `content/**`；由 `dev-team` 审核合并。
+3. **晋级**：lane PR 合并后，`promote-main` 把 `lane/dev` 或 `lane/content` 合并到 `main`；触发事件是 `pull_request_target: closed`，只有 `merged == true` 才执行；`main` 只接受 promotion deploy key 的更新。
 4. **发布**：GitHub Actions 在 `main` 上校验内容、构建产物并发布。
 
 来源分支、目标分支或改动路径不符合约定的 PR，由 `branch-policy` 检查关闭。`branch-policy` 和 promotion bot 已实现；发布流水线尚未实现。
@@ -26,16 +26,18 @@
 | 分支 | 用途 | 谁可以合并 |
 | --- | --- | --- |
 | `main` | 稳定合集，只由 promotion bot 更新 | 只有 promotion bot |
-| `dev` | 开发集成分支（开发 lane） | `dev-team` |
-| `content-lane` | 内容集成分支（内容 lane） | `review-team` |
+| `lane/dev` | 开发集成分支（开发 lane） | `dev-team` |
+| `lane/content` | 内容集成分支（内容 lane） | `review-team` |
+
+长期分支统一放在 `lane/` 下，`main` 是唯一的主干；短分支按改动类型加前缀。
 
 短分支：
 
-- `feat/*`、`fix/*`、`chore/*`、`agent/*`：从 `dev` 切出，PR 目标为 `dev`。
-- `content/*`：从 `content-lane` 切出，PR 目标为 `content-lane`。
+- `feat/*`、`fix/*`、`chore/*`、`agent/*`：从 `lane/dev` 切出，PR 目标为 `lane/dev`。
+- `content/*`：从 `lane/content` 切出，PR 目标为 `lane/content`。
 - `main` 不接受人工 PR。
 
-`dev` 和 `content-lane` 已启用分支保护：必需 `branch-policy` 检查、1 个批准、code owner review、只允许对应团队合并。`main` 由 ruleset `main-promotion-only` 限制为只允许 promotion deploy key 更新。`CODEOWNERS` 已生效。
+`lane/dev` 和 `lane/content` 已启用分支保护：必需 `branch-policy` 检查、1 个批准、code owner review、只允许对应团队合并。`main` 由 ruleset `main-promotion-only` 限制为只允许 promotion deploy key 更新。`CODEOWNERS` 已生效。
 
 ## 内容与开发分离
 
@@ -53,20 +55,26 @@
 | `tests/` | 自动化测试；待创建 |
 | `.github/workflows/` | `branch-policy`、`promote-main` 已存在；业务 CI 和发布流水线待创建 |
 | `.github/CODEOWNERS` | 内容目录归 `review-team`，其余归 `dev-team` |
-| `docs/` | 设计文档；待创建 |
+| `docs/` | 长期有效的客观项目文档，例如架构、契约和设计决策；禁止放临时日志或进度报告 |
 | `privacy/` | 开发者本地隐私信息，Git 忽略；不随仓库分发 |
 | `AGENTS.md` | 人类与自动化代理的操作边界 |
 
 ## 团队与权限
 
-- `dev-team`：负责开发类 PR，合并到 `dev`。
-- `review-team`：负责内容类 PR，合并到 `content-lane`。
+- `dev-team`：负责开发类 PR，合并到 `lane/dev`。
+- `review-team`：负责内容类 PR，合并到 `lane/content`。
 - 两个团队都不应拥有仓库 Admin 权限；Admin 可以绕过受保护分支限制。
 - `main` 的写入权限只给 promotion bot。
 
 `review-team` 已创建，但目前只有 `weunimix` 一名成员；内容 PR 要满足“1 个批准 + code owner review”，还需要至少再加入一名审核人。promotion bot 使用仓库 deploy key `promotion-bot`（只用于 `promote-main` 写 `main`），密钥保存在 Actions secret `PROMOTE_DEPLOY_KEY`。
 
 `main` 的 ruleset 只允许这个 deploy key 更新；管理员也不能直接 push。promotion 的端到端验证以 Actions 运行记录为准。
+
+## 协作约定
+
+- 所有 PR 的标题、描述和讨论使用中文；代码、命令、日志、文件路径和标识符可以保留英文。
+- 不提交带时效性的临时文档、运行日志、调试记录、进度报告或会议速记。
+- `docs/` 只放真实的、客观的、长期有效的项目文档；临时信息放在 PR 描述、issue、Actions 日志或本地 `privacy/`。
 
 ## 本地开发
 

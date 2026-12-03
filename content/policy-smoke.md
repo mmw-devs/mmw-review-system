@@ -1,0 +1,1 @@
+content smoke ok

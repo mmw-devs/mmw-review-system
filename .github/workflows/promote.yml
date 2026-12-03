@@ -43,7 +43,19 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan github.com >> ~/.ssh/known_hosts
           git remote set-url origin git@github.com:mmw-devs/mmw-review-system.git
+      - name: Mark item as waiting for promotion
+        if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const syncProject = require(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
+            );
+            await syncProject({ github, context, core, mode: 'waiting' });
       - name: Merge the lane into main
+        id: merge
         env:
           LANE: ${{ github.event.pull_request.base.ref || github.event.inputs.lane }}
         run: |
@@ -52,3 +64,25 @@ jobs:
           git fetch origin "$LANE"
           git merge --no-ff "origin/$LANE" -m "promote: merge $LANE into main"
           GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes' git push origin HEAD:main
+      - name: Mark item as done
+        if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const syncProject = require(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
+            );
+            await syncProject({ github, context, core, mode: 'done' });
+      - name: Mark item as blocked
+        if: failure() && steps.merge.outcome == 'failure' && github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
+        continue-on-error: true
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const syncProject = require(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
+            );
+            await syncProject({ github, context, core, mode: 'blocked' });

@@ -62,8 +62,8 @@
 
 ## 看板
 
-- 项目：[mmw-review-system 看板](https://github.com/orgs/mmw-devs/projects/5)
-- 字段和卡片规范见 [`docs/board-card-spec.md`](docs/board-card-spec.md)。
+- 项目：[mmw-review-system 看板](https://github.com/orgs/mmw-devs/projects/5)。它是组织所有的 Project，通过 `repositoryId` 链接到本仓库；GitHub 没有仓库所有的 Projects v2。
+- 看板 item 是本仓库 Issue/PR 的引用，不是独立于 Issue/PR 的对象；“卡片规范”本质是 Issue 与 PR 规范。字段和规范见 [`docs/board-card-spec.md`](docs/board-card-spec.md)。
 - `project-sync` 自动把 Issue/PR 加入看板，并按事件设置 Status、Area、Lane；依赖 Actions secret `PROJECT_TOKEN`（只需 `project` 和 `read:org` 权限）。
 - Kind、Priority、Size 需要人工填写；看板视图的 group-by 需要在 GitHub UI 里设置一次。
 

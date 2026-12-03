@@ -1,0 +1,6 @@
+# Default owner for code, tests, schemas, docs, workflows and repository metadata.
+* @mmw-devs/dev-team
+
+# Content changes are owned by the content review team. This rule must stay last
+# so it takes precedence over the default owner.
+/content/ @mmw-devs/review-team

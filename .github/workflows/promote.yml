@@ -16,7 +16,7 @@ on:
           - content-lane
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: promote-main
@@ -31,12 +31,22 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
+      - name: Configure SSH deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.PROMOTE_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          git remote set-url origin git@github.com:mmw-devs/mmw-review-system.git
       - name: Merge the lane into main
         env:
-          LANE: ${{ inputs.lane || github.ref_name }}
+          LANE: ${{ github.event.inputs.lane || github.ref_name }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin "$LANE"
           git merge --no-ff "origin/$LANE" -m "promote: merge $LANE into main"
-          git push origin HEAD:main
+          GIT_SSH_COMMAND='ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes' git push origin HEAD:main

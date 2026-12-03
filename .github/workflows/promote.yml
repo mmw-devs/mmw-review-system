@@ -1,7 +1,8 @@
 name: promote-main
 
 on:
-  push:
+  pull_request_target:
+    types: [closed]
     branches:
       - dev
       - content-lane
@@ -24,6 +25,7 @@ concurrency:
 
 jobs:
   promote:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - name: Check out main
@@ -43,7 +45,7 @@ jobs:
           git remote set-url origin git@github.com:mmw-devs/mmw-review-system.git
       - name: Merge the lane into main
         env:
-          LANE: ${{ github.event.inputs.lane || github.ref_name }}
+          LANE: ${{ github.event.pull_request.base.ref || github.event.inputs.lane }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

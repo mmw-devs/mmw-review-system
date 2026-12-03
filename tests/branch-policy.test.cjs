@@ -7,14 +7,26 @@ const { enforceBranchPolicy, teamMembership } = require('../.github/scripts/bran
 function fixture(overrides = {}) {
   const pr = {
     number: 7, state: 'open', user: { id: 42, login: 'author' }, changed_files: 1,
+    title: overrides.dev ? '[开发] 补充示例检查' : '[内容] 补充示例内容',
+    body: [
+      '## 改了什么', '补充示例。',
+      '## 为什么', '验证策略。',
+      '## 验证', 'node --test。',
+      '## 风险与回滚', '无。',
+      ...(overrides.dev ? [] : ['## 来源与授权', '示例来源。']),
+    ].join('\n'),
     head: { ref: 'content/demo', sha: 'head-1', repo: { full_name: 'mmw-devs/mmw-review-system' } },
     base: { ref: 'lane/content', sha: 'base-1', repo: { full_name: 'mmw-devs/mmw-review-system' } },
   };
   if (overrides.dev) { pr.head.ref = 'feat/demo'; pr.base.ref = 'lane/dev'; }
   if (overrides.fork) pr.head.repo.full_name = 'outside/mmw-review-system';
   if (overrides.changedFiles !== undefined) pr.changed_files = overrides.changedFiles;
+  if (overrides.title !== undefined) pr.title = overrides.title;
+  if (overrides.body !== undefined) pr.body = overrides.body;
   const context = { repo: { owner: 'mmw-devs', repo: 'mmw-review-system' }, actor: 'someone-else', payload: { pull_request: structuredClone(pr) } };
   const comments = [], updates = [], failures = [], infos = [], fetches = [];
+  const commentUpdates = [], commentDeletes = [];
+  const commentsList = overrides.commentsList ?? [];
   let reads = 0;
   const github = {
     rest: {
@@ -23,9 +35,17 @@ function fixture(overrides = {}) {
         listFiles: () => {},
         update: async (input) => { updates.push(input); return { data: {} }; },
       },
-      issues: { createComment: async (input) => { comments.push(input); return { data: {} }; } },
+      issues: {
+        listComments: () => {},
+        createComment: async (input) => { comments.push(input); return { data: {} }; },
+        updateComment: async (input) => { commentUpdates.push(input); return { data: {} }; },
+        deleteComment: async (input) => { commentDeletes.push(input); return { data: {} }; },
+      },
     },
-    paginate: async () => overrides.files ?? [{ filename: overrides.dev ? 'src/example.js' : 'content/demo.md', status: 'modified' }],
+    paginate: async (endpoint) => {
+      if (endpoint === github.rest.issues.listComments) return commentsList;
+      return overrides.files ?? [{ filename: overrides.dev ? 'src/example.js' : 'content/demo.md', status: 'modified' }];
+    },
   };
   const fetchImpl = async (url, options) => {
     fetches.push({ url, options });
@@ -33,7 +53,7 @@ function fixture(overrides = {}) {
     return { status: 200, json: async () => url.includes('/dev-team/') ? [{ id: 42, login: 'renamed-account' }] : [] };
   };
   return {
-    pr, context, comments, updates, failures, infos, fetches,
+    pr, context, comments, updates, failures, infos, fetches, commentUpdates, commentDeletes,
     run: () => enforceBranchPolicy({ github, context, core: { setFailed: (value) => failures.push(value), info: (value) => infos.push(value) }, teamToken: overrides.missingToken ? '' : 'team-secret', fetchImpl }),
   };
 }
@@ -107,6 +127,36 @@ test('fork 与达到文件上限的 PR 留言关闭，文件清单缺失时保�
   assert.equal((await incomplete.run()).outcome, 'blocked');
   assert.equal(incomplete.comments.length, 0);
   assert.equal(incomplete.updates.length, 0);
+});
+
+test('标题或描述不符合规范时失败并保留 PR，格式提示只保留一条', async () => {
+  for (const options of [
+    { title: '补充示例' },
+    { body: '## 改了什么\n只写了一句。' },
+  ]) {
+    const value = fixture(options);
+    assert.equal((await value.run()).outcome, 'format');
+    assert.equal(value.updates.length, 0);
+    assert.equal(value.comments.length, 1);
+    assert.match(value.comments[0].body, /branch-policy-format/);
+  }
+  const existing = { id: 9, body: '<!-- branch-policy-format -->\n旧提示' };
+  const updated = fixture({ title: '补充示例', commentsList: [existing] });
+  assert.equal((await updated.run()).outcome, 'format');
+  assert.equal(updated.commentUpdates.length, 1);
+  assert.equal(updated.comments.length, 0);
+  const cleared = fixture({ commentsList: [existing] });
+  assert.equal((await cleared.run()).allowed, true);
+  assert.equal(cleared.commentDeletes.length, 1);
+});
+
+test('内容 PR 缺少来源与授权章节时保留 PR', async () => {
+  const value = fixture({
+    body: ['## 改了什么', '补充内容。', '## 为什么', '修正错误。', '## 验证', '人工核对。', '## 风险与回滚', '无。'].join('\n'),
+  });
+  assert.equal((await value.run()).outcome, 'format');
+  assert.equal(value.updates.length, 0);
+  assert.match(value.failures.join('\n'), /来源与授权/);
 });
 
 test('团队成员分页完整校验；某队查询未知时仍可由另一队确认资格', async () => {

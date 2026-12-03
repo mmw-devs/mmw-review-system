@@ -1,0 +1,60 @@
+name: 基础设施变更
+description: 分支规则、Actions、Secrets、Project 或仓库设置；目标分支 lane/dev。
+title: "[基础设施] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本表单用于仓库治理、CI、权限和看板配置。涉及 `main` 写入权限、分支保护或 ruleset 的改动，先在这里说明，不要直接改配置。
+        规范见 [看板卡片与 Issue/PR 规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/board-card-spec.md)。
+  - type: input
+    id: target
+    attributes:
+      label: 变更对象
+      description: 具体到 workflow、ruleset、secret、团队或 Project 字段。
+      placeholder: 例如：.github/workflows/branch-cleanup.yml
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 现状
+      description: 当前配置是什么，存在什么问题。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      description: 改完后应达到什么可验证的状态。
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: 风险与回滚
+      description: 可能影响的检查、权限或合并流程，以及如何回滚。
+    validations:
+      required: true
+  - type: dropdown
+    id: permission_scope
+    attributes:
+      label: 涉及权限
+      description: 选择最高级别的影响面；不确定时选“仓库设置”并说明。
+      options:
+        - 仓库设置
+        - 组织团队
+        - Actions Secrets
+        - 分支保护或 ruleset
+        - 无
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我没有直接修改 main 的写入权限、分支保护或 promotion bot。
+          required: true
+        - label: 我已说明这项改动如何验证、如何回滚。
+          required: true

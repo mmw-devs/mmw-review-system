@@ -165,6 +165,8 @@ PR 合并进 lane 后，进入 `待晋级`，不是 `已完成`；promotion 成�
 
 ## 10. 模板
 
+以下 markdown 是规范文本。通过 GitHub 创建 Issue 时，应使用对应的 Issue Form；表单字段与这里的章节一一对应。
+
 ### 10.1 开发 Issue
 
 ```markdown
@@ -236,8 +238,9 @@ Closes #<编号>
 
 仓库中的协作自动化：
 
-- `branch-policy`：校验 PR 作者的有效团队身份、分支名、目标分支、改动路径和 fork PR；团队查询失败时检查失败但保留 PR，详细边界见 [投稿、审核与合并权限](branch-permissions.md)；
+- `branch-policy`：校验 PR 作者的有效团队身份、分支名、目标分支、改动路径、fork PR、标题格式和描述必需章节；结构性问题关闭 PR，标题或描述格式问题让检查失败但保留 PR，详细边界见 [投稿、审核与合并权限](branch-permissions.md)；
 - `branch-policy-tests`：以只读权限执行少量离线策略回归，不接收组织成员读取 token，不代替真实账号的合并权限验收；
+- `branch-cleanup`：在默认分支 `main` 上每天清理超过 30 天没有提交、没有 open PR、未受保护且不在 `lane/` 下的短分支，只处理 `feat/`、`fix/`、`chore/`、`agent/`、`content/` 前缀；手动触发默认只预览，也可调短过期天数；
 - `promote-main`：lane PR 合并后，把 lane 推进 `main`；
 - `project-sync`：把 Issue/PR 加入 Project，并按事件设置 Status、Area、Lane。
 
@@ -253,6 +256,14 @@ Closes #<编号>
 按 PR 的目标分支自动填 Area 和 Lane：`lane/dev` → Area 开发、Lane lane/dev；`lane/content` → Area 内容、Lane lane/content。
 
 不自动填的字段：Kind、Priority、Size；这些由负责人手工设置。自动状态更新失败不会阻塞合并（`continue-on-error`），以 Actions 日志为准；需要看板状态绝对准确时，负责人仍应复核。
+
+### 12.1 规范如何落地
+
+- **Issue**：`.github/ISSUE_TEMPLATE/` 下有三份 Issue Forms，分别对应开发、内容、基础设施变更；`config.yml` 关闭空白 Issue。表单里的必填项由 GitHub 在创建时强制，不填不能提交。
+- **PR**：`.github/pull_request_template.md` 预填标题章节；`branch-policy` 校验标题符合 `[区域] 动词 + 对象`，并要求描述包含 `## 改了什么`、`## 为什么`、`## 验证`、`## 风险与回滚`；内容 PR 还必须包含 `## 来源与授权`。格式问题只让检查失败，不关闭 PR。
+- **看板字段**：`project-sync` 自动设置 Status、Area、Lane；Kind、Priority、Size 仍由负责人手工设置。GitHub Projects v2 没有“字段必填”的强制机制，不能把本文的字段要求当成平台门禁。
+- **分支清理**：仓库已开启合并后自动删除来源分支；`branch-cleanup` 进入默认分支 `main` 后按计划清理过期短分支，只处理 `feat/`、`fix/`、`chore/`、`agent/`、`content/` 前缀。`main`、`lane/*`、受保护分支和有 open PR 的分支不会删除。
+- **不能自动强制的部分**：PR 模板只是预填，用户可以删掉；Issue 表单只约束通过表单创建的 Issue，维护者仍可绕过。最终合并权限由 GitHub 分支保护和审核规则执行，不由本文或模板执行。
 
 ## 13. 看板卫生
 

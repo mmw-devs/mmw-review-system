@@ -1,8 +1,0 @@
-{
-  "dutyId": "demo-duty",
-  "units": [
-    { "unitId": "home", "kind": "home", "source": "home.md" },
-    { "unitId": "p1", "kind": "phase", "source": "p1.md" },
-    { "unitId": "p2", "kind": "phase", "source": "p2.md" }
-  ]
-}

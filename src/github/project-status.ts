@@ -122,7 +122,7 @@ async function setStatus(github: GithubClient, itemId: string, optionId: string)
   await setField(github, itemId, FIELDS.status, optionId);
 }
 
-export type SyncMode = 'sync' | 'waiting' | 'done' | 'blocked';
+type SyncMode = 'sync' | 'waiting' | 'done' | 'blocked';
 
 interface SyncProjectOptions {
   github: GithubClient;
@@ -131,7 +131,7 @@ interface SyncProjectOptions {
   mode: SyncMode;
 }
 
-export async function syncProject({
+async function syncProject({
   github,
   context,
   core,
@@ -221,3 +221,6 @@ export async function syncProject({
     `project-sync sync: ${issue ? 'issue' : 'pull request'} #${subjectNumber}, item ${itemId}`,
   );
 }
+
+// 晋级中的旧工作流仍会直接调用 require 的结果，必须保留 CommonJS 函数导出。
+export = syncProject;

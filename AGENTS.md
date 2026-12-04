@@ -64,6 +64,7 @@
 当前没有可运行的业务应用，也没有业务依赖安装、业务测试或构建命令。GitHub Actions 自动化使用 TypeScript；安装开发依赖后运行 `npm ci && npm run check`。`src/github/` 是源码，`.github/scripts/` 是 `npm run build` 生成的 Actions 入口，源码和产物必须一起提交。
 
 - 目标运行时是 Node.js 24。
+- 后续内容模型的类型定义、格式与结构校验、业务规则校验及其测试统一使用 TypeScript，纳入 `npm run typecheck` 和相应回归测试。投稿文件的格式另行确定，不要求投稿者编写 TypeScript；对上传文件必须执行运行时校验，不能用编译期类型检查代替。
 - 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本。
 - 不要编造 `npm test`、`npm run build`、`npm run lint` 等命令，也不要把未配置的检查报告为通过。
 - 离线权限回归不等于真实团队、分支保护或多人合并流程验证；不可混淆。

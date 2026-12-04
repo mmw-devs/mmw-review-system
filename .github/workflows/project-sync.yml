@@ -28,7 +28,7 @@ jobs:
         with:
           github-token: ${{ secrets.PROJECT_TOKEN }}
           script: |
-            const { syncProject } = require(
+            const syncProject = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
             );
             await syncProject({ github, context, core, mode: 'sync' });

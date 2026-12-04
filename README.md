@@ -101,6 +101,8 @@ npm run check
 
 `npm run build` 会把 `src/github/*.ts` 编译到 `.github/scripts/*.js`；后者是交给 `actions/github-script` 的入口，必须随源码一起提交。`npm run check` 在构建后执行 `git diff --exit-code -- .github/scripts`，源码改了但产物没更新时失败。
 
+后续内容模型的类型定义、格式与结构校验、业务规则校验及其测试统一使用 TypeScript，并纳入类型检查与回归测试。投稿文件格式另行确定；上传文件仍需运行时校验，TypeScript 的编译期类型检查不能验证外部文件是否符合契约。内容校验流水线尚未实现。
+
 这些测试检查投稿策略、标题与描述校验、故障处理和分支清理选择，不能代替真实账号的合并权限验收。业务测试、构建与发布命令仍待业务代码落地后补充。
 
 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本——它们不属于这个仓库。

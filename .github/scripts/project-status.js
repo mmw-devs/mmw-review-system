@@ -1,6 +1,4 @@
 "use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.syncProject = syncProject;
 const PROJECT_ID = 'PVT_kwDOEZ3OY84BuctQ';
 const FIELDS = {
     status: 'PVTSSF_lADOEZ3OY84BuctQzhshKD4',
@@ -165,3 +163,4 @@ async function syncProject({ github, context, core, mode, }) {
         await setField(github, itemId, FIELDS.lane, lane);
     core.info(`project-sync sync: ${issue ? 'issue' : 'pull request'} #${subjectNumber}, item ${itemId}`);
 }
+module.exports = syncProject;

@@ -1,0 +1,27 @@
+{
+  "name": "mmw-md-json-experiment",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "verify": "node --import tsx src/verify.ts",
+    "bench": "node --import tsx src/benchmark.ts",
+    "check": "npm run typecheck && npm run test && npm run verify"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "fflate": "0.8.3",
+    "remark-gfm": "4.0.1",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
+  }
+}

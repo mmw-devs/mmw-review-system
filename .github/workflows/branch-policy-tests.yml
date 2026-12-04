@@ -19,4 +19,4 @@ jobs:
         with:
           node-version: '24'
       - name: Check policy regression cases without credentials
-        run: node --test tests/branch-policy.test.cjs
+        run: node --test tests/branch-policy.test.cjs tests/branch-cleanup.test.cjs

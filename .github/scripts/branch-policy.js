@@ -175,8 +175,11 @@ async function enforceBranchPolicy({ github, context, core, teamToken, fetchImpl
     const comments = await github.paginate(github.rest.issues.listComments, {
       owner, repo, issue_number: number, per_page: 100,
     });
-    return comments.find((comment) => typeof comment?.body === 'string'
-      && comment.body.includes(FORMAT_COMMENT_MARKER));
+    // 只管理机器人自己发布且首行标记完整的提示，保护引用标记的其他评论。
+    return comments.find((comment) => comment?.user?.type === 'Bot'
+      && comment.user.login === 'github-actions[bot]'
+      && typeof comment.body === 'string'
+      && comment.body.startsWith(`${FORMAT_COMMENT_MARKER}\n`));
   }
   async function writeFormatComment(errors) {
     const existing = await findFormatComment();

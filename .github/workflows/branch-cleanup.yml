@@ -41,60 +41,14 @@ jobs:
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && 'true' || 'false' }}
         with:
           script: |
-            const { selectStaleBranches } = require(
+            const { cleanupStaleBranches } = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/branch-cleanup.js`
             );
-            const { owner, repo } = context.repo;
             const staleDays = Number(process.env.STALE_DAYS);
             const dryRun = String(process.env.DRY_RUN).toLowerCase() !== 'false';
-            if (!Number.isInteger(staleDays) || staleDays < 7 || staleDays > 365) {
-              core.setFailed(`stale_days 必须是 7 到 365 之间的整数，收到：${process.env.STALE_DAYS}`);
-              return;
-            }
-
-            const branches = await github.paginate(github.rest.repos.listBranches, {
-              owner, repo, per_page: 100,
+            const { candidates, deleted, skipped } = await cleanupStaleBranches({
+              github, context, core, staleDays, dryRun,
             });
-            const openPullRequests = await github.paginate(github.rest.pulls.list, {
-              owner, repo, state: 'open', per_page: 100,
-            });
-            const enriched = [];
-            for (const branch of branches) {
-              try {
-                const { data } = await github.rest.repos.getCommit({
-                  owner, repo, ref: branch.commit.sha,
-                });
-                enriched.push({
-                  ...branch,
-                  lastCommitAt: data.commit?.committer?.date || data.commit?.author?.date,
-                });
-              } catch (error) {
-                core.warning(`跳过 ${branch.name}：无法读取最后提交时间（${error.message}）`);
-              }
-            }
-
-            const candidates = selectStaleBranches({
-              branches: enriched,
-              openPullRequests,
-              defaultBranch: context.payload.repository?.default_branch || 'main',
-              now: Date.now(),
-              staleDays,
-            });
-            const deleted = [];
-            for (const name of candidates) {
-              if (dryRun) {
-                core.info(`[dry-run] 将删除：${name}`);
-                continue;
-              }
-              try {
-                await github.rest.git.deleteRef({ owner, repo, ref: `heads/${name}` });
-                deleted.push(name);
-                core.info(`已删除：${name}`);
-              } catch (error) {
-                core.warning(`删除 ${name} 失败：${error.message}`);
-              }
-            }
-
             await core.summary
               .addHeading('分支清理')
               .addTable([
@@ -103,6 +57,7 @@ jobs:
                 ['过期阈值', `${staleDays} 天`],
                 ['候选分支', candidates.length ? candidates.join(', ') : '无'],
                 ['实际删除', dryRun ? '未删除（dry-run）' : (deleted.length ? deleted.join(', ') : '无')],
+                ['已跳过', skipped.length ? skipped.join(', ') : '无'],
               ])
               .write();
-            core.info(`候选 ${candidates.length} 个，删除 ${deleted.length} 个，dry-run=${dryRun}`);
+            core.info(`候选 ${candidates.length} 个，删除 ${deleted.length} 个，跳过 ${skipped.length} 个，dry-run=${dryRun}`);

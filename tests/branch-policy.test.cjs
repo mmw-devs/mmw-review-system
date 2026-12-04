@@ -140,14 +140,42 @@ test('标题或描述不符合规范时失败并保留 PR，格式提示只保�
     assert.equal(value.comments.length, 1);
     assert.match(value.comments[0].body, /branch-policy-format/);
   }
-  const existing = { id: 9, body: '<!-- branch-policy-format -->\n旧提示' };
+  const existing = {
+    id: 9, user: { type: 'Bot', login: 'github-actions[bot]' },
+    body: '<!-- branch-policy-format -->\n旧提示',
+  };
   const updated = fixture({ title: '补充示例', commentsList: [existing] });
   assert.equal((await updated.run()).outcome, 'format');
   assert.equal(updated.commentUpdates.length, 1);
+  assert.equal(updated.commentUpdates[0].comment_id, existing.id);
   assert.equal(updated.comments.length, 0);
   const cleared = fixture({ commentsList: [existing] });
   assert.equal((await cleared.run()).allowed, true);
   assert.equal(cleared.commentDeletes.length, 1);
+  assert.equal(cleared.commentDeletes[0].comment_id, existing.id);
+});
+
+test('格式检查不覆盖或删除人工、其他机器人及正文中引用标记的评论', async () => {
+  const body = '<!-- branch-policy-format -->\n旧提示';
+  const unrelated = [
+    { id: 10, user: { type: 'User', login: 'reviewer' }, body },
+    { id: 11, user: { type: 'Bot', login: 'other[bot]' }, body },
+    { id: 12, user: { type: 'Bot', login: 'github-actions[bot]' }, body: `引用检查提示：\n${body}` },
+    { id: 13, user: { type: 'User', login: 'github-actions[bot]' }, body },
+    { id: 14, user: { type: 'Bot', login: 'github-actions[bot]' }, body: body.replace('-->\n', '--> 引用\n') },
+  ];
+  for (const comment of unrelated) {
+    const valid = fixture({ commentsList: [comment] });
+    assert.equal((await valid.run()).allowed, true);
+    assert.equal(valid.commentDeletes.length, 0);
+    assert.equal(valid.commentUpdates.length, 0);
+
+    const invalid = fixture({ title: '补充示例', commentsList: [comment] });
+    assert.equal((await invalid.run()).outcome, 'format');
+    assert.equal(invalid.commentUpdates.length, 0);
+    assert.equal(invalid.commentDeletes.length, 0);
+    assert.equal(invalid.comments.length, 1);
+  }
 });
 
 test('内容 PR 缺少来源与授权章节时保留 PR', async () => {

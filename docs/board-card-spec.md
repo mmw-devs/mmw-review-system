@@ -262,7 +262,7 @@ Closes #<编号>
 - **Issue**：`.github/ISSUE_TEMPLATE/` 下有三份 Issue Forms，分别对应开发、内容、基础设施变更；`config.yml` 关闭空白 Issue。表单里的必填项由 GitHub 在创建时强制，不填不能提交。
 - **PR**：`.github/pull_request_template.md` 预填标题章节；`branch-policy` 校验标题符合 `[区域] 动词 + 对象`，并要求描述包含 `## 改了什么`、`## 为什么`、`## 验证`、`## 风险与回滚`；内容 PR 还必须包含 `## 来源与授权`。格式问题只让检查失败，不关闭 PR。
 - **看板字段**：`project-sync` 自动设置 Status、Area、Lane；Kind、Priority、Size 仍由负责人手工设置。GitHub Projects v2 没有“字段必填”的强制机制，不能把本文的字段要求当成平台门禁。
-- **分支清理**：仓库已开启合并后自动删除来源分支；`branch-cleanup` 进入默认分支 `main` 后按计划清理过期短分支，只处理 `feat/`、`fix/`、`chore/`、`agent/`、`content/` 前缀。`main`、`lane/*`、受保护分支和有 open PR 的分支不会删除。
+- **分支清理**：仓库已开启合并后自动删除来源分支；`branch-cleanup` 进入默认分支 `main` 后按计划清理过期短分支，只处理 `feat/`、`fix/`、`chore/`、`agent/`、`content/` 前缀。删除前复核保护状态和 open PR，并使用候选 SHA 作为删除条件；发现分支更新、受保护、有 open PR 或无法核实时跳过。PR 检查与删除的剩余竞态边界见 [分支清理的并发保护](branch-permissions.md#分支清理的并发保护)。
 - **不能自动强制的部分**：PR 模板只是预填，用户可以删掉；Issue 表单只约束通过表单创建的 Issue，维护者仍可绕过。最终合并权限由 GitHub 分支保护和审核规则执行，不由本文或模板执行。
 
 ## 13. 看板卫生

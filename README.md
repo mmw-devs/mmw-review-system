@@ -8,7 +8,7 @@
 
 ## 当前状态
 
-仓库处于重构起点。当前具备项目说明、协作边界、`content/` 目录占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查和少量权限策略回归。业务代码、内容 schema、构建和发布流水线还没有落地。
+仓库处于重构起点。当前具备项目说明、协作边界、`content/` 目录占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化源码和离线回归。攻略内容 schema、业务构建和发布流水线还没有落地。
 
 分支治理已经生效；目标流程中的“内容校验、构建、发布”仍是目标模型，不是已实现的能力。
 
@@ -54,11 +54,11 @@
 | 路径 | 说明 |
 | --- | --- |
 | `content/` | 攻略内容及其引用的图片资源；当前为占位说明 |
-| `src/` | 校验、构建、发布等业务代码；待创建 |
+| `src/github/` | GitHub Actions 自动化的 TypeScript 源码：分支策略、分支清理、看板同步；业务代码待创建 |
 | `schemas/` | 内容格式契约；待创建 |
-| `tests/` | 权限策略的离线回归；业务测试待补充 |
+| `tests/` | GitHub Actions 自动化的离线回归；业务测试待补充 |
 | `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`branch-cleanup`、`promote-main`、`project-sync`；业务 CI 和发布流水线待创建 |
-| `.github/scripts/` | 分支策略、分支清理、看板同步等自动化脚本 |
+| `.github/scripts/` | `src/github/` 编译出的 Actions 入口；由 `npm run build` 生成，不要手改 |
 | `.github/ISSUE_TEMPLATE/` | 开发、内容、基础设施三类 Issue Forms；关闭空白 Issue |
 | `.github/pull_request_template.md` | PR 描述的推荐结构；内容来源与授权由 `branch-policy` 检查 |
 | `.github/CODEOWNERS` | 内容目录归 `review-team`，其余归 `dev-team` |
@@ -92,11 +92,16 @@
 
 ## 本地开发
 
-当前没有可运行的业务应用或依赖安装命令。目标运行时是 Node.js 24；权限 CI 的少量离线回归可直接运行，无需安装依赖：
+当前没有可运行的业务应用。GitHub Actions 自动化使用 TypeScript，目标运行时是 Node.js 24。安装开发依赖后，一次运行类型检查、离线回归、构建和产物一致性检查：
 
 ```text
-node --test tests/branch-policy.test.cjs tests/branch-cleanup.test.cjs
+npm ci
+npm run check
 ```
+
+`npm run build` 会把 `src/github/*.ts` 编译到 `.github/scripts/*.js`；后者是交给 `actions/github-script` 的入口，必须随源码一起提交。`npm run check` 在构建后执行 `git diff --exit-code -- .github/scripts`，源码改了但产物没更新时失败。
+
+后续内容模型的类型定义、格式与结构校验、业务规则校验及其测试统一使用 TypeScript，并纳入类型检查与回归测试。投稿文件格式另行确定；上传文件仍需运行时校验，TypeScript 的编译期类型检查不能验证外部文件是否符合契约。内容校验流水线尚未实现。
 
 这些测试检查投稿策略、标题与描述校验、故障处理和分支清理选择，不能代替真实账号的合并权限验收。业务测试、构建与发布命令仍待业务代码落地后补充。
 

@@ -1,0 +1,181 @@
+export type PullRequestKind = 'dev' | 'content' | null;
+export type Membership = 'member' | 'nonmember' | 'unknown';
+
+export interface Repository {
+  owner: string;
+  repo: string;
+}
+
+export interface PullRequestRef {
+  ref: string;
+  sha?: string;
+  repo?: { full_name?: string } | null;
+}
+
+export interface PullRequest {
+  number: number;
+  state: string;
+  user: { id: number; login?: string };
+  title: string;
+  body: string | null;
+  changed_files: number;
+  head: PullRequestRef;
+  base: PullRequestRef;
+  node_id?: string;
+  draft?: boolean;
+  merged?: boolean;
+}
+
+export interface PullRequestFile {
+  filename: string;
+  previous_filename?: string;
+  status?: string;
+}
+
+export interface Issue {
+  number: number;
+  state: string;
+  node_id?: string;
+}
+
+export interface Comment {
+  id: number;
+  body?: string;
+  user?: { type?: string; login?: string };
+}
+
+export interface Branch {
+  name: string;
+  protected?: boolean;
+  commit?: { sha?: string };
+  lastCommitAt?: string;
+}
+
+export interface OpenPullRequest {
+  head?: { ref?: string } | null;
+}
+
+export interface CommitResponse {
+  commit?: {
+    committer?: { date?: string };
+    author?: { date?: string };
+  };
+}
+
+export interface RepositoryInfo {
+  node_id?: string;
+  default_branch?: string;
+}
+
+export interface PullRequestParams extends Repository {
+  pull_number: number;
+}
+
+export interface ListPullsParams extends Repository {
+  state?: string;
+  per_page?: number;
+  head?: string;
+}
+
+export interface ListBranchesParams extends Repository {
+  per_page?: number;
+}
+
+export interface GetCommitParams extends Repository {
+  ref: string;
+}
+
+export interface GetBranchParams extends Repository {
+  branch: string;
+}
+
+export interface DeleteRefParams extends Repository {
+  ref: string;
+}
+
+export interface UpdatePullParams extends PullRequestParams {
+  state: 'open' | 'closed';
+}
+
+export interface CommentParams extends Repository {
+  issue_number: number;
+  body: string;
+}
+
+export interface ListCommentsParams extends Repository {
+  issue_number: number;
+  per_page?: number;
+}
+
+export interface UpdateCommentParams extends Repository {
+  comment_id: number;
+  body: string;
+}
+
+export interface DeleteCommentParams extends Repository {
+  comment_id: number;
+}
+
+export interface GithubClient {
+  rest: {
+    pulls: {
+      get(params: PullRequestParams): Promise<{ data: PullRequest }>;
+      listFiles(params: PullRequestParams): Promise<unknown>;
+      list(params: ListPullsParams): Promise<unknown>;
+      update(params: UpdatePullParams): Promise<unknown>;
+    };
+    issues: {
+      createComment(params: CommentParams): Promise<{ data: Comment }>;
+      listComments(params: ListCommentsParams): Promise<unknown>;
+      updateComment(params: UpdateCommentParams): Promise<unknown>;
+      deleteComment(params: DeleteCommentParams): Promise<unknown>;
+    };
+    repos: {
+      get(params: Repository): Promise<{ data: RepositoryInfo }>;
+      listBranches(params: ListBranchesParams): Promise<unknown>;
+      getCommit(params: GetCommitParams): Promise<{ data: CommitResponse }>;
+      getBranch(params: GetBranchParams): Promise<{ data: Branch }>;
+    };
+    git: {
+      deleteRef(params: DeleteRefParams): Promise<unknown>;
+    };
+  };
+  paginate<T>(endpoint: unknown, params: Record<string, unknown>): Promise<T[]>;
+  graphql<T = unknown>(query: string, variables: Record<string, unknown>): Promise<T>;
+}
+
+export interface Context {
+  repo: Repository;
+  eventName: string;
+  payload: {
+    pull_request?: PullRequest;
+    issue?: Issue;
+    repository?: { default_branch?: string };
+  };
+}
+
+export type SummaryCell = string | { data: string; header?: boolean };
+export type SummaryTableRow = SummaryCell[];
+
+export interface Summary {
+  addHeading(text: string): Summary;
+  addTable(rows: SummaryTableRow[]): Summary;
+  write(): Promise<Summary>;
+}
+
+export interface Core {
+  setFailed(message: string): void;
+  info(message: string): void;
+  warning(message: string): void;
+  summary: Summary;
+}
+
+export interface FetchResponse {
+  status: number;
+  json(): Promise<unknown>;
+}
+
+export type FetchImpl = (
+  input: string,
+  init: RequestInit,
+) => Promise<FetchResponse>;

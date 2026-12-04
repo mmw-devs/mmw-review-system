@@ -62,10 +62,10 @@ CI 只判定投稿是否符合约定，不授予审核或合并权限。`CODEOWN
 
 ## 开发验证
 
-使用 Node.js 24，无需安装依赖：
+使用 Node.js 24，安装开发依赖后运行：
 
 ```text
-node --test tests/branch-policy.test.cjs tests/branch-cleanup.test.cjs
+npm ci && npm run check
 ```
 
 少量离线回归覆盖策略、标题与描述校验、错误处理和分支清理选择，`branch-policy-tests` 在开发 PR 中以只读权限运行，不接收团队读取 token。实际团队权限、非作者批准和跨团队合并拒绝应使用相应账号验收；缺少人员时标为待验证，不以模拟测试替代。

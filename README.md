@@ -19,7 +19,7 @@
 3. **晋级**：lane PR 合并后，`promote-main` 把 `lane/dev` 或 `lane/content` 合并到 `main`；触发事件是 `pull_request_target: closed`，只有 `merged == true` 才执行；`main` 只接受 promotion deploy key 的更新。
 4. **发布**：GitHub Actions 在 `main` 上校验内容、构建产物并发布。
 
-无有效投稿团队身份，或来源分支、目标分支、改动路径不符合约定的 PR，由 `branch-policy` 检查关闭。标题不符合 `[区域] 动词 + 对象`、描述缺少必需章节时，检查失败但保留 PR。团队身份暂时无法核实时，检查失败并保留 PR。`branch-policy` 和 promotion bot 已实现；发布流水线尚未实现。
+无有效投稿团队身份，或来源分支、目标分支、改动路径不符合约定的 PR，由 `branch-policy` 检查关闭。标题样式、正文推荐章节和字数只作非阻塞提示；内容 PR 缺少来源与授权章节时，检查失败并保留 PR。团队身份暂时无法核实时，检查失败并保留 PR。`branch-policy` 和 promotion bot 已实现；发布流水线尚未实现。
 
 ## 分支模型
 
@@ -60,7 +60,7 @@
 | `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`branch-cleanup`、`promote-main`、`project-sync`；业务 CI 和发布流水线待创建 |
 | `.github/scripts/` | 分支策略、分支清理、看板同步等自动化脚本 |
 | `.github/ISSUE_TEMPLATE/` | 开发、内容、基础设施三类 Issue Forms；关闭空白 Issue |
-| `.github/pull_request_template.md` | PR 描述预填模板；必需章节由 `branch-policy` 校验 |
+| `.github/pull_request_template.md` | PR 描述的推荐结构；内容来源与授权由 `branch-policy` 检查 |
 | `.github/CODEOWNERS` | 内容目录归 `review-team`，其余归 `dev-team` |
 | `docs/` | 长期有效的客观项目文档，例如架构、契约和设计决策；禁止放临时日志或进度报告 |
 | `privacy/` | 开发者本地隐私信息，Git 忽略；不随仓库分发 |
@@ -85,7 +85,7 @@
 ## 协作约定
 
 - 所有 PR 的标题、描述和讨论使用中文；代码、命令、日志、文件路径和标识符可以保留英文。
-- PR 标题使用 `[区域] 动词 + 对象`，描述至少包含 `## 改了什么`、`## 为什么`、`## 验证`、`## 风险与回滚`；内容 PR 另需 `## 来源与授权`。
+- PR 标题建议使用 `[区域] 动词 + 对象`；正文清楚说明变更和必要的验证、风险，小改动不强制使用固定章节。内容 PR 仍需 `## 来源与授权`。
 - 通过 GitHub 创建 Issue 时使用对应表单；不要用空白 Issue 绕过必填项。
 - 不提交带时效性的临时文档、运行日志、调试记录、进度报告或会议速记。
 - `docs/` 只放真实的、客观的、长期有效的项目文档；临时信息放在 PR 描述、issue、Actions 日志或本地 `privacy/`。

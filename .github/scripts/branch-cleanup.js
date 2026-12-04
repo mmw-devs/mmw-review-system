@@ -1,0 +1,165 @@
+'use strict';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SHORT_BRANCH_PREFIXES = ['feat/', 'fix/', 'chore/', 'agent/', 'content/'];
+const COMMIT_SHA = /^[0-9a-f]{40}$/i;
+const DELETE_REF = `mutation DeleteStaleBranch($input: UpdateRefsInput!) {
+  updateRefs(input: $input) { clientMutationId }
+}`;
+
+function isCleanupBranch(branch, defaultBranch) {
+  return typeof branch?.name === 'string' && branch.name.length > 0
+    && branch.name !== defaultBranch && branch.protected === false
+    && !branch.name.startsWith('lane/')
+    && SHORT_BRANCH_PREFIXES.some((prefix) => branch.name.startsWith(prefix));
+}
+
+function selectStaleBranches({
+  branches,
+  openPullRequests = [],
+  defaultBranch = 'main',
+  now = Date.now(),
+  staleDays = 30,
+}) {
+  const openHeads = new Set(
+    openPullRequests
+      .map((pullRequest) => pullRequest?.head?.ref)
+      .filter((ref) => typeof ref === 'string' && ref),
+  );
+  return branches
+    .filter((branch) => {
+      if (!isCleanupBranch(branch, defaultBranch)) return false;
+      if (openHeads.has(branch.name)) return false;
+      const lastCommit = Date.parse(branch.lastCommitAt);
+      if (!Number.isFinite(lastCommit)) return false;
+      return now - lastCommit >= staleDays * DAY_MS;
+    })
+    .map((branch) => branch.name);
+}
+
+/**
+ * 清理过期短分支，返回候选、已删除和跳过的分支名。
+ * 删除前复核当前状态；beforeOid 保证复核后的并发推送不会被无条件删除。
+ * PR 查询与删除并非同一事务，不能保证阻止查询后刚创建的 PR。
+ */
+async function cleanupStaleBranches({
+  github,
+  context,
+  core,
+  staleDays = 30,
+  dryRun = true,
+  now = Date.now(),
+}) {
+  if (!Number.isInteger(staleDays) || staleDays < 7 || staleDays > 365) {
+    throw new Error('stale_days 必须是 7 到 365 之间的整数。');
+  }
+  if (typeof dryRun !== 'boolean' || !Number.isFinite(now)) {
+    throw new Error('清理参数无效：dryRun 必须是布尔值，now 必须是有效时间。');
+  }
+  const { owner, repo } = context.repo;
+  let repository;
+  let branches;
+  let openPullRequests;
+  const validatePullRequests = (value) => Array.isArray(value)
+    && value.every((pr) => typeof pr?.head?.ref === 'string' && pr.head.ref);
+  try {
+    ({ data: repository } = await github.rest.repos.get({ owner, repo }));
+    if (typeof repository?.node_id !== 'string' || !repository.node_id
+      || typeof repository.default_branch !== 'string' || !repository.default_branch) {
+      throw new Error('仓库标识或默认分支缺失。');
+    }
+    [branches, openPullRequests] = await Promise.all([
+      github.paginate(github.rest.repos.listBranches, { owner, repo, per_page: 100 }),
+      github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', per_page: 100 }),
+    ]);
+    if (!Array.isArray(branches) || !validatePullRequests(openPullRequests)) {
+      throw new Error('分支或 PR 列表格式异常。');
+    }
+  } catch (error) {
+    throw new Error(`无法确认仓库、分支或 PR 状态，清理已停止：${error.message}`);
+  }
+
+  const skipped = [];
+  const skip = (name, reason) => {
+    skipped.push(name);
+    core.warning(`跳过 ${name}：${reason}`);
+  };
+  const enriched = [];
+  const openHeads = new Set(openPullRequests.map((pr) => pr.head.ref));
+  for (const branch of branches) {
+    if (!isCleanupBranch(branch, repository.default_branch) || openHeads.has(branch.name)) continue;
+    if (!COMMIT_SHA.test(branch.commit?.sha || '')) {
+      skip(branch.name, '无法确认候选提交 SHA。');
+      continue;
+    }
+    try {
+      const { data } = await github.rest.repos.getCommit({ owner, repo, ref: branch.commit.sha });
+      enriched.push({
+        ...branch,
+        lastCommitAt: data.commit?.committer?.date || data.commit?.author?.date,
+      });
+    } catch (error) {
+      skip(branch.name, `无法读取最后提交时间（${error.message}）。`);
+    }
+  }
+  const candidates = selectStaleBranches({
+    branches: enriched,
+    openPullRequests,
+    defaultBranch: repository.default_branch,
+    now,
+    staleDays,
+  });
+  const snapshots = new Map(enriched.map((branch) => [branch.name, branch]));
+  const deleted = [];
+  for (const name of candidates) {
+    const expectedSha = snapshots.get(name).commit.sha;
+    try {
+      const { data: current } = await github.rest.repos.getBranch({ owner, repo, branch: name });
+      if (current?.name !== name || current.protected !== false
+        || !COMMIT_SHA.test(current.commit?.sha || '') || current.commit.sha !== expectedSha) {
+        skip(name, '分支已更新、受保护或当前状态无法确认。');
+        continue;
+      }
+      const currentPullRequests = await github.paginate(github.rest.pulls.list, {
+        owner, repo, state: 'open', head: `${owner}:${name}`, per_page: 100,
+      });
+      if (!validatePullRequests(currentPullRequests)) {
+        skip(name, '最新 PR 列表格式异常。');
+        continue;
+      }
+      if (currentPullRequests.length) {
+        skip(name, '已有 open PR。');
+        continue;
+      }
+      if (dryRun) {
+        core.info(`[dry-run] 将删除：${name}`);
+        continue;
+      }
+
+      // GitHub 原子检查 beforeOid；不匹配时拒绝删除，不降级到无条件删除。
+      const clientMutationId = `branch-cleanup:${name}:${expectedSha}`;
+      const result = await github.graphql(DELETE_REF, {
+        input: {
+          repositoryId: repository.node_id,
+          clientMutationId,
+          refUpdates: [{
+            name: `refs/heads/${name}`,
+            beforeOid: expectedSha,
+            afterOid: '0'.repeat(40),
+            force: false,
+          }],
+        },
+      });
+      if (result?.updateRefs?.clientMutationId !== clientMutationId) {
+        throw new Error('条件删除未返回可确认的成功结果。');
+      }
+      deleted.push(name);
+      core.info(`已删除：${name}`);
+    } catch (error) {
+      skip(name, `复核或条件删除失败（${error.message}）。`);
+    }
+  }
+  return { candidates, deleted, skipped };
+}
+
+module.exports = { selectStaleBranches, cleanupStaleBranches };

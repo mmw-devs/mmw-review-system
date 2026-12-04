@@ -4,6 +4,10 @@ const CONTENT_BASE = 'lane/content';
 const DEV_BASE = 'lane/dev';
 const MAX_CHANGED_FILES = 3000;
 const TEAM_SLUGS = ['dev-team', 'review-team'];
+const TITLE_PATTERN = /^\[[^\]\n]{1,20}\]\s+\S/;
+const RECOMMENDED_PR_SECTIONS = ['改了什么', '为什么', '验证', '风险与回滚'];
+const CONTENT_PR_SECTION = '来源与授权';
+const FORMAT_COMMENT_MARKER = '<!-- branch-policy-format -->';
 
 const validId = (value) => Number.isSafeInteger(value) && value > 0;
 const isContentPath = (value) => value === 'content' || value.startsWith('content/');
@@ -16,6 +20,27 @@ function branchKind(head) {
   return /^(feat|fix|chore|agent)\//.test(head) ? 'dev' : null;
 }
 
+function formatIssuesOf(pr, kind) {
+  const errors = [];
+  const warnings = [];
+  const title = typeof pr?.title === 'string' ? pr.title.trim() : '';
+  if (!TITLE_PATTERN.test(title)) {
+    warnings.push('建议标题采用 `[区域] 动词 + 对象`，例如 `[文档] 修正投稿说明`。');
+  }
+  if (title.length > 120) warnings.push('建议标题不超过 120 个字符。');
+  const body = typeof pr?.body === 'string' ? pr.body : '';
+  const headings = new Set(body.split(/\r?\n/).map((line) => line.trim()));
+  const missing = RECOMMENDED_PR_SECTIONS.filter((section) => !headings.has(`## ${section}`));
+  if (missing.length) {
+    warnings.push(`建议描述包含这些章节：${missing.map((section) => `\`## ${section}\``).join('、')}。`);
+  }
+  if (body.trim().length < 30) warnings.push('建议写清改动、原因、验证和风险，避免描述过短。');
+  if (kind === 'content' && !headings.has(`## ${CONTENT_PR_SECTION}`)) {
+    errors.push(`内容 PR 描述缺少必需章节：\`## ${CONTENT_PR_SECTION}\`。`);
+  }
+  return { formatErrors: errors, formatWarnings: warnings };
+}
+
 // GitHub reports a rename as one file: both paths must remain in the same lane.
 function evaluateBranchPolicy(pr, files) {
   const kind = branchKind(pr.head.ref);
@@ -26,7 +51,7 @@ function evaluateBranchPolicy(pr, files) {
   const paths = files.flatMap((file) => [file.filename, ...(file.previous_filename ? [file.previous_filename] : [])]);
   if (kind === 'content' && paths.some((file) => !isContentPath(file))) errors.push('内容 PR 只能修改 content/ 下的文件；重命名前后的路径都必须符合约定。');
   if (kind === 'dev' && paths.some(isContentPath)) errors.push('开发 PR 不能修改 content/ 下的文件；删除和重命名前的路径也会检查。');
-  return { kind, errors };
+  return { kind, errors, ...formatIssuesOf(pr, kind) };
 }
 
 /**
@@ -92,6 +117,8 @@ function versionOf(pr) {
     baseSha: pr?.base?.sha,
     baseRepository: pr?.base?.repo?.full_name,
     changedFiles: pr?.changed_files,
+    title: pr?.title,
+    body: pr?.body,
   };
 }
 
@@ -145,6 +172,40 @@ async function enforceBranchPolicy({ github, context, core, teamToken, fetchImpl
     }
     return fail(`已自动关闭 PR：${errors.join('；')}`, 'closed');
   }
+  async function findFormatComment() {
+    const comments = await github.paginate(github.rest.issues.listComments, {
+      owner, repo, issue_number: number, per_page: 100,
+    });
+    // 只管理机器人自己发布且首行标记完整的提示，保护引用标记的其他评论。
+    return comments.find((comment) => comment?.user?.type === 'Bot'
+      && comment.user.login === 'github-actions[bot]'
+      && typeof comment.body === 'string'
+      && comment.body.startsWith(`${FORMAT_COMMENT_MARKER}\n`));
+  }
+  async function writeFormatComment(messages, blocking = true) {
+    const existing = await findFormatComment();
+    const body = [
+      FORMAT_COMMENT_MARKER,
+      blocking ? '## branch-policy 检查未通过' : '## branch-policy 格式建议',
+      '',
+      blocking ? '内容 PR 缺少必需的来源与授权章节：' : '以下建议有助于说明改动，不影响本次检查结果：',
+      '',
+      ...messages.map((message) => `- ${message}`),
+      '',
+      blocking
+        ? '请补充 `## 来源与授权` 章节后重新运行检查。此问题不会自动关闭 PR。'
+        : '可按需调整标题或描述；无需为这些格式建议重新提交 PR。',
+    ].join('\n');
+    if (existing) {
+      await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+    } else {
+      await github.rest.issues.createComment({ owner, repo, issue_number: number, body });
+    }
+  }
+  async function clearFormatComment() {
+    const existing = await findFormatComment();
+    if (existing) await github.rest.issues.deleteComment({ owner, repo, comment_id: existing.id });
+  }
 
   if (!sameRepository(pr.head.repo.full_name, `${owner}/${repo}`)) {
     return reject(['此 PR 来自 fork。请由有投稿资格的成员从本仓库内的合法分支提交。']);
@@ -174,6 +235,7 @@ async function enforceBranchPolicy({ github, context, core, teamToken, fetchImpl
   const policy = evaluateBranchPolicy(pr, files);
   if (policy.errors.length) return reject(policy.errors);
 
+  // 风格建议和来源章节都不能跳过投稿资格检查。
   const membership = await submissionMembership({ org: owner, userId: pr.user.id, teamToken, fetchImpl });
   if (membership === 'unknown') {
     return fail('暂时无法确认投稿资格：请检查团队查询凭据、权限或 GitHub 服务后重新运行。PR 保持打开。');
@@ -184,7 +246,28 @@ async function enforceBranchPolicy({ github, context, core, teamToken, fetchImpl
   if (!await stillCurrent()) {
     return fail('PR 已更新或暂时无法核对当前版本，本次检查不能通过，请重新运行检查。', 'stale');
   }
-  core.info('投稿资格、分支及完整文件边界检查通过。');
+  if (policy.formatErrors.length) {
+    try { await writeFormatComment(policy.formatErrors); } catch {
+      core.warning('来源与授权章节缺失，且未能发布提示；PR 保持打开。');
+    }
+  } else if (policy.formatWarnings.length) {
+    core.warning(`格式建议：${policy.formatWarnings.join('；')}`);
+    try { await writeFormatComment(policy.formatWarnings, false); } catch {
+      core.warning('格式建议未能发布，不影响本次检查结果。');
+    }
+  } else {
+    try { await clearFormatComment(); } catch {
+      core.warning('旧的格式提示未能清理，不影响本次检查结果。');
+    }
+  }
+  // 评论查询和写入也会等待网络，报告最终结果前再次核对 PR 版本。
+  if (!await stillCurrent()) {
+    return fail('PR 已更新或暂时无法核对当前版本，本次检查不能通过，请重新运行检查。', 'stale');
+  }
+  if (policy.formatErrors.length) {
+    return fail(`内容 PR 来源与授权章节检查未通过：${policy.formatErrors.join('；')}`, 'format');
+  }
+  core.info('投稿资格、分支和文件边界检查通过。');
   return { allowed: true, closed: false, outcome: 'allowed', kind: policy.kind };
 }
 

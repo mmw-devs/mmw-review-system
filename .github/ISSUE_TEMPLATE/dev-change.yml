@@ -1,0 +1,78 @@
+name: 开发变更
+description: 代码、测试、脚本、workflow 或文档变更；目标分支 lane/dev。
+title: "[开发] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        本表单用于开发类工作项，不修改 `content/`。提交前请确认分支从 `lane/dev` 切出，PR 目标为 `lane/dev`。
+        规范见 [看板卡片与 Issue/PR 规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/board-card-spec.md)。
+  - type: dropdown
+    id: area
+    attributes:
+      label: 区域
+      description: 这个工作项主要落在哪条线上。
+      options:
+        - 开发
+        - 基础设施
+        - 文档
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 背景 / 问题
+      description: 现在是什么情况，为什么需要这个改动。
+      placeholder: 描述现状、触发条件或缺口。
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标结果
+      description: 完成后应达到什么可验收的结果。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围与非目标
+      description: 这次改什么，明确不做什么。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 至少写一条可以客观验证的条件。
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: 验证方式
+      description: 命令、步骤或人工检查方法。
+      placeholder: 例如：node --test tests/branch-policy.test.cjs
+    validations:
+      required: true
+  - type: textarea
+    id: risk
+    attributes:
+      label: 依赖与风险
+      description: 依赖、兼容性、回滚方式和可能的失败点。
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已阅读 AGENTS.md 和看板规范。
+          required: true
+        - label: 本工作项不修改 content/ 下的文件。
+          required: true
+        - label: 标题符合 `[区域] 动词 + 对象`，没有写“优化一下”这类没有对象的标题。
+          required: true

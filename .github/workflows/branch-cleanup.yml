@@ -1,0 +1,63 @@
+name: branch-cleanup
+
+on:
+  schedule:
+    # 每天 19:00 UTC（北京时间次日 03:00）清理过期短分支。
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 只列出将删除的分支，不实际删除
+        type: boolean
+        default: true
+      stale_days:
+        description: 超过多少天没有提交视为过期（7-365）
+        type: string
+        default: '30'
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 只检出 main 上的清理脚本，不执行任何待审分支的代码。
+      - name: Check out cleanup script
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Delete stale short branches
+        uses: actions/github-script@v7
+        env:
+          STALE_DAYS: ${{ github.event.inputs.stale_days || 30 }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && 'true' || 'false' }}
+        with:
+          script: |
+            const { cleanupStaleBranches } = require(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/branch-cleanup.js`
+            );
+            const staleDays = Number(process.env.STALE_DAYS);
+            const dryRun = String(process.env.DRY_RUN).toLowerCase() !== 'false';
+            const { candidates, deleted, skipped } = await cleanupStaleBranches({
+              github, context, core, staleDays, dryRun,
+            });
+            await core.summary
+              .addHeading('分支清理')
+              .addTable([
+                [{ data: '项目', header: true }, { data: '值', header: true }],
+                ['触发方式', context.eventName],
+                ['过期阈值', `${staleDays} 天`],
+                ['候选分支', candidates.length ? candidates.join(', ') : '无'],
+                ['实际删除', dryRun ? '未删除（dry-run）' : (deleted.length ? deleted.join(', ') : '无')],
+                ['已跳过', skipped.length ? skipped.join(', ') : '无'],
+              ])
+              .write();
+            core.info(`候选 ${candidates.length} 个，删除 ${deleted.length} 个，跳过 ${skipped.length} 个，dry-run=${dryRun}`);

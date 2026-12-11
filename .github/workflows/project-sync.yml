@@ -2,7 +2,7 @@ name: project-sync
 
 on:
   issues:
-    types: [opened, reopened, closed]
+    types: [opened, reopened, closed, assigned, unassigned]
   pull_request_target:
     types: [opened, reopened, ready_for_review, converted_to_draft, closed]
 
@@ -31,4 +31,4 @@ jobs:
             const syncProject = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
             );
-            await syncProject({ github, context, core, mode: 'sync' });
+            await syncProject({ github, context, core });

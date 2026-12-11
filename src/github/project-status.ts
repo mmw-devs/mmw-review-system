@@ -1,4 +1,4 @@
-import type { Context, Core, GithubClient } from './types';
+import type { Context, Core, GithubClient, Issue, PullRequest } from './types';
 
 const PROJECT_ID = 'PVT_kwDOEZ3OY84BuctQ';
 
@@ -8,13 +8,48 @@ const FIELDS = {
   lane: 'PVTSSF_lADOEZ3OY84BuctQzhshKc4',
 };
 
-const STATUS = {
+// 项目字段选项的镜像：选项在 GitHub 上创建，改选项必须同步这里的 id。
+const STATUS_IDS = {
   todo: '8009fef2',
   inProgress: '0b376197',
   review: '0311ce73',
   waiting: '9261bb51',
   done: 'c19850c2',
   blocked: '468704f4',
+  canceled: '6a9177a0',
+} as const;
+
+type StatusKey = keyof typeof STATUS_IDS;
+
+const STATUS_LABELS: Record<StatusKey, string> = {
+  todo: '待处理',
+  inProgress: '进行中',
+  review: '审核中',
+  waiting: '待晋级',
+  done: '已完成',
+  blocked: '阻塞',
+  canceled: '已取消',
+};
+
+// 状态机的唯一事实来源：事件 → 状态。所有写入方都通过这张表取结果，
+// 不允许在调用方另写判断。人读版本在 docs/board-card-spec.md 第 8 节，
+// 两者由 tests/project-status.test.ts 的一致性用例校验。
+const TRANSITIONS: Record<string, StatusKey> = {
+  'issue.opened': 'todo',
+  'issue.reopened.assigned': 'inProgress',
+  'issue.reopened.unassigned': 'todo',
+  'issue.assigned': 'inProgress',
+  'issue.unassigned.last': 'todo',
+  'issue.closed.completed': 'done',
+  'issue.closed.notPlanned': 'canceled',
+  'pr.opened.draft': 'inProgress',
+  'pr.opened.ready': 'review',
+  'pr.converted_to_draft': 'inProgress',
+  'pr.ready_for_review': 'review',
+  'pr.closed.merged': 'waiting',
+  'pr.closed.unmerged': 'canceled',
+  'promote.succeeded': 'done',
+  'promote.failed': 'blocked',
 };
 
 const AREA = {
@@ -43,6 +78,45 @@ interface ProjectItemsData {
 
 interface AddProjectItemData {
   addProjectV2ItemById: { item: { id: string } };
+}
+
+interface Subject {
+  kind: 'issue' | 'pr';
+  number: number;
+  nodeId: string;
+}
+
+function issueEvent(action: string | undefined, issue: Issue): string | null {
+  switch (action) {
+    case 'opened':
+      return 'issue.opened';
+    case 'reopened':
+      return issue.assignees?.length ? 'issue.reopened.assigned' : 'issue.reopened.unassigned';
+    case 'assigned':
+      return 'issue.assigned';
+    case 'unassigned':
+      return issue.assignees?.length ? null : 'issue.unassigned.last';
+    case 'closed':
+      return issue.state_reason === 'not_planned' ? 'issue.closed.notPlanned' : 'issue.closed.completed';
+    default:
+      return null;
+  }
+}
+
+function pullRequestEvent(action: string | undefined, pr: PullRequest): string | null {
+  switch (action) {
+    case 'opened':
+    case 'reopened':
+      return pr.draft ? 'pr.opened.draft' : 'pr.opened.ready';
+    case 'converted_to_draft':
+      return 'pr.converted_to_draft';
+    case 'ready_for_review':
+      return 'pr.ready_for_review';
+    case 'closed':
+      return pr.merged ? 'pr.closed.merged' : 'pr.closed.unmerged';
+    default:
+      return null;
+  }
 }
 
 async function findItem(github: GithubClient, contentId: string): Promise<string | null> {
@@ -118,109 +192,88 @@ async function setField(
   );
 }
 
-async function setStatus(github: GithubClient, itemId: string, optionId: string): Promise<void> {
-  await setField(github, itemId, FIELDS.status, optionId);
+async function setStatus(
+  github: GithubClient,
+  itemId: string,
+  optionId: string,
+  fieldId: string = FIELDS.status,
+): Promise<void> {
+  await setField(github, itemId, fieldId, optionId);
 }
-
-type SyncMode = 'sync' | 'waiting' | 'done' | 'blocked';
 
 interface SyncProjectOptions {
   github: GithubClient;
   context: Context;
   core: Core;
-  mode: SyncMode;
+  /**
+   * 显式事件名，供 promote 和 branch-policy 这类调用方使用；
+   * 不传时按 webhook 的 action 和 PR/issue 状态推导。
+   */
+  event?: string;
 }
 
 async function syncProject({
   github,
   context,
   core,
-  mode,
+  event,
 }: SyncProjectOptions): Promise<void> {
   const { payload } = context;
+  const action = (payload as { action?: string }).action;
   const pr = payload.pull_request;
-
-  if (mode === 'waiting' || mode === 'done' || mode === 'blocked') {
-    if (!pr) {
-      core.info('没有 pull_request，跳过项目状态更新。');
-      return;
-    }
-    if (!pr.node_id) {
-      core.info(`PR #${pr.number} 缺少 node_id，跳过项目状态更新。`);
-      return;
-    }
-    const itemId = await ensureItem(github, pr.node_id);
-    const optionId =
-      mode === 'waiting'
-        ? STATUS.waiting
-        : mode === 'done'
-          ? STATUS.done
-          : STATUS.blocked;
-    await setStatus(github, itemId, optionId);
-    core.info(`project-sync ${mode}: PR #${pr.number}, item ${itemId}`);
-    return;
-  }
-
   const issue = payload.issue;
-  if (!issue && !pr) {
-    core.info('没有可同步的 issue 或 pull_request，跳过。');
+
+  const subject: Subject | null = issue
+    ? issue.node_id
+      ? { kind: 'issue', number: issue.number, nodeId: issue.node_id }
+      : null
+    : pr
+      ? pr.node_id
+        ? { kind: 'pr', number: pr.number, nodeId: pr.node_id }
+        : null
+      : null;
+
+  if (!subject) {
+    core.info('没有带 node_id 的 issue 或 pull_request，跳过项目状态更新。');
     return;
   }
 
-  let status: string | null = null;
-  let area: string | null = null;
-  let lane: string | null = null;
-  let subjectNumber: number;
-  let subjectNodeId: string;
+  const eventName = event ?? (issue ? issueEvent(action, issue) : pullRequestEvent(action, pr!));
+  if (!eventName) {
+    core.info('没有匹配的状态迁移事件，跳过项目状态更新。');
+    return;
+  }
 
-  if (issue) {
-    if (!issue.node_id) {
-      core.info(`Issue #${issue.number} 缺少 node_id，跳过项目状态更新。`);
-      return;
-    }
-    status = issue.state === 'closed' ? STATUS.done : STATUS.todo;
-    subjectNumber = issue.number;
-    subjectNodeId = issue.node_id;
-  } else if (pr) {
-    if (!pr.node_id) {
-      core.info(`PR #${pr.number} 缺少 node_id，跳过项目状态更新。`);
-      return;
-    }
-    const base = pr.base.ref;
+  const statusKey = TRANSITIONS[eventName];
+  if (!statusKey) {
+    core.info(`没有定义事件 ${eventName} 的目标状态，跳过项目状态更新。`);
+    return;
+  }
+
+  const itemId = await ensureItem(github, subject.nodeId);
+
+  if (subject.kind === 'pr') {
+    const base = pr!.base.ref;
     if (base === 'lane/dev') {
-      area = AREA.dev;
-      lane = LANE.dev;
+      await setField(github, itemId, FIELDS.area, AREA.dev);
+      await setField(github, itemId, FIELDS.lane, LANE.dev);
     } else if (base === 'lane/content') {
-      area = AREA.content;
-      lane = LANE.content;
+      await setField(github, itemId, FIELDS.area, AREA.content);
+      await setField(github, itemId, FIELDS.lane, LANE.content);
     }
-
-    if (pr.merged) {
-      // promotion 流程负责把合并后的卡片从“待晋级”推进到“已完成”或“阻塞”。
-      status = null;
-    } else if (pr.state === 'closed') {
-      status = STATUS.todo;
-    } else if (pr.draft) {
-      status = STATUS.inProgress;
-    } else {
-      status = STATUS.review;
-    }
-    subjectNumber = pr.number;
-    subjectNodeId = pr.node_id;
-  } else {
-    return;
   }
 
-  const itemId = await ensureItem(github, subjectNodeId);
-
-  if (status) await setStatus(github, itemId, status);
-  if (area) await setField(github, itemId, FIELDS.area, area);
-  if (lane) await setField(github, itemId, FIELDS.lane, lane);
-
+  await setStatus(github, itemId, STATUS_IDS[statusKey]);
   core.info(
-    `project-sync sync: ${issue ? 'issue' : 'pull request'} #${subjectNumber}, item ${itemId}`,
+    `project-sync ${eventName} -> ${STATUS_LABELS[statusKey]}: ${subject.kind} #${subject.number}, item ${itemId}`,
   );
 }
 
-// 晋级中的旧工作流仍会直接调用 require 的结果，必须保留 CommonJS 函数导出。
+// 晋级和分支策略的工作流直接 require 这个函数；一致性用例还需要读事件表。
+namespace syncProject {
+  export const transitions = TRANSITIONS;
+  export const statusLabels = STATUS_LABELS;
+  export const statusIds = STATUS_IDS;
+}
+
 export = syncProject;

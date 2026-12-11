@@ -164,7 +164,7 @@ Project 的 draft issue 只是 Project 内部的草稿，不是仓库 Issue，�
 
 | 字段 | 类型 | 填写方式 | 取值 |
 | --- | --- | --- | --- |
-| Status | 内置单选 | 自动更新，必要时复核 | 待处理、进行中、审核中、待晋级、已完成、阻塞 |
+| Status | 内置单选 | 自动化写入，规则见下方迁移表 | 待处理、进行中、审核中、待晋级、已完成、阻塞、已取消 |
 | Area | 单选 | 由 PR 目标分支推断或手工补充 | 开发、内容、基础设施 |
 | Kind（类型） | 单选 | 手工填写 | 功能、缺陷、文档、维护 |
 | Priority | 单选 | 手工填写 | P0、P1、P2、P3 |
@@ -182,29 +182,54 @@ Project 的 draft issue 只是 Project 内部的草稿，不是仓库 Issue，�
 
 字段不完整时提醒负责人补齐，不因为缺少分类、优先级或规模估算退回工作项。这些字段不构成合并门槛。
 
-状态流转：
+状态迁移（约定）：
 
-```text
-待处理 → 进行中 → 审核中 → 待晋级 → 已完成
-   ↑         ↑         │         │
-   └─────────┴─────────┴─────────┘
-             阻塞（可回到之前的任一状态）
-```
+每个状态回答一个问题：这张卡现在卡在谁手上。
 
-| 状态 | 进入条件 | 离开条件 |
+| 状态 | 含义 | 谁该动 |
 | --- | --- | --- |
-| 待处理 | 工作项已创建，还没开始 | 指定负责人并开分支，进入"进行中" |
-| 进行中 | 已有负责人和分支，正在实现；草稿 PR 也在此状态 | PR 已开且通过 `branch-policy`，进入"审核中" |
-| 审核中 | PR 已开，目标分支正确，等待审核 | PR 合并进集成分支，进入"待晋级"；PR 关闭未合并则退回"待处理" |
-| 待晋级 | PR 已合并进集成分支，等待 promotion bot 推进 `main` | promotion 成功且 `main` 包含该变更，进入"已完成"；promotion 失败进入"阻塞" |
-| 已完成 | `main` 已包含变更，验收标准已验证 | 工作项关闭；需要时归档 |
-| 阻塞 | 有明确阻塞原因，当前无法推进 | 阻塞解除后回到阻塞前的状态 |
+| 待处理 | 还没人接手 | 负责人 |
+| 进行中 | 有人在做，但还不能评审（草稿 PR；已指派、还没开 PR 的 Issue） | 作者 |
+| 审核中 | PR 已可评审，等目标团队批准 | 审核人 |
+| 待晋级 | 已合并进集成分支，等机器人推 `main` | 机器人 |
+| 已完成 | `main` 里有它；或 Issue 标为完成 | 无 |
+| 阻塞 | 自动化推进失败，需要人处理 | 维护者 |
+| 已取消 | 不做了：Issue 标为不做、PR 关闭未合并 | 无 |
+
+下面这张表是机器规则的唯一事实来源 `TRANSITIONS`（在 `src/github/project-status.ts`）的人读版本；两边不一致时 `npm test` 失败。改规则只改 `TRANSITIONS`，再同步这张表。
+
+<!-- status-transitions:start -->
+| 事件 | 新状态 |
+| --- | --- |
+| `issue.opened` | 待处理 |
+| `issue.reopened.assigned` | 进行中 |
+| `issue.reopened.unassigned` | 待处理 |
+| `issue.assigned` | 进行中 |
+| `issue.unassigned.last` | 待处理 |
+| `issue.closed.completed` | 已完成 |
+| `issue.closed.notPlanned` | 已取消 |
+| `pr.opened.draft` | 进行中 |
+| `pr.opened.ready` | 审核中 |
+| `pr.converted_to_draft` | 进行中 |
+| `pr.ready_for_review` | 审核中 |
+| `pr.closed.merged` | 待晋级 |
+| `pr.closed.unmerged` | 已取消 |
+| `promote.succeeded` | 已完成 |
+| `promote.failed` | 阻塞 |
+<!-- status-transitions:end -->
+
+事件由三处产生：`project-sync` 按 Issue/PR 的 webhook 动作推导事件名；`promote` 在推进成功或失败时显式传入事件名；`branch-policy` 自动关闭 PR 时显式传入 `pr.closed.unmerged`——它用默认 `GITHUB_TOKEN` 关闭 PR，GitHub 不会再触发 `project-sync`，所以必须自己补写。
+
+明确不做：
+
+- Issue 卡不因"它的 PR 进入审核"而变审核中：GitHub 不提供这个事件，硬做需要扫描 linked PR，成本和误判都高。Issue 从进行中直接到已完成或已取消。
+- 不为"审核未通过"单设状态：仍是审核中，因为作者要改、审核人要再看。
 
 关键规则：
 
 - 合并进集成分支不等于已完成。只有 promotion 成功、变更进入 `main`，才能标"已完成"。
 - 阻塞项必须写清阻塞原因、谁在解、下一步是什么；缺这三项视为未更新。
-- 状态变更由当前负责人完成。
+- 人工调整状态时说明理由；自动化写入的迁移不需要理由。
 
 ## 9. 自动化
 

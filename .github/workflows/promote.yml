@@ -53,7 +53,7 @@ jobs:
             const syncProject = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
             );
-            await syncProject({ github, context, core, mode: 'waiting' });
+            await syncProject({ github, context, core, event: 'pr.closed.merged' });
       - name: Merge the lane into main
         id: merge
         env:
@@ -74,7 +74,7 @@ jobs:
             const syncProject = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
             );
-            await syncProject({ github, context, core, mode: 'done' });
+            await syncProject({ github, context, core, event: 'promote.succeeded' });
       - name: Mark item as blocked
         if: failure() && steps.merge.outcome == 'failure' && github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
         continue-on-error: true
@@ -85,4 +85,4 @@ jobs:
             const syncProject = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
             );
-            await syncProject({ github, context, core, mode: 'blocked' });
+            await syncProject({ github, context, core, event: 'promote.failed' });

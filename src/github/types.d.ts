@@ -36,6 +36,8 @@ export interface Issue {
   number: number;
   state: string;
   node_id?: string;
+  state_reason?: string | null;
+  assignees?: { id?: number; login?: string }[] | null;
 }
 
 export interface Comment {

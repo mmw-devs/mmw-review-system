@@ -44,7 +44,7 @@ jobs:
       # 关闭动作用的是默认 GITHUB_TOKEN，GitHub 不会再触发 project-sync，
       # 所以由这里用带项目权限的令牌补写状态。
       - name: Mark auto-closed pull request as canceled
-        if: steps.policy.outputs.closed == 'true'
+        if: always() && steps.policy.outputs.closed == 'true'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.PROJECT_TOKEN }}

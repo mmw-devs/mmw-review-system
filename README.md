@@ -79,6 +79,9 @@ npm run check
 
 ## 文档
 
+- [系统设计](docs/system-design.md)说明转换、人工审核与攻略站发布的职责。
+- [文档解析规则](docs/document-to-json-parsing-rules.md)说明 Word 标题、正文和图片如何归入攻略。
+- [攻略 JSON 规范](docs/strategy-json-format.md)定义字段和引用规则，可对照[完整示例](docs/examples/strategy.v1.json)阅读。
 - [Issue、PR 与审核规范](docs/board-card-spec.md)：分支、路径、团队、标题、描述、Issue 必填项、审核与合并、看板字段与状态
 - [投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)：检查怎么运行、凭证、竞态边界、CI 与 GitHub 的职责
 - [AGENTS.md](AGENTS.md)：项目边界、隐私处理和代理规则

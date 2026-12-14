@@ -4,7 +4,7 @@
 
 ## 1. 项目是什么
 
-`mmw-review-system` 是 MMW 攻略组攻略审核系统的 GitHub Actions 重构版。目标是把攻略内容经过人工审核后，转换成可校验的 JSON 和图片资源，并由 GitHub Actions 完成校验、构建和发布。
+`mmw-review-system` 是 MMW 攻略组攻略审核系统的 GitHub Actions 重构版，只服务组内作者与审核人员。目标是把 `.docx` 攻略转换成符合 schema 的 JSON（自动处理结构问题并保留问题清单），经 GitHub Pull Request 完成内容审核后保存在 `content/`，再由独立的攻略站编译成 Astro 页面发布。`.docx` 转换、结构处理与内容校验由本仓库承担；站点渲染与最终发布不在本仓库。
 
 这是一个从零开始的重构项目：
 

@@ -1,18 +1,14 @@
 # MMW 攻略审核系统
 
-这是 MMW 攻略组攻略审核系统的 GitHub Actions 重构版，只服务组内的攻略作者与审核人员。系统把作者在飞书文档中写好的攻略（以 `.docx` 导入）转换成符合内容 schema 的 JSON，自动处理结构问题并输出问题清单，再由审核人员在 GitHub Pull Request 中判断内容问题；审核通过的 JSON 保存在 `content/`，由独立的攻略站编译成 Astro 页面发布。旧实现基于飞书 H5 应用，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)；本仓库从零开始，不继承旧实现的代码、文档和部署配置。
+MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，并在 GitHub Pull Request 中审核。独立攻略站负责将审核通过的内容编译成 Astro 页面并发布。旧版飞书 H5 应用已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。本仓库从零开始重构，不继承旧实现的代码、文档和部署配置。
 
 ## 项目定位
 
-- **服务对象**：MMW 攻略组内部的攻略作者与审核人员，暂时不对外提供投稿入口。
-- **系统做什么**：把 `.docx` 攻略转换成符合 schema 的 JSON，转换时自动处理结构问题并保留问题清单；在 GitHub Pull Request 中由人判断内容问题；合并后把 JSON 和图片资源保存在 `content/`。
-- **系统不做什么**：目前不提供攻略撰写功能，不渲染站点页面，不承担最终发布。
-- **职责分界**：结构问题由机器处理，内容问题由人判断。系统负责到「产出审核通过、结构合规的 JSON」为止；攻略站是独立仓库，负责把 JSON 编译成 Astro 页面。
-- **与下游的关系**：本仓库当前只产出 JSON，由人工交给攻略站；未来改为跨仓库事件触发。攻略站的发布流程不在本仓库实现。
+本系统仅服务组内作者与审核人员。作者在飞书撰写攻略，转换器自动处理能确定归属的结构问题，记录需要核对的位置。审核人员判断攻略内容是否正确、原文含义是否保留。
 
 ## 项目目标
 
-把攻略内容经过「自动结构处理 + 人工内容审核」后，产出可校验的 JSON 和图片资源，并由本仓库的 GitHub Actions 完成内容校验；站点的构建与发布由攻略站完成。审核入口保持为 GitHub Pull Request，不再恢复飞书 H5 页面。
+把审核通过的 JSON 和图片保存在 `content/`，先由人工交给攻略站，后续再通过跨仓库事件触发交付。内容校验由本仓库的 GitHub Actions 执行，审核入口保留在 GitHub PR。
 
 ## 当前状态
 
@@ -22,14 +18,7 @@ Word 投稿流程目前只生成候选包，尚未接入审核通过后的正式
 
 ## 目标流程
 
-1. **撰写与导出**：作者在飞书文档中完成攻略，导出 `.docx`。
-2. **转换**：把 `.docx` 转换成符合内容 schema 的 JSON，自动修正结构问题并保留问题清单，不做二次确认。
-3. **内容 PR**：内容改动走内容 PR，合并进 `lane/content`。审核人员在 PR 中判断内容问题，结构问题已在转换阶段处理。
-4. **开发 PR**：开发改动走开发 PR，合并进 `lane/dev`。
-5. **晋级**：PR 合并进集成分支后，`promote-main` 把 `lane/dev` 或 `lane/content` 合并到 `main`；`main` 只接受 promotion deploy key 的更新。
-6. **发布**：攻略站从 `content/` 取得审核通过的 JSON，编译为 Astro 页面并发布。当前由人工传递 JSON，未来改为跨仓库事件触发。
-
-分支名、目标分支、路径边界、投稿资格、审核与合并的规则只在 [Issue、PR 与审核规范](docs/board-card-spec.md) 里定义；机器怎么检查见 [投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)。`branch-policy` 通过后，Word 投稿会单独执行转换与校验。
+[系统设计](docs/system-design.md)说明从导出 Word 到攻略站发布的完整目标流程。内容和开发改动分别进入对应的集成分支，`promote-main` 再将合并后的变更晋级到 `main`。分支、投稿资格、审核与合并要求见[Issue、PR 与审核规范](docs/board-card-spec.md)。[投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)介绍自动检查和 GitHub 分支保护各自的职责。
 
 ## 仓库结构
 
@@ -82,10 +71,10 @@ npm run check
 npm run convert:word -- --input guide.docx --metadata submission.json --out result
 ```
 
-分卷时，将概述和全部阶段放入一个只含这些文件的目录，改用 `--volumes`。也可对每个文件重复传入 `--input`。文件名使用 `overview.docx`、`p1.docx`、`p2.docx` 等，或使用统一前缀，如 `妖星切分_概述.docx`、`妖星切分_P1.docx`、`妖星切分_P2.docx`。概述放文档标题和引言。阶段从 P1 连续编号，每卷首个非空段落须为对应阶段的标题。转换器按阶段编号合并，跨卷复用相同图片，在清单中分别记录各卷的摘要和来源位置。
+分卷时，将概述和全部阶段放入一个只含这些文件的目录，改用 `--volumes`。也可对每个文件重复传入 `--input`。文件命名和分卷边界见[解析规则](docs/document-to-json-parsing-rules.md#1-输入)。
 
 ```text
-npm run convert:word -- --volumes guide --metadata submission.json --config config/word/yaoxing.json --out result
+npm run convert:word -- --volumes guide --metadata submission.json --config config/word/default.json --out result
 ```
 
 默认读取 Word 的「标题」或 Title 样式。若模板明确规定首个非空普通文本段落就是文档标题，增加 `--config config.json`，文件内容为 `{"title":"first-text"}`。配置由运行者提供，可按需增加以下字段。
@@ -108,13 +97,13 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 
 ### 通过内容 PR 提交 Word
 
-1. 从 `lane/content` 创建 `content/*` 分支。一个 Word 投稿 PR 只修改 `content/<副本短 ID>/` 下的 Word 文件。单篇命名为 `guide.docx`，分卷沿用上面的命名规则。两种方式不能混用。示例目录为 `content/yaoxing/`。
-2. 向 `lane/content` 提交 PR，在模板中填写「来源与授权」和「攻略信息」。首次投稿须填写副本名称。副本简称、分类（`raid`、`ultimate`、`trial`）、攻略简介、原文档链接和视频攻略链接可选，每项一行。若目标分支已有同副本的合法 `strategy.json`，空白字段沿用已有值。已有封面的攻略暂不支持通过此入口更新。
-3. 查看 PR 中的「Word 投稿转换」评论。评论列出本次提交、检查结果及重复图号。打开对应 Actions 运行记录可查看全部位置、失败原因或下载保留 7 天的候选包。核对提交版本和 PR 描述后再审核，普通删除线只提醒检查，外观差异需另行确认。
+1. 按[分支与路径约定](docs/board-card-spec.md#2-分支与路径)创建内容分支。以副本短 ID `demo` 为例，整篇投稿时上传 `content/demo/guide.docx`。分卷投稿时在同一目录放入 `overview.docx`、`p1.docx`、`p2.docx` 等文件。
+2. 向 `lane/content` 提交 PR，按[Word 投稿要求](docs/board-card-spec.md#word-投稿)填写「来源与授权」和「攻略信息」。例如首次投稿可在「攻略信息」下填写 `副本名称：示例副本`。无需上传本地使用的 `submission.json`。
+3. 查看「Word 投稿转换」评论，通过其中的链接打开 Actions 运行记录。成功后可下载保留 7 天的候选包。在 `conversion.json` 里按问题码和来源位置核对提醒。若转换失败，按日志提示修改文档或 PR 描述，再查看新一轮结果。
 
-工作流仅在投稿资格、分支和路径检查通过后处理同仓库的 Word 投稿。只改一卷也会从本次提交读取完整攻略。读取每个文件时核对大小和 Git 对象摘要，单文件最多 100 MiB，全套最多 512 MiB，解压后合计最多 768 MiB。转换器和配置来自触发工作流的可信版本，优先使用 `config/word/<副本短 ID>.json`，缺省使用 `config/word/default.json`。默认投稿配置将第一个非空文本段落作为文档标题。
+工作流按副本短 ID 选用 `config/word/<副本短 ID>.json`，没有专用配置时使用 `config/word/default.json`。默认配置取首个非空文本段落作为文档标题。只改一卷时，转换器也会从本次提交中读取完整攻略。
 
-转换失败时不会交付候选包。转换任务与现有必需检查 `branch-policy` 分开，未新增分支保护要求。审核通过后的正式 JSON 和资源入库仍待接入。
+转换任务与 `branch-policy` 分开运行。转换失败时不会交付候选包。必需检查由 GitHub 分支保护决定，审核注意事项见[审核与合并](docs/board-card-spec.md#7-审核与合并)。
 
 ## 隐私
 

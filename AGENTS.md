@@ -30,14 +30,14 @@ Issue、PR、审核与合并、看板字段的规则只在 [Issue、PR 与审核
 | 改看板字段与状态 | 规范 §8 看板字段与状态 |
 | 查某个检查是谁在跑、怎么跑 | 规范 §1 规则由谁执行、§9 自动化 |
 
-规则与检查实现冲突时，以 `src/github/branch-policy.ts` 里的实际取值为准。
+投稿资格、分支和路径检查以 `src/github/branch-policy.ts` 为准。Word 投稿要求见[规范第 6 节](docs/board-card-spec.md#6-pr)，投稿步骤见 [README](README.md#通过内容-pr-提交-word)。
 
 ## 3. 本地开发
 
 转换器与 GitHub Actions 自动化使用 TypeScript。用 `npm ci` 安装依赖后运行 `npm run check`。`src/github/` 是源码，`.github/scripts/` 是 `npm run build` 生成的 Actions 入口，源码和产物必须一起提交。
 
 - 目标运行时是 Node.js 24。
-- 后续内容模型的类型定义、格式与结构校验、业务规则校验及其测试统一使用 TypeScript，纳入 `npm run typecheck` 和相应回归测试。投稿文件的格式另行确定，不要求投稿者编写 TypeScript；对上传文件必须执行运行时校验，不能用编译期类型检查代替。
+- 内容模型、结构与业务规则校验及其测试统一使用 TypeScript，纳入 `npm run typecheck` 和回归测试。Word 投稿者在 PR 中填写元信息，无需编写 TypeScript。上传文件和投稿信息都必须经过运行时校验，不能用编译期类型检查代替。
 - 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本。
 - 不要编造 `npm test`、`npm run build`、`npm run lint` 等命令，也不要把未配置的检查报告为通过。
 - 离线权限回归不等于真实团队、分支保护或多人合并流程验证；不可混淆。
@@ -85,5 +85,5 @@ Issue、PR、审核与合并、看板字段的规则只在 [Issue、PR 与审核
 - [README](README.md)：项目目标、目标流程和当前状态
 - [Issue、PR 与审核规范](docs/board-card-spec.md)：分支、路径、团队、标题、描述、Issue 必填项、审核与合并、看板字段与状态
 - [投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)：检查怎么运行、凭证和竞态边界
-- [content/README.md](content/README.md)：内容目录的当前占位说明
+- [文档转 JSON 的解析规则](docs/document-to-json-parsing-rules.md)与[攻略 JSON 规范](docs/strategy-json-format.md)分别定义输入和输出。
 - [旧仓库归档](https://github.com/mmw-devs/mmw-review-system-archive)：飞书 H5 旧实现和旧文档，仅作历史参考

@@ -17,6 +17,8 @@ jobs:
   branch-policy:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      content: ${{ steps.policy.outputs.content }}
     steps:
       # Run the exact trusted workflow revision, never the pull request's code.
       - name: Check out trusted policy
@@ -41,6 +43,7 @@ jobs:
               teamToken: process.env.TEAM_READ_TOKEN,
             });
             core.setOutput('closed', result.closed ? 'true' : 'false');
+            core.setOutput('content', result.allowed && result.kind === 'content');
       # 关闭动作用的是默认 GITHUB_TOKEN，GitHub 不会再触发 project-sync，
       # 所以由这里用带项目权限的令牌补写状态。
       - name: Mark auto-closed pull request as canceled
@@ -53,3 +56,134 @@ jobs:
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/project-status.js`
             );
             await syncProject({ github, context, core, event: 'pr.closed.unmerged' });
+
+  word-conversion:
+    needs: branch-policy
+    if: needs.branch-policy.outputs.content == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      active: ${{ steps.input.outputs.active }}
+      status: ${{ steps.convert.outputs.status }}
+      counts: ${{ steps.convert.outputs.counts }}
+      repeats: ${{ steps.convert.outputs.repeats }}
+    steps:
+      - name: 读取可信转换器
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: 从投稿提交中读取完整攻略
+        id: input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node --import tsx src/word-to-json/pr-files.ts
+      - name: 转换并核对原文
+        id: convert
+        if: steps.input.outputs.active == 'true'
+        env:
+          DUTY: ${{ steps.input.outputs.duty }}
+          WORD_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          WORD_WORKFLOW_SHA: ${{ github.workflow_sha }}
+        shell: bash
+        run: |
+          config="config/word/$DUTY.json"
+          if [[ ! -f "$config" ]]; then config=config/word/default.json; fi
+          input=(--volumes "$RUNNER_TEMP/word-input")
+          if [[ -f "$RUNNER_TEMP/word-input/guide.docx" ]]; then
+            input=(--input "$RUNNER_TEMP/word-input/guide.docx")
+          fi
+          code=0
+          # 文档标题等内容可能出现在诊断中，按普通日志处理。
+          marker=$(node -p 'crypto.randomUUID()')
+          echo "::stop-commands::$marker"
+          node --import tsx src/word-to-json/cli.ts "${input[@]}" \
+            --metadata "$RUNNER_TEMP/submission.json" --config "$config" \
+            --out "$RUNNER_TEMP/word-candidate" || code=$?
+          echo "::$marker::"
+          if [[ "$code" != 0 && "$code" != 2 ]]; then exit 1; fi
+          echo "status=$code" >> "$GITHUB_OUTPUT"
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const dir = process.env.RUNNER_TEMP + '/word-candidate/';
+          const manifest = JSON.parse(fs.readFileSync(dir + 'conversion.json'));
+          const strategy = JSON.parse(fs.readFileSync(dir + 'strategy.json'));
+          if (!manifest.complete || manifest.revision.head !== process.env.WORD_HEAD_SHA ||
+              manifest.revision.workflow !== process.env.WORD_WORKFLOW_SHA) process.exit(1);
+          const count = code => manifest.issues.filter(issue => issue.code === code).length;
+          const counts = [Object.keys(strategy.nodes).length, manifest.resources.length,
+            count('I_REUSE'), count('I_STRIKE'), count('I_HEADING_LEVEL')];
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'counts=' + counts.join(',') + '\n');
+          const repeats = manifest.issues.filter(i => i.code === 'I_REUSE').slice(0, 10)
+            .map(i => i.imageNumbers.slice(0, 8).join(',')).join('|');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'repeats=' + repeats + '\n');
+          NODE
+      - name: 保存待审核的 JSON 和资源
+        if: steps.input.outputs.active == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: word-pr-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/word-candidate/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  word-feedback:
+    needs: word-conversion
+    if: >-
+      always() && !cancelled() &&
+      needs.word-conversion.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    steps:
+      - name: 更新本次提交的转换反馈
+        uses: actions/github-script@v7
+        env:
+          RESULT: ${{ needs.word-conversion.result }}
+          ACTIVE: ${{ needs.word-conversion.outputs.active }}
+          STATUS: ${{ needs.word-conversion.outputs.status }}
+          COUNTS: ${{ needs.word-conversion.outputs.counts }}
+          REPEATS: ${{ needs.word-conversion.outputs.repeats }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const marker = '<!-- mmw-word-conversion -->';
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: pr.number, per_page: 100
+            });
+            const old = comments.find(c => c.user?.login === 'github-actions[bot]' && c.body?.startsWith(marker));
+            const { ACTIVE, RESULT, STATUS, COUNTS = '', REPEATS = '' } = process.env;
+            if (ACTIVE === 'false' && !old) return;
+            const { data: live } = await github.rest.pulls.get({owner, repo, pull_number: pr.number});
+            if (live.state !== 'open' || live.head.sha !== pr.head.sha || live.base.sha !== pr.base.sha ||
+                live.body !== pr.body || live.base.ref !== 'lane/content') return;
+            const ok = ACTIVE === 'true' && RESULT === 'success' && /^(0|2)$/.test(STATUS) && /^(?:\d+,){4}\d+$/.test(COUNTS);
+            const [nodes, assets, duplicates, strikes, headings] = COUNTS.split(',');
+            const locations = ok && /^[\d,|]+$/.test(REPEATS) ?
+              '重复图号按全文顺序计算，含表格。每组最多列 8 处，最多列 10 组。\n' +
+              REPEATS.split('|').map(group => '- 第 ' + group.split(',').join('、') + ' 图').join('\n') : '';
+            const run = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
+            const body = ACTIVE === 'false' ? [
+              marker, '### Word 投稿转换', '投稿版本 ' + pr.head.sha,
+              '当前变更已不包含 Word，旧版候选包不再适用。'
+            ].join('\n\n') : [
+              marker, '### Word 投稿转换', '投稿版本 ' + pr.head.sha,
+              ok ? '已生成待审核候选包。' + (STATUS === '2' ? '请确认外观差异。' : '') :
+                '本次转换未完成，请查看检查结果并修正投稿。',
+              ok ? '攻略节点 ' + nodes + ' 个，图片文件 ' + assets + ' 份，重复图片 ' + duplicates +
+                ' 组，删除线 ' + strikes + ' 处，标题层级提醒 ' + headings + ' 处。' : '',
+              locations,
+              '[' + (ok ? '查看重复图片等问题明细并下载候选包（保留 7 天）' : '查看失败原因') + '](' + run + ')'
+            ].filter(Boolean).join('\n\n');
+            if (old) await github.rest.issues.updateComment({owner, repo, comment_id:old.id, body});
+            else await github.rest.issues.createComment({owner, repo, issue_number:pr.number, body});

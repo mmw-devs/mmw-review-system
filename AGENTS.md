@@ -10,7 +10,7 @@
 
 - 旧实现是基于飞书 H5 应用的审核服务，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。
 - 本仓库不继承旧实现的代码、文档和部署配置。
-- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化源码和离线回归；没有可运行业务代码，也没有业务 CI 或发布流水线。
+- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化、Word 转换器、攻略数据校验和离线回归。Word 投稿转换只产出待审核候选包。
 - 不要把旧仓库的文件直接复制进来。需要复用某段设计或文档时，先说明来源、复用范围和改造方案，作为一个独立变更提交。
 
 ## 2. 协作规则在哪里
@@ -34,14 +34,15 @@ Issue、PR、审核与合并、看板字段的规则只在 [Issue、PR 与审核
 
 ## 3. 本地开发
 
-当前没有可运行的业务应用，也没有业务依赖安装、业务测试或构建命令。GitHub Actions 自动化使用 TypeScript；安装开发依赖后运行 `npm ci && npm run check`。`src/github/` 是源码，`.github/scripts/` 是 `npm run build` 生成的 Actions 入口，源码和产物必须一起提交。
+转换器与 GitHub Actions 自动化使用 TypeScript。用 `npm ci` 安装依赖后运行 `npm run check`。`src/github/` 是源码，`.github/scripts/` 是 `npm run build` 生成的 Actions 入口，源码和产物必须一起提交。
 
 - 目标运行时是 Node.js 24。
 - 后续内容模型的类型定义、格式与结构校验、业务规则校验及其测试统一使用 TypeScript，纳入 `npm run typecheck` 和相应回归测试。投稿文件的格式另行确定，不要求投稿者编写 TypeScript；对上传文件必须执行运行时校验，不能用编译期类型检查代替。
 - 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本。
 - 不要编造 `npm test`、`npm run build`、`npm run lint` 等命令，也不要把未配置的检查报告为通过。
 - 离线权限回归不等于真实团队、分支保护或多人合并流程验证；不可混淆。
-- 业务代码落地后，在本节补充真实命令。
+- 单篇运行 `npm run convert:word -- --input guide.docx --metadata submission.json --out result`，分卷改用 `--volumes 目录`。参数和退出码见 [README](README.md#本地转换-word-攻略)。
+- Word 投稿只运行可信工作流版本的代码和配置。不得把候选包当作已审核内容。
 
 ## 4. `privacy/` 目录
 

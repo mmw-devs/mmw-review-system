@@ -98,8 +98,8 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 ### 通过内容 PR 提交 Word
 
 1. 按[分支与路径约定](docs/board-card-spec.md#2-分支与路径)创建内容分支。以副本短 ID `demo` 为例，整篇投稿时上传 `content/demo/guide.docx`。分卷投稿时在同一目录放入 `overview.docx`、`p1.docx`、`p2.docx` 等文件。
-2. 向 `lane/content` 提交 PR，按[Word 投稿要求](docs/board-card-spec.md#word-投稿)填写「来源与授权」和「攻略信息」。例如首次投稿可在「攻略信息」下填写 `副本名称：示例副本`。无需上传本地使用的 `submission.json`。
-3. 查看「Word 投稿转换」评论，通过其中的链接打开 Actions 运行记录。成功后可下载保留 7 天的候选包。在 `conversion.json` 里按问题码和来源位置核对提醒。若转换失败，按日志提示修改文档或 PR 描述，再查看新一轮结果。
+2. 向 `lane/content` 提交 PR，在[「来源与授权」](docs/board-card-spec.md#6-pr)中说明内容出处和分发许可，按[Word 投稿要求](docs/board-card-spec.md#word-投稿)填写「攻略信息」。例如首次投稿可在「攻略信息」下填写 `副本名称：示例副本`。无需上传本地使用的 `submission.json`。
+3. 查看「Word 投稿转换」评论，通过其中的链接打开 Actions 运行记录。成功后可下载保留 7 天的候选包。在 `conversion.json` 里按问题码和来源位置核对提醒。修改文档或「攻略信息」后，查看新一轮运行记录。仅编辑 PR 描述时，提交编号可能不变，审核时仍需核对候选包中的副本信息。
 
 工作流按副本短 ID 选用 `config/word/<副本短 ID>.json`，没有专用配置时使用 `config/word/default.json`。默认配置取首个非空文本段落作为文档标题。只改一卷时，转换器也会从本次提交中读取完整攻略。
 

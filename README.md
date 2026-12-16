@@ -12,9 +12,9 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 
 ## 当前状态
 
-仓库已实现分支与看板治理、投稿资格检查和 Word 转 JSON。转换器支持单篇和分卷，生成待审核的 JSON、样式、图片和问题清单。可在[本地转换](#本地转换-word-攻略)，也可在工作流启用后[通过内容 PR 提交 Word](#通过内容-pr-提交-word)。
+仓库已实现分支与看板治理、投稿资格检查和 Word 转 JSON。转换器支持单篇和分卷，当前优先使用分卷，生成待审核的 JSON、样式、图片和问题清单，可通过[本地转换](#本地转换-word-攻略)运行。
 
-Word 投稿流程目前只生成候选包，尚未接入审核通过后的正式入库。直接合并包含 Word 的 PR 会保留源文档，不会自动把它替换成 JSON。站点渲染和发布由独立攻略站负责。
+目标流程中，作者在本地完成转换，只提交由 `strategy.json`、`assets/` 和 `guide.css` 组成的内容目录；`conversion.json` 是转换清单，不随内容提交。免安装本地工具和直接 JSON 内容校验尚未实现，Word 原稿不提交到内容分支。站点渲染和发布由独立攻略站负责。
 
 ## 目标流程
 
@@ -24,14 +24,14 @@ Word 投稿流程目前只生成候选包，尚未接入审核通过后的正式
 
 | 路径 | 说明 |
 | --- | --- |
-| `content/` | Word 投稿目录及审核通过的攻略 JSON 和图片资源 |
+| `content/` | 审核通过的攻略 JSON、样式及图片资源；当前为占位说明 |
 | `src/github/` | 分支策略、分支清理和看板同步 |
 | `src/content/` | 攻略数据运行时校验、结构 ID 解析与比较 |
-| `src/word-to-json/` | 读取投稿、解析 DOCX、转换内容、检查完整性并写入候选包 |
+| `src/word-to-json/` | 解析 DOCX、转换攻略内容、检查完整性并写入候选包 |
 | `config/word/` | 默认解析配置和按副本指定的标题归属规则 |
 | `schemas/` | 内容格式契约；待创建 |
 | `tests/` | GitHub Actions 自动化、内容契约与 Word 转换的离线回归 |
-| `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`branch-cleanup`、`promote-main`、`project-sync`；其中 `branch-policy` 工作流包含 Word 投稿转换 |
+| `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`branch-cleanup`、`promote-main`、`project-sync` |
 | `.github/scripts/` | `src/github/` 编译出的 Actions 入口；由 `npm run build` 生成，不要手改 |
 | `.github/ISSUE_TEMPLATE/` | 开发、内容、基础设施三类 Issue 表单；关闭空白 Issue |
 | `.github/pull_request_template.md` | PR 描述的预填文本 |
@@ -91,19 +91,9 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 
 遇到字节完全相同的图片，终端逐组列出 `I_REUSE` 提醒和每处位置，包含 Word 包内文件名、所在章节及表格位置。图号按正文出现顺序从 1 开始，包含表格内图片，封面单列。每组只保存一份图片文件，各处图文、替代文字和显示尺寸分别保留。可用提醒中的资源 ID 在 `conversion.json` 中查找图片文件与全部来源路径。重复图片不阻塞转换。
 
-输出目录必须尚不存在，且上级目录已存在。成功时写入 `strategy.json`、`assets/`、`guide.css` 与最后生成的 `conversion.json`。清单记录来源位置、问题和文件摘要。CSS 作用域为带有 `data-guide="demo"` 的容器，其中 `demo` 换成实际副本短 ID。
+输出目录必须尚不存在，且上级目录已存在。成功时写入 `strategy.json`、`assets/`、`guide.css` 与最后生成的 `conversion.json`。`conversion.json` 是转换清单，记录输入摘要、来源位置、资源摘要、文件摘要、问题和工具版本，不属于正式攻略内容；提交内容时只使用 `strategy.json`、`assets/` 和 `guide.css`。CSS 作用域为带有 `data-guide="demo"` 的容器，其中 `demo` 换成实际副本短 ID。
 
 退出码 `0` 表示通过本地检查，`2` 表示候选包存在待核对的外观差异，`1` 表示失败。普通删除线和归属明确的标题偏差仅提示检查。未处理修订、归属不明、嵌入工作簿、浮动图形、标题自动编号等无法完整映射的内容会阻止交付。失败时请根据终端中的位置和问题码修正原文，勿使用缺少完整清单的目录。转换不会自行提交、合并或发布。
-
-### 通过内容 PR 提交 Word
-
-1. 按[分支与路径约定](docs/board-card-spec.md#2-分支与路径)创建内容分支。以副本短 ID `demo` 为例，整篇投稿时上传 `content/demo/guide.docx`。分卷投稿时在同一目录放入 `overview.docx`、`p1.docx`、`p2.docx` 等文件。
-2. 向 `lane/content` 提交 PR，在[「来源与授权」](docs/board-card-spec.md#6-pr)中说明内容出处和分发许可，按[Word 投稿要求](docs/board-card-spec.md#word-投稿)填写「攻略信息」。例如首次投稿可在「攻略信息」下填写 `副本名称：示例副本`。无需上传本地使用的 `submission.json`。
-3. 查看「Word 投稿转换」评论，通过其中的链接打开 Actions 运行记录。成功后可下载保留 7 天的候选包。在 `conversion.json` 里按问题码和来源位置核对提醒。修改文档或「攻略信息」后，查看新一轮运行记录。仅编辑 PR 描述时，提交编号可能不变，审核时仍需核对候选包中的副本信息。
-
-工作流按副本短 ID 选用 `config/word/<副本短 ID>.json`，没有专用配置时使用 `config/word/default.json`。默认配置取首个非空文本段落作为文档标题。只改一卷时，转换器也会从本次提交中读取完整攻略。
-
-转换任务与 `branch-policy` 分开运行。转换失败时不会交付候选包。必需检查由 GitHub 分支保护决定，审核注意事项见[审核与合并](docs/board-card-spec.md#7-审核与合并)。
 
 ## 隐私
 

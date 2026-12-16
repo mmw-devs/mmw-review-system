@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { convertWord } from '../src/word-to-json/convert';
 import { digest } from '../src/word-to-json/model';
+import { orderVolumes } from '../src/word-to-json/submission';
 import { makeDocx } from './helpers/docx';
 
 const profile = { title:'first-text' };
@@ -69,21 +70,37 @@ test('保留 Word 外链中的井号路由及已编码的参数', async () => {
   assert.deepEqual(result.strategy.nodes['demo-p1-content01'],{content:'<p><a href="https://example.org/#/plan/a%20b?x=1&amp;y=2">攻略</a></p>'});
 });
 
-test('模拟 PR 转换入口，绑定投稿和可信工作流提交，仅交付候选包', t => {
+test('本地 CLI 交付候选包和转换清单', t => {
   const dir = mkdtempSync(join(tmpdir(),'word-volumes-'));
   t.after(() => rmSync(dir, { recursive:true, force:true }));
   const parts = mkdtempSync(join(dir,'docs-'));
   writeFileSync(join(parts,'示例_概述.docx'),overview);
   writeFileSync(join(parts,'示例_P1.docx'),volume(1));
   writeFileSync(join(dir,'submission.json'),JSON.stringify(submission));
-  const rev = { head:'1'.repeat(40), workflow:'a'.repeat(40) };
   const execution = spawnSync(process.execPath,['--import','tsx','src/word-to-json/cli.ts','--volumes',parts,
     '--metadata',join(dir,'submission.json'),'--config','config/word/default.json','--out',join(dir,'result')],
-    {encoding:'utf8',env:{...process.env,WORD_HEAD_SHA:rev.head,WORD_WORKFLOW_SHA:rev.workflow}});
+    {encoding:'utf8'});
   assert.equal(execution.status,0,execution.stderr);
   const info = JSON.parse(readFileSync(join(dir,'result','conversion.json'),'utf8'));
-  assert.equal(info.scope,'pull-request');
+  assert.equal(info.complete,true);
   assert.equal(info.status,'candidate');
-  assert.deepEqual(info.revision,rev);
   assert.equal(info.inputs['volume/示例_概述.docx'],digest(overview));
+});
+
+test('概述排在阶段之前，按整数排序并保留原文件名，不修改输入数组', () => {
+  const phases = Array.from({ length:10 }, (_, i) => 'p' + (i + 1) + '.docx');
+  const names = Object.freeze(['p10.docx', 'Overview.DOCX', ...phases.slice(0, 9)]);
+  assert.deepEqual(orderVolumes(names), ['Overview.DOCX', ...phases]);
+  assert.deepEqual(orderVolumes(['示例切分_P2.docx', '示例切分_概述.docx', '示例切分_p1.DOCX']),
+    ['示例切分_概述.docx', '示例切分_p1.DOCX', '示例切分_P2.docx']);
+});
+
+test('拒绝缺号、重复、无关文件、目录、跨副本混用与不规范编号', () => {
+  for (const names of [
+    [], ['overview.docx'], ['p1.docx'], ['overview.docx','p2.docx'], ['概述.docx','p1.docx'],
+    ['甲_概述.docx','乙_P1.docx'], ['overview.docx','甲_P1.docx'],
+    ...['P1.DOCX','Overview.docx','p0.docx','p02.docx','p2.docx\n','p2.docm','p2.docx:other',
+      'p9999999999999999999999.docx','draft.txt','../p2.docx','a/p2.docx','C:\\p2.docx','p2.docx\0',
+    ].map(extra => ['overview.docx','p1.docx',extra]),
+  ]) assert.throws(() => orderVolumes(names), { code:'E_VOLUMES' });
 });

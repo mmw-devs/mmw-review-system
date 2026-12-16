@@ -153,11 +153,8 @@ async function main() {
   if (banner && config && Object.hasOwn(attachments, banner)) {
     files.set(banner, await limited(resolve(dirname(config), attachments[banner]!), 64 * 1024 * 1024));
   }
-  const revision = process.env.WORD_HEAD_SHA ? {
-    head:process.env.WORD_HEAD_SHA, workflow:process.env.WORD_WORKFLOW_SHA ?? '',
-  } : undefined;
   const result = await convertWord({ ...await readDocuments(input, volumes), submission:submission.data,
-    attachments:files, profile, revision });
+    attachments:files, profile });
   report(result.issues);
   if (result.status === 'failed') return 1;
   await deliver(out, result);

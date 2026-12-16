@@ -10,7 +10,7 @@
 
 - 旧实现是基于飞书 H5 应用的审核服务，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。
 - 本仓库不继承旧实现的代码、文档和部署配置。
-- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化、Word 转换器、攻略数据校验和离线回归。Word 投稿转换只产出待审核候选包。
+- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化、Word 转换器、攻略数据校验和离线回归。转换器只产出待审核候选包；免安装本地工具和直接 JSON 内容校验尚未实现。
 - 不要把旧仓库的文件直接复制进来。需要复用某段设计或文档时，先说明来源、复用范围和改造方案，作为一个独立变更提交。
 
 ## 2. 协作规则在哪里
@@ -30,19 +30,19 @@ Issue、PR、审核与合并、看板字段的规则只在 [Issue、PR 与审核
 | 改看板字段与状态 | 规范 §8 看板字段与状态 |
 | 查某个检查是谁在跑、怎么跑 | 规范 §1 规则由谁执行、§9 自动化 |
 
-投稿资格、分支和路径检查以 `src/github/branch-policy.ts` 为准。Word 投稿要求见[规范第 6 节](docs/board-card-spec.md#6-pr)，投稿步骤见 [README](README.md#通过内容-pr-提交-word)。
+投稿资格、分支和路径检查以 `src/github/branch-policy.ts` 为准。
 
 ## 3. 本地开发
 
 转换器与 GitHub Actions 自动化使用 TypeScript。用 `npm ci` 安装依赖后运行 `npm run check`。`src/github/` 是源码，`.github/scripts/` 是 `npm run build` 生成的 Actions 入口，源码和产物必须一起提交。
 
 - 目标运行时是 Node.js 24。
-- 内容模型、结构与业务规则校验及其测试统一使用 TypeScript，纳入 `npm run typecheck` 和回归测试。Word 投稿者在 PR 中填写元信息，无需编写 TypeScript。上传文件和投稿信息都必须经过运行时校验，不能用编译期类型检查代替。
+- 内容模型、结构与业务规则校验及其测试统一使用 TypeScript，纳入 `npm run typecheck` 和回归测试。投稿者不要求编写 TypeScript；对输入的 Word、元信息和配置必须执行运行时校验，不能用编译期类型检查代替。
 - 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本。
 - 不要编造 `npm test`、`npm run build`、`npm run lint` 等命令，也不要把未配置的检查报告为通过。
 - 离线权限回归不等于真实团队、分支保护或多人合并流程验证；不可混淆。
 - 单篇运行 `npm run convert:word -- --input guide.docx --metadata submission.json --out result`，分卷改用 `--volumes 目录`。参数和退出码见 [README](README.md#本地转换-word-攻略)。
-- Word 投稿只运行可信工作流版本的代码和配置。不得把候选包当作已审核内容。
+- 本地转换只生成待审核候选包，不得把候选包当作已审核内容。
 
 ## 4. `privacy/` 目录
 

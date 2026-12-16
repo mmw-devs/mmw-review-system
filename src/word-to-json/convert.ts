@@ -15,7 +15,6 @@ export type ConversionRequest = {
   submission: unknown;
   attachments?: ReadonlyMap<string, Uint8Array>;
   profile?: unknown;
-  revision?: { head:string; workflow:string };
 } & ({ document:Uint8Array; volumes?:never } | { volumes:ReadonlyMap<string, Uint8Array>; document?:never });
 
 async function readInputs(request: ConversionRequest, profile: Profile, styles: Styles, resources: Resources,
@@ -94,12 +93,11 @@ function sorted(issues: Issue[]) {
 
 function candidate(strategy: Strategy, resources: Resource[], styles: Styles, duty: string,
   mapping: Pick<ReturnType<typeof assemble>, 'sources'|'derived'>,
-  inputs: Record<string, string>, issues: Issue[], revision: ConversionRequest['revision']) {
+  inputs: Record<string, string>, issues: Issue[]) {
   const css = styles.css(duty);
   const versions = tools();
   const manifest = {
-    complete: true, status: 'candidate', scope: revision ? 'pull-request' : 'local',
-    ...(revision ? { revision } : {}),
+    complete: true, status: 'candidate',
     fingerprint: digest(json({ versions, inputs })), versions, inputs,
     files: {
       'strategy.json': digest(json(strategy)),
@@ -121,9 +119,6 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
   const issues: Issue[] = [];
   const failure = (): ConversionResult => ({ status:'failed', issues:sorted(issues) });
   try {
-    if (request.revision && ![request.revision.head, request.revision.workflow].every(v => /^[0-9a-f]{40}$/.test(v))) {
-      throw new ConversionError('E_REVISION_ID', '投稿或转换器提交版本无效。');
-    }
     const metadata = submissionSchema.safeParse(request.submission);
     if (!metadata.success) throw new ConversionError('E_SUBMISSION', '请核对投稿元信息中的副本短 ID、名称及可选字段。');
     const profile = profileSchema.safeParse(request.profile === undefined ? {} : request.profile);
@@ -164,7 +159,7 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
     return candidate(result.data, files, styles, duty, mapping, {
       ...inputs, submission:digest(json(metadata.data)), profile:digest(json(profile.data)),
       ...(cover ? { banner:digest(cover) } : {}),
-    }, issues, request.revision);
+    }, issues);
   } catch (error) {
     issues.push(diagnostic(error));
     return failure();

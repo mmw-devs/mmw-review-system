@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>MMW 攻略本地转换工具</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>MMW 攻略本地转换工具</h1>
+      <p class="lead">在本地把飞书导出的 Word 攻略转换为待审核的 JSON、图片和样式。文件不会上传到网络；转换结果仍需人工审核。</p>
+    </header>
+
+    <section class="card">
+      <h2>1. 选择 Word 攻略</h2>
+      <div id="drop" class="drop">
+        把 Word 文件拖到这里，或
+        <label class="pick">选择文件<input id="files" type="file" accept=".docx" multiple></label>
+      </div>
+      <ul id="file-list" class="file-list"></ul>
+      <p class="hint">单篇攻略选择一个 .docx；分卷请同时选择概述（overview.docx 或 名称_概述.docx）和所有阶段分卷（p1.docx 或 名称_P1.docx 等）。</p>
+    </section>
+
+    <section class="card">
+      <h2>2. 填写投稿信息</h2>
+      <div class="form-grid">
+        <label>副本短 ID（必填）<input id="duty" type="text" autocomplete="off" placeholder="例如 demo"></label>
+        <label>副本名称（必填）<input id="name" type="text" autocomplete="off" placeholder="例如 示例副本"></label>
+        <label>副本简称<input id="short" type="text" autocomplete="off"></label>
+        <label>分类
+          <select id="type">
+            <option value="">不填写</option>
+            <option value="raid">raid</option>
+            <option value="ultimate">ultimate</option>
+            <option value="trial">trial</option>
+          </select>
+        </label>
+        <label class="wide">攻略简介<textarea id="description" rows="2"></textarea></label>
+        <label class="wide">原文档链接<input id="docLink" type="url" placeholder="https://..."></label>
+        <label class="wide">视频攻略链接<input id="videoLink" type="url" placeholder="https://..."></label>
+      </div>
+      <p class="hint">副本短 ID 使用小写字母、数字和下划线。转换配置按副本短 ID 自动选择；没有专用配置时使用默认配置。</p>
+    </section>
+
+    <div class="actions">
+      <button id="convert" type="button">开始转换</button>
+      <span id="status" class="status" role="status"></span>
+    </div>
+
+    <section id="result" class="card" hidden>
+      <h2>3. 检查问题并导出</h2>
+      <div id="summary" class="summary"></div>
+      <div id="issues"></div>
+      <label id="confirm-wrap" class="confirm" hidden>
+        <input id="confirm" type="checkbox"> 我已核对以上外观差异
+      </label>
+      <div class="actions">
+        <button id="export" type="button" disabled>生成内容压缩包</button>
+        <span id="export-status" class="status" role="status"></span>
+      </div>
+      <p class="hint">压缩包内是 <code>content/副本短ID/</code> 目录，包含 <code>strategy.json</code>、<code>assets/</code> 和 <code>guide.css</code>，不包含 <code>conversion.json</code>。解压后可复制到仓库的 <code>content/</code> 目录。</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

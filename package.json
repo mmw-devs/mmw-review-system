@@ -8,15 +8,19 @@
   },
   "scripts": {
     "convert:word": "node --import tsx src/word-to-json/cli.ts",
+    "word-tool": "node --import tsx src/word-tool/main.ts",
+    "build:word": "node scripts/build-word.mjs",
+    "build:tool": "node scripts/build-tool.mjs",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "check": "npm run typecheck && npm run test && npm run build && git diff --exit-code -- .github/scripts"
+    "check": "npm run typecheck && npm run test && npm run build && npm run build:word && git diff --exit-code -- .github/scripts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
     "@types/yauzl": "3.4.0",
     "@xmldom/xmldom": "0.9.12",
+    "esbuild": "0.28.2",
     "image-size": "2.3.0",
     "parse5": "8.1.1",
     "tsx": "4.23.15",

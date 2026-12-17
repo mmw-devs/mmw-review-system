@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { createReadStream } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -13,6 +13,9 @@ import { orderVolumes } from './submission';
 const configSchema = profileSchema.extend({
   attachments:z.record(z.string().min(1), z.string().min(1)).default({}),
 });
+
+declare const __MMW_BUNDLED__: boolean | undefined;
+declare const __MMW_WORD_CONFIGS__: string | undefined;
 
 async function limited(path: string, limit: number): Promise<Buffer> {
   const info = await stat(path);
@@ -35,6 +38,18 @@ async function readJson(path: string): Promise<unknown> {
   } catch {
     throw new ConversionError('E_JSON', '元信息与配置须为 UTF-8 JSON。');
   }
+}
+
+async function readConfig(duty: string): Promise<unknown> {
+  if (typeof __MMW_WORD_CONFIGS__ === 'string') {
+    const configs = JSON.parse(__MMW_WORD_CONFIGS__) as Record<string, unknown>;
+    const selected = Object.hasOwn(configs, duty) ? configs[duty] : configs.default;
+    if (!selected) throw new ConversionError('E_PROFILE', '缺少可用的转换配置。');
+    return selected;
+  }
+  const dedicated = join(__dirname, '../../config/word', duty + '.json');
+  if (existsSync(dedicated)) return readJson(dedicated);
+  return readJson(join(__dirname, '../../config/word/default.json'));
 }
 
 // 输出目录仅在转换通过后排他创建。任何失败都不能留下带完成标记的部分包。
@@ -89,11 +104,11 @@ function args(argv: string[]) {
   try {
     const { values } = parseArgs({ args:argv, options:{
       input:{ type:'string', multiple:true }, volumes:{ type:'string' }, metadata:{ type:'string' },
-      config:{ type:'string' }, out:{ type:'string' },
+      config:{ type:'string' }, out:{ type:'string' }, report:{ type:'string' },
     } });
     const { input = [], volumes, metadata, out } = values;
     if (!!volumes === !!input.length || !metadata || !out || input.some(p => !/\.docx$/i.test(p))) throw new Error();
-    return { input, volumes, metadata, out:resolve(out), config:values.config };
+    return { input, volumes, metadata, out:resolve(out), config:values.config, report:values.report && resolve(values.report) };
   } catch {
     throw new ConversionError('E_ARGS', '用法：npm run convert:word -- (--input guide.docx 或 --volumes 目录) --metadata submission.json [--config config.json] --out result');
   }
@@ -141,36 +156,55 @@ function report(issues: Issue[]) {
   }
 }
 
+type ConversionReport = { status:'candidate' | 'failed'; issues:Issue[] };
+
+async function writeReport(path: string | undefined, value: ConversionReport) {
+  if (path) await writeFile(path, json(value), { flag:'wx' });
+}
+
 async function main() {
-  const { input, volumes, metadata, out, config } = args(process.argv.slice(2));
-  const parsed = configSchema.safeParse(config ? await readJson(config) : {});
-  if (!parsed.success) throw new ConversionError('E_PROFILE', '请检查标题、样式、路由与附件配置。');
-  const { attachments, ...profile } = parsed.data;
-  const submission = submissionSchema.safeParse(await readJson(metadata));
-  if (!submission.success) throw new ConversionError('E_SUBMISSION', '投稿信息须包含 duty、name 及规范允许的可选字段。');
-  const files = new Map<string, Uint8Array>();
-  const banner = submission.data.banner;
-  if (banner && config && Object.hasOwn(attachments, banner)) {
-    files.set(banner, await limited(resolve(dirname(config), attachments[banner]!), 64 * 1024 * 1024));
+  let reportPath: string | undefined;
+  try {
+    const { input, volumes, metadata, out, config, report: resultReport } = args(process.argv.slice(2));
+    reportPath = resultReport;
+    const submission = submissionSchema.safeParse(await readJson(metadata));
+    if (!submission.success) throw new ConversionError('E_SUBMISSION', '投稿信息须包含 duty、name 及规范允许的可选字段。');
+    const parsed = configSchema.safeParse(config ? await readJson(config) : await readConfig(submission.data.duty));
+    if (!parsed.success) throw new ConversionError('E_PROFILE', '请检查标题、样式、路由与附件配置。');
+    const { attachments, ...profile } = parsed.data;
+    const files = new Map<string, Uint8Array>();
+    const banner = submission.data.banner;
+    if (banner && config && Object.hasOwn(attachments, banner)) {
+      files.set(banner, await limited(resolve(dirname(config), attachments[banner]!), 64 * 1024 * 1024));
+    }
+    const result = await convertWord({ ...await readDocuments(input, volumes), submission:submission.data,
+      attachments:files, profile });
+    report(result.issues);
+    if (result.status === 'failed') {
+      await writeReport(reportPath, { status:'failed', issues:result.issues });
+      return 1;
+    }
+    await deliver(out, result);
+    console.log('已生成本地候选包，尚需人工审核。');
+    await writeReport(reportPath, { status:'candidate', issues:result.issues });
+    return result.issues.some(i => i.severity === 'appearance') ? 2 : 0;
+  } catch (error) {
+    const issue = diagnostic(error instanceof ConversionError ? error :
+      new ConversionError('E_IO', '文件读写失败，请检查输入文件和输出目录的上级路径。'));
+    report([issue]);
+    if (reportPath) {
+      try { await writeReport(reportPath, { status:'failed', issues:[issue] }); } catch {}
+    }
+    return 1;
   }
-  const result = await convertWord({ ...await readDocuments(input, volumes), submission:submission.data,
-    attachments:files, profile });
-  report(result.issues);
-  if (result.status === 'failed') return 1;
-  await deliver(out, result);
-  console.log('已生成本地候选包，尚需人工审核。');
-  return result.issues.some(i => i.severity === 'appearance') ? 2 : 0;
 }
 
 if (require.main === module) {
   if (process.env.MMW_CONVERSION_WORKER === '1') {
-    main().then(code => { process.exitCode = code; }).catch(error => {
-      report([diagnostic(error instanceof ConversionError ? error :
-        new ConversionError('E_IO', '文件读写失败，请检查输入文件和输出目录的上级路径。'))]);
-      process.exitCode = 1;
-    });
+    main().then(code => { process.exitCode = code; });
   } else {
-    const worker = spawnSync(process.execPath, ['--max-old-space-size=1024', '--import', 'tsx', __filename,
+    const bundled = typeof __MMW_BUNDLED__ !== 'undefined';
+    const worker = spawnSync(process.execPath, ['--max-old-space-size=1024', ...(bundled ? [] : ['--import', 'tsx']), __filename,
       ...process.argv.slice(2)], { env:{ ...process.env, MMW_CONVERSION_WORKER:'1' },
       timeout:120000, stdio:'inherit', windowsHide:true });
     if (worker.status === null) console.error('E_WORKER 转换进程超时或异常结束。');

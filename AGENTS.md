@@ -42,6 +42,8 @@ Issue、PR、审核与合并、看板字段的规则只在 [Issue、PR 与审核
 - 不要编造 `npm test`、`npm run build`、`npm run lint` 等命令，也不要把未配置的检查报告为通过。
 - 离线权限回归不等于真实团队、分支保护或多人合并流程验证；不可混淆。
 - 单篇运行 `npm run convert:word -- --input guide.docx --metadata submission.json --out result`，分卷改用 `--volumes 目录`。参数和退出码见 [README](README.md#本地转换-word-攻略)。
+- 本地页面工具运行 `npm run word-tool`；只在本机处理文件，导出内容目录，不包含 `conversion.json`。
+- `npm run build:word` 生成单文件转换器产物 `dist/word/word-to-json.cjs`，供后续本地工具复用。
 - 本地转换只生成待审核候选包，不得把候选包当作已审核内容。
 
 ## 4. `privacy/` 目录

@@ -28,7 +28,9 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 | `src/github/` | 分支策略、分支清理和看板同步 |
 | `src/content/` | 攻略数据运行时校验、结构 ID 解析与比较 |
 | `src/word-to-json/` | 解析 DOCX、转换攻略内容、检查完整性并写入候选包 |
+| `src/word-tool/` | 本地转换工具的本地服务与浏览器界面 |
 | `config/word/` | 默认解析配置和按副本指定的标题归属规则 |
+| `scripts/` | 本地转换器单文件产物的构建脚本 |
 | `schemas/` | 内容格式契约；待创建 |
 | `tests/` | GitHub Actions 自动化、内容契约与 Word 转换的离线回归 |
 | `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`branch-cleanup`、`promote-main`、`project-sync` |
@@ -59,6 +61,10 @@ npm run check
 
 `npm run build` 会把 `src/github/*.ts` 编译到 `.github/scripts/*.js`；后者是交给 `actions/github-script` 的入口，必须随源码一起提交。`npm run check` 在构建后执行 `git diff --exit-code -- .github/scripts`，源码改了但产物没更新时失败。
 
+`npm run build:word` 会把转换器和 `config/word/` 配置打包到 `dist/word/word-to-json.cjs`。生成的单文件使用 Node.js 24 运行，不依赖 `tsx`、TypeScript 源码或仓库配置文件，供后续本地工具复用。
+
+`npm run build:tool` 会在 Windows x64 上生成便携目录 `dist/portable/mmw-word-tool/`，内含 `node.exe`、本地工具、转换器和启动脚本；发布前仍需在未安装 Node.js 的机器上验证。
+
 离线测试覆盖投稿策略、标题与描述校验、故障处理、分支清理、Word 解析、原文完整性和候选包交付。真实账号权限和线上投稿仍需在 GitHub 验证。
 
 不要执行旧仓库的 `npm start`、`npm test`、转换 CLI 或部署脚本——它们不属于这个仓库。
@@ -77,7 +83,7 @@ npm run convert:word -- --input guide.docx --metadata submission.json --out resu
 npm run convert:word -- --volumes guide --metadata submission.json --config config/word/default.json --out result
 ```
 
-默认读取 Word 的「标题」或 Title 样式。若模板明确规定首个非空普通文本段落就是文档标题，增加 `--config config.json`，文件内容为 `{"title":"first-text"}`。配置由运行者提供，可按需增加以下字段。
+不传 `--config` 时使用 `config/word/default.json`，即把首个非空普通文本段落作为文档标题。若模板使用 Word 的「标题」或 Title 样式，可传入 `--config config.json`，内容为 `{"title":"style"}`。配置由运行者提供，可按需增加以下字段。
 
 | 字段 | 示例及用途 |
 | --- | --- |
@@ -94,6 +100,12 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 输出目录必须尚不存在，且上级目录已存在。成功时写入 `strategy.json`、`assets/`、`guide.css` 与最后生成的 `conversion.json`。`conversion.json` 是转换清单，记录输入摘要、来源位置、资源摘要、文件摘要、问题和工具版本，不属于正式攻略内容；提交内容时只使用 `strategy.json`、`assets/` 和 `guide.css`。CSS 作用域为带有 `data-guide="demo"` 的容器，其中 `demo` 换成实际副本短 ID。
 
 退出码 `0` 表示通过本地检查，`2` 表示候选包存在待核对的外观差异，`1` 表示失败。普通删除线和归属明确的标题偏差仅提示检查。未处理修订、归属不明、嵌入工作簿、浮动图形、标题自动编号等无法完整映射的内容会阻止交付。失败时请根据终端中的位置和问题码修正原文，勿使用缺少完整清单的目录。转换不会自行提交、合并或发布。
+
+### 本地转换工具（开发版）
+
+在仓库根目录运行 `npm run word-tool`，工具会启动本地页面并在浏览器中打开。把 Word 文件拖入页面、填写投稿信息后转换。页面按「阻塞问题」「需要核对的外观差异」「提醒」列出结果；存在外观差异时必须勾选确认后才能导出。
+
+导出的是内容压缩包，压缩包内为 `content/<副本短 ID>/strategy.json`、`assets/` 和 `guide.css`，不包含 `conversion.json`。工具只在本地处理文件，不会上传到网络。开发时可运行 `npm run word-tool`；免安装便携版使用 `npm run build:tool` 生成。
 
 ## 隐私
 

@@ -69,7 +69,14 @@ function sourcesHash(directory: string) {
   return digest(json(files.map(file => [file, digest(readFileSync(join(directory, file)))])));
 }
 
+declare const __MMW_BUILD_INFO__: string | undefined;
+
 function tools() {
+  if (typeof __MMW_BUILD_INFO__ === 'string') {
+    return { node: process.version, ...JSON.parse(__MMW_BUILD_INFO__) as {
+      converter:string; contract:string; lock:string; styles:string;
+    } };
+  }
   return {
     node: process.version,
     converter: sourcesHash(__dirname),

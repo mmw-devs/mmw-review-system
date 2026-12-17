@@ -12,7 +12,7 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 
 ## 当前状态
 
-仓库已实现分支与看板治理、投稿资格检查和 Word 转 JSON。转换器支持单篇和分卷，当前优先使用分卷，生成待审核的 JSON、样式、图片和问题清单，可通过[本地转换](#本地转换-word-攻略)运行。
+仓库已实现分支与看板治理、投稿资格检查、内容 PR 审核门禁和 Word 转 JSON。内容 PR 可以经 mmw-tools 插件由机器人以飞书成员身份提交，审核结果写入 PR 并由 `review-gate` 检查。转换器支持单篇和分卷，当前优先使用分卷，生成待审核的 JSON、样式、图片和问题清单，可通过[本地转换](#本地转换-word-攻略)运行。
 
 目标流程中，作者在本地完成转换，只提交由 `strategy.json`、`assets/` 和 `guide.css` 组成的内容目录；`conversion.json` 是转换清单，不随内容提交。免安装本地工具和直接 JSON 内容校验尚未实现，Word 原稿不提交到内容分支。站点渲染和发布由独立攻略站负责。
 
@@ -25,13 +25,13 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 | 路径 | 说明 |
 | --- | --- |
 | `content/` | 审核通过的攻略 JSON、样式及图片资源；当前为占位说明 |
-| `src/github/` | 分支策略、分支清理和看板同步 |
+| `src/github/` | 分支策略、审核门禁、分支清理和看板同步 |
 | `src/content/` | 攻略数据运行时校验、结构 ID 解析与比较 |
 | `src/word-to-json/` | 解析 DOCX、转换攻略内容、检查完整性并写入候选包 |
 | `config/word/` | 默认解析配置和按副本指定的标题归属规则 |
 | `schemas/` | 内容格式契约；待创建 |
 | `tests/` | GitHub Actions 自动化、内容契约与 Word 转换的离线回归 |
-| `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`branch-cleanup`、`promote-main`、`project-sync` |
+| `.github/workflows/` | `branch-policy`、`branch-policy-tests`、`review-gate`、`branch-cleanup`、`promote-main`、`project-sync` |
 | `.github/scripts/` | `src/github/` 编译出的 Actions 入口；由 `npm run build` 生成，不要手改 |
 | `.github/ISSUE_TEMPLATE/` | 开发、内容、基础设施三类 Issue 表单；关闭空白 Issue |
 | `.github/pull_request_template.md` | PR 描述的预填文本 |

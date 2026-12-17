@@ -6,9 +6,11 @@ import type {
   GithubClient,
   Membership,
   PullRequest,
+  PullRequestCommit,
   PullRequestFile,
   PullRequestKind,
 } from './types';
+import { isBotUser, parseIdentity, validateBotCommits } from './bot-identity';
 
 const CONTENT_BASE = 'lane/content';
 const DEV_BASE = 'lane/dev';
@@ -324,7 +326,33 @@ export async function enforceBranchPolicy({
   if (policy.errors.length) return reject(policy.errors);
 
   // 风格建议和来源章节都不能跳过投稿资格检查。
-  const membership = await submissionMembership({ org: owner, userId: pr.user.id, teamToken, fetchImpl });
+  const botAuthor = isBotUser(pr.user);
+  if (botAuthor && policy.kind !== 'content') {
+    return reject(['机器人只能提交内容 PR：分支必须是 content/*，目标必须是 lane/content。']);
+  }
+  if (botAuthor) {
+    const identityResult = parseIdentity(pr, `${owner}/${repo}`);
+    const identity = identityResult.identity;
+    if (identityResult.errors.length || !identity) {
+      return reject(identityResult.errors.length ? identityResult.errors : ['机器人 PR 缺少有效的飞书提交人标识。']);
+    }
+    let commits: PullRequestCommit[];
+    try {
+      commits = await github.paginate<PullRequestCommit>(github.rest.pulls.listCommits, {
+        owner, repo, pull_number: number as number, per_page: 100,
+      });
+    } catch {
+      return fail('无法读取机器人 PR 的提交记录，未修改 PR，请稍后重新运行检查。');
+    }
+    if (!Array.isArray(commits) || commits.length === 0) {
+      return fail('无法读取机器人 PR 的提交记录，未修改 PR，请稍后重新运行检查。');
+    }
+    const commitErrors = validateBotCommits(commits, identity);
+    if (commitErrors.length) return reject(commitErrors);
+  }
+  const membership = botAuthor
+    ? 'member'
+    : await submissionMembership({ org: owner, userId: pr.user.id, teamToken, fetchImpl });
   if (membership === 'unknown') {
     return fail('暂时无法确认投稿资格：请检查团队查询凭据、权限或 GitHub 服务后重新运行。PR 保持打开。');
   }

@@ -93,6 +93,8 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 | `routes` | `{"demo-p1":"/demo/p1"}` 为跨页书签提供目标页路径 |
 | `attachments` | `{"cover":"images/cover.png"}` 供元信息中的 `"banner":"cover"` 引用，相对路径基于配置文件目录 |
 
+需要封面时也可以直接传 `--cover cover.png`，并在元信息中写 `"banner":"cover"`。本地工具调用时还会使用 `--report result.json` 取得结构化的问题列表。
+
 `continue-phase` 将同一阶段内再次出现的指定阶段标题作为新的机制标题，保留前一部分内容并继续编号。`shared-summary` 结束当前解法组，把总结标题和图文放入该组上级的独立正文块。配置仅用于已确认的标题，匹配时忽略空白并统一全半角。未匹配的配置、其他重复的独立阶段和归属不明的流程图仍会报错。
 
 遇到字节完全相同的图片，终端逐组列出 `I_REUSE` 提醒和每处位置，包含 Word 包内文件名、所在章节及表格位置。图号按正文出现顺序从 1 开始，包含表格内图片，封面单列。每组只保存一份图片文件，各处图文、替代文字和显示尺寸分别保留。可用提醒中的资源 ID 在 `conversion.json` 中查找图片文件与全部来源路径。重复图片不阻塞转换。
@@ -103,9 +105,11 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 
 ### 本地转换工具（开发版）
 
-在仓库根目录运行 `npm run word-tool`，工具会启动本地页面并在浏览器中打开。把 Word 文件拖入页面、填写投稿信息后转换。页面按「阻塞问题」「需要核对的外观差异」「提醒」列出结果；存在外观差异时必须勾选确认后才能导出。
+在仓库根目录运行 `npm run word-tool`，工具会启动本地页面并在浏览器中打开。把 Word 文件拖入页面、填写投稿信息后转换；可以导入已有攻略的 `strategy.json` 填充副本信息，也可以选择封面图片。页面按「阻塞问题」「需要核对的外观差异」「提醒」列出结果，并把位置显示成章节和段落；转换完成后可以在页面内查看结果预览。存在外观差异时必须勾选确认后才能导出。
 
 导出的是内容压缩包，压缩包内为 `content/<副本短 ID>/strategy.json`、`assets/` 和 `guide.css`，不包含 `conversion.json`。工具只在本地处理文件，不会上传到网络。开发时可运行 `npm run word-tool`；免安装便携版使用 `npm run build:tool` 生成。
+
+更新已有攻略时，可先把仓库中的 `content/<副本短 ID>/strategy.json` 导入表单，再选择完整的 Word 文件（只改一卷也要连同其他分卷一起选择）。导出后，用压缩包内的 `content/<副本短 ID>/` 整体替换仓库中的同名目录，避免遗留旧图片；然后用 GitHub Desktop 创建 `content/*` 分支提交内容 PR，并在 PR 描述中保留 `## 来源与授权`。
 
 ## 隐私
 

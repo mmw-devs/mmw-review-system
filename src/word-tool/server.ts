@@ -7,7 +7,8 @@ import type { FileHandle } from 'node:fs/promises';
 import { mkdir, mkdtemp, open, readFile, readdir, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { submissionSchema } from '../content/strategy-schema';
+import { compareStructuralIds, parseStructuralId, type NodeKind } from '../content/structural-id';
+import { htmlText, submissionSchema } from '../content/strategy-schema';
 import { MAX_DOCX_BYTES } from '../word-to-json/docx-package';
 import type { Issue } from '../word-to-json/model';
 import { writeZip, type ZipFile } from './zip';
@@ -43,6 +44,7 @@ interface ConversionSuccess {
   issues: Issue[];
   summary: Summary;
   needsConfirmation: boolean;
+  previewToken: string;
 }
 
 interface ExportedZip {
@@ -57,6 +59,7 @@ interface Session {
   dir: string;
   uploads: string;
   files: Map<string, number>;
+  cover?: { path: string; name: string; size: number };
   busy: boolean;
   conversions: number;
   exports: number;
@@ -80,6 +83,184 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function fallbackIssue(message: string): Issue {
   return { code:'E_TOOL', severity:'error', message, source:[] };
+}
+
+function sourceLocation(source: string): string {
+  if (source === 'banner') return '封面';
+  const file = /^([^/]+\.docx)\/(.*)$/iu.exec(source);
+  const filePart = file?.[1];
+  const rest = file?.[2] ?? source;
+  const body = /^word\/document\.xml\/body\/(.*)$/iu.exec(rest);
+  if (!body) {
+    const label = /^word\/header\d*\.xml$/iu.test(rest) ? '页眉'
+      : /^word\/footer\d*\.xml$/iu.test(rest) ? '页脚'
+      : /^word\/footnotes\.xml$/iu.test(rest) ? '脚注'
+      : /^word\/endnotes\.xml$/iu.test(rest) ? '尾注' : rest;
+    return (filePart ? filePart + '：' : '') + label;
+  }
+  const labels = Array.from(body[1]!.matchAll(/(tbl|tr|tc|p)\[(\d+)\]/gu), match => {
+    switch (match[1]) {
+      case 'tbl': return '第' + match[2] + '张表';
+      case 'tr': return '第' + match[2] + '行';
+      case 'tc': return '第' + match[2] + '格';
+      default: return '第' + match[2] + '段';
+    }
+  });
+  return (filePart ? filePart + '：' : '') + (labels.length ? labels.join('') : body[1]!);
+}
+
+function pageChain(page: string, nodes: Record<string, unknown>): string[] {
+  const chain: string[] = [];
+  let id = page;
+  for (let guard = 0; id && guard < 16; guard++) {
+    const parsed = parseStructuralId(id);
+    if (!parsed) break;
+    const node = nodes[id];
+    let title = isRecord(node) && typeof node.title === 'string'
+      ? htmlText(node.title).replace(/\s+/gu, ' ').trim() : '';
+    if (!title && isRecord(node) && typeof node.name === 'string') title = node.name;
+    if (!title) {
+      title = parsed.kind === 'desc' ? '说明' : parsed.kind === 'content' ? '正文'
+        : parsed.kind === 'group' ? '解法' : parsed.kind === 'solution' ? '方案'
+        : parsed.kind === 'mechanic' ? '机制' : parsed.kind === 'phase' ? '阶段' : '';
+    }
+    if (title) chain.unshift(title);
+    id = parsed.parentId ?? '';
+  }
+  return chain;
+}
+
+type DisplayIssue = Issue & { location: string };
+
+function locateIssues(issues: Issue[], strategy?: unknown, manifest?: unknown): DisplayIssue[] {
+  const nodes = isRecord(strategy) && isRecord(strategy.nodes) ? strategy.nodes : {};
+  const sources = isRecord(manifest) && Array.isArray(manifest.sources)
+    ? manifest.sources.filter((item): item is { source:string; page:string } =>
+      isRecord(item) && typeof item.source === 'string' && typeof item.page === 'string')
+    : [];
+  return issues.map(issue => {
+    if (!issue.source.length) return { ...issue, location:'' };
+    const first = issue.source[0]!;
+    const matched = sources
+      .filter(item => first === item.source || first.startsWith(item.source + '/'))
+      .sort((left, right) => right.source.length - left.source.length)[0];
+    const chain = matched ? pageChain(matched.page, nodes) : [];
+    const human = sourceLocation(first);
+    const suffix = issue.source.length > 1 ? ' 等 ' + issue.source.length + ' 处' : '';
+    const location = (chain.length ? chain.join(' / ') + ' · ' : '') + human + suffix;
+    return { ...issue, location };
+  });
+}
+
+function escapeAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function escapeHtml(value: string): string {
+  return escapeAttribute(value).replace(/'/g, '&#39;');
+}
+
+function resolveAssets(html: string, assets: Record<string, unknown>, base: string): string {
+  return html.replace(/<img\b[^>]*>/giu, tag => tag.replace(/\bdata-asset="([^"]+)"/iu, (whole, id: string) => {
+    const entry = assets[id];
+    const path = isRecord(entry) && typeof entry.path === 'string' ? entry.path : '';
+    if (!/^assets\/[A-Za-z0-9_.-]+$/u.test(path)) return whole;
+    return 'src="' + escapeAttribute(base + path) + '" data-asset="' + escapeAttribute(id) + '"';
+  }));
+}
+
+function renderPreview(strategy: unknown, base: string): string {
+  if (!isRecord(strategy)) throw new ToolError(500, '转换结果无法读取。');
+  const nodes = isRecord(strategy.nodes) ? strategy.nodes : {};
+  const assets = isRecord(strategy.assets) ? strategy.assets : {};
+  const entries = Object.keys(nodes).flatMap(id => {
+    const parsed = parseStructuralId(id);
+    return parsed ? [{ id, parsed }] : [];
+  });
+  const dutyEntry = entries.find(entry => entry.parsed.kind === 'duty');
+  if (!dutyEntry) throw new ToolError(500, '转换结果缺少副本信息。');
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const children = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    if (!entry.parsed.parentId) continue;
+    const list = children.get(entry.parsed.parentId) ?? [];
+    list.push(entry);
+    children.set(entry.parsed.parentId, list);
+  }
+  const rank = (kind: NodeKind, parent: NodeKind): number => {
+    if (parent === 'phase') return kind === 'mechanic' ? 1 : kind === 'group' ? 2 : 0;
+    if (parent === 'mechanic') return kind === 'group' ? 1 : 0;
+    return 0;
+  };
+  const sortedChildren = (id: string, kind: NodeKind) => (children.get(id) ?? [])
+    .slice()
+    .sort((left, right) => rank(left.parsed.kind, kind) - rank(right.parsed.kind, kind)
+      || compareStructuralIds(left.id, right.id));
+  const renderNode = (id: string): string => {
+    const entry = byId.get(id);
+    const node = nodes[id];
+    if (!entry || !isRecord(node)) return '';
+    const kind = entry.parsed.kind;
+    const title = typeof node.title === 'string' ? resolveAssets(node.title, assets, base) : '';
+    const body: string[] = [];
+    if (kind === 'duty') {
+      if (title) body.push('<h1>' + title + '</h1>');
+      if (typeof node.banner === 'string') {
+        const asset = assets[node.banner];
+        const path = isRecord(asset) && typeof asset.path === 'string' ? asset.path : '';
+        if (/^assets\/[A-Za-z0-9_.-]+$/u.test(path)) {
+          body.push('<figure class="preview-banner"><img src="' + escapeAttribute(base + path) + '" alt="封面"></figure>');
+        }
+      }
+      if (typeof node.introduction === 'string') body.push(resolveAssets(node.introduction, assets, base));
+      if (typeof node.preparation === 'string') body.push(resolveAssets(node.preparation, assets, base));
+    } else {
+      const tag = kind === 'phase' ? 'h2' : kind === 'mechanic' ? 'h3'
+        : kind === 'solution' ? 'h5' : 'h4';
+      if (title) body.push('<' + tag + '>' + title + '</' + tag + '>');
+      if (typeof node.content === 'string') body.push(resolveAssets(node.content, assets, base));
+    }
+    for (const child of sortedChildren(id, kind)) body.push(renderNode(child.id));
+    const open = kind === 'duty'
+      ? '<div class="preview-duty">'
+      : '<section class="preview-' + kind + '" id="' + escapeAttribute(id) + '">';
+    const close = kind === 'duty' ? '</div>' : '</section>';
+    return [open, ...body, close].join('\n');
+  };
+  const body = renderNode(dutyEntry.id);
+  const dutyNode = nodes[dutyEntry.id];
+  const documentTitle = isRecord(dutyNode) && typeof dutyNode.title === 'string'
+    ? htmlText(dutyNode.title) : '';
+  const duty = dutyEntry.parsed.duty;
+  return [
+    '<!doctype html>',
+    '<html lang="zh-CN">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>' + escapeHtml(documentTitle || '攻略预览') + '</title>',
+    '<link rel="stylesheet" href="' + base + 'guide.css">',
+    '<style>',
+    'body{margin:0;background:#f5f7fa;color:#1f2933;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;}',
+    '.preview-shell{max-width:1040px;margin:0 auto;padding:18px 16px 60px;background:#fff;}',
+    '.preview-notice{margin:0 0 16px;padding:10px 12px;border-radius:6px;background:#fffaeb;color:#8a4b08;font-size:13px;}',
+    '.preview-banner img{max-width:100%;height:auto;}',
+    '.preview-phase{margin-top:32px;padding-top:8px;border-top:2px solid #e4ebf2;}',
+    '.preview-mechanic{margin-top:22px;}',
+    '.preview-desc,.preview-content,.preview-group,.preview-solution{margin-top:12px;}',
+    'img{max-width:100%;height:auto;} table{border-collapse:collapse;}',
+    '</style>',
+    '</head>',
+    '<body>',
+    '<main class="preview-shell">',
+    '<p class="preview-notice">转换结果预览，仅供核对，不代表审核通过。</p>',
+    '<div data-guide="' + escapeAttribute(duty) + '">',
+    body,
+    '</div>',
+    '</main>',
+    '</body>',
+    '</html>',
+  ].join('\n');
 }
 
 function cleanIssues(value: unknown): Issue[] {
@@ -229,13 +410,15 @@ async function convertSession(session: Session, body: unknown, options: WordTool
   const outDir = join(session.dir, 'out-' + serial);
   const metadataPath = join(session.dir, 'metadata-' + serial + '.json');
   const reportPath = join(session.dir, 'report-' + serial + '.json');
+  const metadata = session.cover ? { ...submission.data, banner:'cover' } : submission.data;
   try {
-    await writeFile(metadataPath, JSON.stringify(submission.data) + '\n', { flag:'wx' });
+    await writeFile(metadataPath, JSON.stringify(metadata) + '\n', { flag:'wx' });
     const input = names.length === 1
       ? ['--input', join(session.uploads, names[0]!)]
       : ['--volumes', session.uploads];
     const execution = await runConverter([
       ...converterCommand(options), ...input,
+      ...(session.cover ? ['--cover', session.cover.path] : []),
       '--metadata', metadataPath, '--out', outDir, '--report', reportPath,
     ]);
     let reportStatus: unknown;
@@ -251,15 +434,19 @@ async function convertSession(session: Session, body: unknown, options: WordTool
     if ((execution.code !== 0 && execution.code !== 2) || reportStatus === 'failed') {
       if (!issues.length) issues = [fallbackIssue('转换没有完成，请检查 Word 文件和投稿信息后重试。')];
       session.result = undefined;
-      return { status:'failed' as const, issues };
+      return { status:'failed' as const, issues:locateIssues(issues) };
     }
     try {
       const manifest = JSON.parse(await readFile(join(outDir, 'conversion.json'), 'utf8')) as unknown;
       const strategy = JSON.parse(await readFile(join(outDir, 'strategy.json'), 'utf8')) as unknown;
       const summary = summarize(issues, strategy, manifest);
       const needsConfirmation = issues.some(issue => issue.severity === 'appearance');
-      session.result = { out: outDir, duty: submission.data.duty, issues, summary, needsConfirmation };
-      return { status:'candidate' as const, issues, summary, needsConfirmation };
+      const previewToken = randomBytes(16).toString('hex');
+      session.result = { out: outDir, duty: metadata.duty, issues, summary, needsConfirmation, previewToken };
+      return {
+        status:'candidate' as const, issues:locateIssues(issues, strategy, manifest), summary, needsConfirmation,
+        preview: '/preview/' + session.id + '/' + previewToken + '/',
+      };
     } catch {
       session.result = undefined;
       return { status:'failed' as const, issues:[fallbackIssue('转换结果无法读取，请重新转换。')] };
@@ -317,6 +504,23 @@ async function serveStatic(res: ServerResponse, publicDir: string, name: string,
   res.end(data);
 }
 
+async function serveFile(res: ServerResponse, path: string, type: string) {
+  let info;
+  try {
+    info = await stat(path);
+  } catch {
+    throw new ToolError(404, '文件不存在。');
+  }
+  if (!info.isFile()) throw new ToolError(404, '文件不存在。');
+  res.writeHead(200, {
+    'Content-Type': type,
+    'Content-Length': info.size,
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  createReadStream(path).pipe(res);
+}
+
 function openBrowser(url: string) {
   const command = process.platform === 'win32' ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open';
   const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
@@ -344,6 +548,39 @@ export async function startWordTool(options: WordToolOptions = {}): Promise<Word
     if (req.method === 'GET' && path === '/favicon.ico') {
       res.writeHead(204);
       return res.end();
+    }
+    if (req.method === 'GET' && path.startsWith('/preview/')) {
+      const previewParts = path.split('/').filter(Boolean);
+      const session = sessions.get(previewParts[1] ?? '');
+      if (!session?.result || previewParts[2] !== session.result.previewToken) {
+        throw new ToolError(404, '预览不存在或已失效。');
+      }
+      const rest = previewParts.slice(3);
+      if (!rest.length) {
+        const strategy = JSON.parse(await readFile(join(session.result.out, 'strategy.json'), 'utf8')) as unknown;
+        const html = renderPreview(strategy, '/preview/' + session.id + '/' + session.result.previewToken + '/');
+        const data = Buffer.from(html);
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': data.length,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'",
+        });
+        return res.end(data);
+      }
+      if (rest.length === 1 && rest[0] === 'guide.css') {
+        return serveFile(res, join(session.result.out, 'guide.css'), 'text/css; charset=utf-8');
+      }
+      if (rest.length === 2 && rest[0] === 'assets' && /^[A-Za-z0-9_.-]+$/u.test(rest[1] ?? '')) {
+        const name = rest[1]!;
+        const type = /\.png$/iu.test(name) ? 'image/png'
+          : /\.jpe?g$/iu.test(name) ? 'image/jpeg'
+          : /\.gif$/iu.test(name) ? 'image/gif'
+          : /\.webp$/iu.test(name) ? 'image/webp' : 'application/octet-stream';
+        return serveFile(res, join(session.result.out, 'assets', name), type);
+      }
+      throw new ToolError(404, '预览文件不存在。');
     }
     if (!path.startsWith('/api/')) throw new ToolError(404, '页面不存在。');
     if (req.headers['x-mmw-token'] !== token) throw new ToolError(401, '工具会话已失效，请重新打开工具页面。');
@@ -373,6 +610,18 @@ export async function startWordTool(options: WordToolOptions = {}): Promise<Word
       const size = await receiveFile(req, join(session.uploads, name), remaining);
       session.files.set(name, size);
       return sendJson(res, 200, { name, size, total:current + size });
+    }
+    if (parts.length === 4 && parts[3] === 'cover' && req.method === 'PUT') {
+      if (session.busy) throw new ToolError(409, '正在转换，请稍候再修改封面。');
+      const name = url.searchParams.get('name') ?? '';
+      if (!/\.(?:png|jpe?g|gif|webp)$/iu.test(name) || name.length > 200 || badName.test(name)) {
+        throw new ToolError(400, '封面图片只支持 PNG、JPEG、GIF 或 WebP。');
+      }
+      const path = join(session.dir, 'cover-' + randomUUID());
+      const size = await receiveFile(req, path, 64 * 1024 * 1024);
+      if (session.cover) await rm(session.cover.path, { force:true }).catch(() => {});
+      session.cover = { path, name, size };
+      return sendJson(res, 200, { name, size });
     }
     if (parts.length === 4 && parts[3] === 'convert' && req.method === 'POST') {
       const result = await convertSession(session, await readJson(req), options);

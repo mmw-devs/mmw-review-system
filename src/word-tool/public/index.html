@@ -27,6 +27,9 @@
     <section class="card">
       <h2>2. 填写投稿信息</h2>
       <div class="form-grid">
+        <label class="wide">导入已有攻略的 strategy.json（可选，仅用于填充表单）
+          <input id="import-strategy" type="file" accept=".json,application/json">
+        </label>
         <label>副本短 ID（必填）<input id="duty" type="text" autocomplete="off" placeholder="例如 demo"></label>
         <label>副本名称（必填）<input id="name" type="text" autocomplete="off" placeholder="例如 示例副本"></label>
         <label>副本简称<input id="short" type="text" autocomplete="off"></label>
@@ -41,8 +44,11 @@
         <label class="wide">攻略简介<textarea id="description" rows="2"></textarea></label>
         <label class="wide">原文档链接<input id="docLink" type="url" placeholder="https://..."></label>
         <label class="wide">视频攻略链接<input id="videoLink" type="url" placeholder="https://..."></label>
+        <label class="wide">封面图片（可选）<input id="cover" type="file" accept="image/png,image/jpeg,image/gif,image/webp"></label>
       </div>
-      <p class="hint">副本短 ID 使用小写字母、数字和下划线。转换配置按副本短 ID 自动选择；没有专用配置时使用默认配置。</p>
+      <p id="cover-info" class="hint"></p>
+      <p id="import-info" class="hint"></p>
+      <p class="hint">副本短 ID 使用小写字母、数字和下划线。转换配置按副本短 ID 自动选择；没有专用配置时使用默认配置。更新已有攻略时仍需选择完整的 Word 攻略，只改一卷也要连同其他分卷一起选择。</p>
     </section>
 
     <div class="actions">
@@ -54,6 +60,10 @@
       <h2>3. 检查问题并导出</h2>
       <div id="summary" class="summary"></div>
       <div id="issues"></div>
+      <div id="preview-wrap" hidden>
+        <p class="preview-link"><a id="preview-link" href="#" target="_blank" rel="noopener">在新窗口打开预览</a></p>
+        <iframe id="preview-frame" title="转换结果预览" loading="lazy"></iframe>
+      </div>
       <label id="confirm-wrap" class="confirm" hidden>
         <input id="confirm" type="checkbox"> 我已核对以上外观差异
       </label>

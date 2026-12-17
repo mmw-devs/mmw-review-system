@@ -1,6 +1,6 @@
 const token = new URLSearchParams(location.search).get('token') ?? '';
 const byId = id => document.getElementById(id);
-const state = { files: [], sessionId: '', result: null, busy: false };
+const state = { files: [], cover: null, sessionId: '', result: null, busy: false };
 
 function fmtSize(bytes) {
   if (bytes < 1024) return bytes + ' B';
@@ -76,7 +76,41 @@ function metadata() {
   }
   const type = byId('type').value;
   if (type) data.type = type;
+  if (state.cover) data.banner = 'cover';
   return data;
+}
+
+function findDutyNode(strategy) {
+  if (!strategy || typeof strategy !== 'object' || !strategy.nodes || typeof strategy.nodes !== 'object') return null;
+  for (const [duty, node] of Object.entries(strategy.nodes)) {
+    if (!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(duty)) continue;
+    if (node && typeof node === 'object' && typeof node.name === 'string' && typeof node.title === 'string') {
+      return { duty, node };
+    }
+  }
+  return null;
+}
+
+async function onImportStrategy(event) {
+  const input = event.target;
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    const strategy = JSON.parse(await file.text());
+    const found = findDutyNode(strategy);
+    if (!found) throw new Error('未能从文件中找到副本信息。');
+    byId('duty').value = found.duty;
+    for (const key of ['name', 'short', 'description', 'docLink', 'videoLink']) {
+      byId(key).value = typeof found.node[key] === 'string' ? found.node[key] : '';
+    }
+    byId('type').value = ['raid', 'ultimate', 'trial'].includes(found.node.type) ? found.node.type : '';
+    byId('import-info').textContent = found.node.banner
+      ? '已填入副本信息。已有封面不会自动沿用，需要重新选择封面图片。'
+      : '已填入副本信息。';
+  } catch (error) {
+    byId('import-info').textContent = error instanceof Error ? error.message : '无法读取 strategy.json。';
+  }
 }
 
 function issueGroup(title, issues, className) {
@@ -95,9 +129,10 @@ function issueGroup(title, issues, className) {
     code.className = 'code';
     code.textContent = issue.code;
     head.append(code);
-    if (Array.isArray(issue.source) && issue.source.length) {
+    const location = issue.location || (Array.isArray(issue.source) ? issue.source.join(' / ') : '');
+    if (location) {
       const source = document.createElement('span');
-      source.textContent = issue.source.join(' / ');
+      source.textContent = location;
       head.append(source);
     }
     const message = document.createElement('div');
@@ -140,6 +175,10 @@ function showResult(result) {
   const exportButton = byId('export');
   exportButton.hidden = true;
   exportButton.disabled = true;
+  const previewWrap = byId('preview-wrap');
+  const previewFrame = byId('preview-frame');
+  previewWrap.hidden = true;
+  previewFrame.removeAttribute('src');
   setExportStatus('');
 
   if (result.status === 'failed') {
@@ -157,6 +196,11 @@ function showResult(result) {
     + ' 份，输出文件 ' + (counts.files ?? 0) + ' 个，重复图片 ' + (counts.duplicates ?? 0)
     + ' 组，删除线 ' + (counts.strikes ?? 0) + ' 处，标题层级提醒 ' + (counts.headings ?? 0) + ' 处。';
   renderIssues(result.issues ?? []);
+  if (typeof result.preview === 'string') {
+    previewWrap.hidden = false;
+    byId('preview-link').href = result.preview;
+    previewFrame.src = result.preview;
+  }
   const needsConfirmation = !!result.needsConfirmation;
   confirmWrap.hidden = !needsConfirmation;
   exportButton.hidden = false;
@@ -178,6 +222,11 @@ async function onConvert() {
     const sessionResponse = await api('/api/sessions', { method:'POST' });
     const session = await sessionResponse.json();
     state.sessionId = session.id;
+    if (state.cover) {
+      setStatus('正在上传封面图片…');
+      await api('/api/sessions/' + encodeURIComponent(session.id) + '/cover?name=' + encodeURIComponent(state.cover.name),
+        { method:'PUT', body:state.cover });
+    }
     for (const [index, file] of state.files.entries()) {
       setStatus('正在上传 ' + (index + 1) + '/' + state.files.length + '：' + file.name);
       await api('/api/sessions/' + encodeURIComponent(session.id) + '/files?name=' + encodeURIComponent(file.name),
@@ -248,6 +297,14 @@ byId('files').addEventListener('change', event => {
   if (input.files) addFiles(input.files);
   input.value = '';
 });
+byId('cover').addEventListener('change', event => {
+  const input = event.target;
+  state.cover = input.files && input.files[0] ? input.files[0] : null;
+  byId('cover-info').textContent = state.cover
+    ? '已选择封面：' + state.cover.name + '（' + fmtSize(state.cover.size) + '）'
+    : '';
+});
+byId('import-strategy').addEventListener('change', onImportStrategy);
 byId('convert').addEventListener('click', onConvert);
 byId('export').addEventListener('click', onExport);
 byId('confirm').addEventListener('change', event => {

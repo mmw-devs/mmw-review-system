@@ -104,11 +104,14 @@ function args(argv: string[]) {
   try {
     const { values } = parseArgs({ args:argv, options:{
       input:{ type:'string', multiple:true }, volumes:{ type:'string' }, metadata:{ type:'string' },
-      config:{ type:'string' }, out:{ type:'string' }, report:{ type:'string' },
+      config:{ type:'string' }, out:{ type:'string' }, report:{ type:'string' }, cover:{ type:'string' },
     } });
     const { input = [], volumes, metadata, out } = values;
     if (!!volumes === !!input.length || !metadata || !out || input.some(p => !/\.docx$/i.test(p))) throw new Error();
-    return { input, volumes, metadata, out:resolve(out), config:values.config, report:values.report && resolve(values.report) };
+    return {
+      input, volumes, metadata, out:resolve(out), config:values.config,
+      report:values.report && resolve(values.report), cover:values.cover && resolve(values.cover),
+    };
   } catch {
     throw new ConversionError('E_ARGS', '用法：npm run convert:word -- (--input guide.docx 或 --volumes 目录) --metadata submission.json [--config config.json] --out result');
   }
@@ -165,7 +168,7 @@ async function writeReport(path: string | undefined, value: ConversionReport) {
 async function main() {
   let reportPath: string | undefined;
   try {
-    const { input, volumes, metadata, out, config, report: resultReport } = args(process.argv.slice(2));
+    const { input, volumes, metadata, out, config, report: resultReport, cover } = args(process.argv.slice(2));
     reportPath = resultReport;
     const submission = submissionSchema.safeParse(await readJson(metadata));
     if (!submission.success) throw new ConversionError('E_SUBMISSION', '投稿信息须包含 duty、name 及规范允许的可选字段。');
@@ -177,6 +180,7 @@ async function main() {
     if (banner && config && Object.hasOwn(attachments, banner)) {
       files.set(banner, await limited(resolve(dirname(config), attachments[banner]!), 64 * 1024 * 1024));
     }
+    if (cover) files.set('cover', await limited(cover, 64 * 1024 * 1024));
     const result = await convertWord({ ...await readDocuments(input, volumes), submission:submission.data,
       attachments:files, profile });
     report(result.issues);

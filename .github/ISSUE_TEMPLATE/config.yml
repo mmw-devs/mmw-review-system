@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 投稿、审核与合并权限
+    url: https://github.com/mmw-devs/mmw-review-system/blob/main/docs/branch-permissions.md
+    about: 先确认团队身份、分支前缀、目标 lane 和检查边界。
+  - name: 看板卡片与 Issue/PR 规范
+    url: https://github.com/mmw-devs/mmw-review-system/blob/main/docs/board-card-spec.md
+    about: 标题、字段、模板、状态流转和自动化说明。

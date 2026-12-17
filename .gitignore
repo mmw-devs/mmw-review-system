@@ -23,7 +23,7 @@ coverage/
 .vscode/
 .idea/
 
-# Local-only developer privacy data. Never commit; see AGENTS.md section 5.
+# Local-only developer privacy data. Never commit; see AGENTS.md section 4.
 /privacy/
 
 # Local scratch space

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "tokens": {
+    "colors": {
+      "fire": {
+        "value": "#ff3030"
+      }
+    },
+    "font_sizes": {}
+  },
+  "assets": {
+    "example": {
+      "path": "assets/example.png"
+    }
+  },
+  "nodes": {
+    "demo": {
+      "name": "示例副本",
+      "title": "示例副本攻略",
+      "introduction": "<p>填写引言。</p><h1>攻略须知</h1><p>填写攻略须知。</p>",
+      "preparation": "<pre><code>/p    A\n/p B     C\n/p    D</code></pre>"
+    },
+    "demo-p1": {
+      "title": "P1"
+    },
+    "demo-p1-m01": {
+      "title": "机制名称"
+    },
+    "demo-p1-m01-desc01": {
+      "content": "<p>填写机制说明。<span class=\"guide-color-fire\">火环示例</span></p><aside class=\"guide-note\"><p>所有方案共用的注意事项。</p></aside><figure><img data-asset=\"example\" alt=\"占位图\" /><figcaption>填写此图的说明。</figcaption></figure>"
+    },
+    "demo-p1-m01-g01": {},
+    "demo-p1-m01-g01-s01": {
+      "content": "<p>填写具体解法。</p><aside class=\"guide-note\"><p>方案内的注意事项。</p></aside>"
+    }
+  }
+}

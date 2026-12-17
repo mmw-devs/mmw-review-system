@@ -1,0 +1,10 @@
+version: 1
+branchPrefix: content/
+allowlistPaths:
+  - content/**
+denylistPaths:
+  - .github/**
+  - AGENTS.md
+  - privacy/**
+requireFeishuIdentity: true
+requireReviewApproval: true

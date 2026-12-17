@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-labelledby="title description">
+  <title id="title">几何占位示意图</title>
+  <desc id="description">矩形场地内有中心圆环与四个方位标记，仅用于说明资源引用。</desc>
+  <rect width="320" height="180" fill="#eaf0f6"/>
+  <rect x="20" y="20" width="280" height="140" rx="12" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+  <path d="M160 20V160M20 90H300" fill="none" stroke="#94a3b8" stroke-dasharray="5 5"/>
+  <circle cx="160" cy="90" r="42" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <circle cx="160" cy="90" r="8" fill="#334155"/>
+  <path d="M160 34L168 48H152ZM160 146L152 132H168ZM34 90L48 82V98ZM286 90L272 98V82Z" fill="#ea580c"/>
+</svg>

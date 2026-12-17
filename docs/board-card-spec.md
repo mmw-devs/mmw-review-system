@@ -9,14 +9,16 @@
 | `README.md` | 项目定位、当前能力和操作步骤 |
 | `AGENTS.md` | 人类与自动化代理的操作边界 |
 | `.github/pull_request_template.md`、`.github/ISSUE_TEMPLATE/` | 按本文第 5、6 节预填的模板与表单 |
-| `docs/branch-permissions.md` | `branch-policy` 与 `branch-cleanup` 的实现说明 |
+| `docs/branch-permissions.md` | `branch-policy`、`review-gate` 与 `branch-cleanup` 的实现说明 |
 | `src/github/branch-policy.ts` | 投稿资格、分支、路径和 PR 格式检查 |
+| `src/github/review-gate.ts` | 内容 PR 的审核门禁（人工 PR 与机器人 PR） |
+| `src/github/bot-identity.ts` | 机器人内容 PR 的飞书提交人标识与提交尾注校验 |
 
 ## 1. 规则由谁执行
 
 | 标记 | 谁执行 | 违反或触发时 |
 | --- | --- | --- |
-| 机器强制 | `branch-policy` 检查 | 检查失败，或 PR 被关闭 |
+| 机器强制 | `branch-policy`、`review-gate` 检查 | 检查失败，或 PR 被关闭 |
 | 机器提示 | `branch-policy` 检查 | 只在 PR 上留格式建议，不阻塞 |
 | 平台强制 | GitHub 分支保护、ruleset、`.github/CODEOWNERS` | GitHub 拒绝推送或合并 |
 | 约定 | 没有自动检查 | 靠审核人指出 |
@@ -67,7 +69,7 @@
 | 同时属于两个团队 | 可以 | 可以 | 可以，仍需非作者批准 | 可以，仍需非作者批准 |
 | 不属于两个团队，即使有仓库 Write 权限 | 不通过投稿检查 | 不通过投稿检查 | 不可以 | 不可以 |
 
-- 投稿资格（机器强制）：`dev-team` 或 `review-team` 任一有效成员可以提交两类 PR。团队里的 maintainer 和普通成员规则相同；待接受的邀请不算有效成员；管理员、机器人和自动化不会因为身份名称或仓库 Write 权限自动获得投稿资格。后续确需专用应用投稿时，另行设计最小权限的允许名单。
+- 投稿资格（机器强制）：`dev-team` 或 `review-team` 任一有效成员可以提交两类 PR。团队里的 maintainer 和普通成员规则相同；待接受的邀请不算有效成员；管理员、机器人和自动化不会因为身份名称或仓库 Write 权限自动获得投稿资格。唯一允许的应用是 `mmw-tools-app` 机器人，且只允许它提交内容 PR（`content/*` → `lane/content`）；它不查询团队身份，改为校验飞书提交人标识和每个普通提交的身份尾注。
 - 身份按 PR 作者的数字用户 ID 判断；重跑检查、追加提交、修改 PR 的人不替代作者（机器强制）。
 - 身份查询失败（缺凭证、权限不足、限流、超时等）时，检查失败并保留 PR，不能当成退组（机器强制）。
 - 合并资格（平台强制）：只有目标分支对应的团队可以审核并合并。
@@ -128,10 +130,11 @@ PR 描述的推荐结构（机器提示）：`## 关联 Issue`、`## 改了什�
 
 ## 7. 审核与合并
 
-谁批准（平台强制）：
+谁批准（平台强制 / 机器强制）：
 
-- 开发 PR：`dev-team` 至少一名非作者成员批准，并通过 code owner review。
-- 内容 PR：`review-team` 至少一名非作者成员批准，并通过 code owner review。
+- 开发 PR：`dev-team` 至少一名非作者成员批准，并通过 code owner review（平台强制）。
+- 人工提交的内容 PR：`review-team` 至少一名非作者成员批准，并通过 code owner review（平台强制）。
+- 机器人（`mmw-tools-app[bot]`）提交的内容 PR：必须通过 `review-gate` 检查（机器强制）。审核由提交人之外的成员通过 mmw-tools 的 `pr_review` 写入，记录包含飞书成员 ID、结论和当前提交 SHA；当前提交至少有一条批准且没有请求修改才算通过。提交新提交后旧审核失效。
 - 作者不能批准自己的 PR；不能靠临时降低 required review 绕过，除非是仓库管理员记录的 bootstrap 例外。
 
 审核过程（约定）：
@@ -237,6 +240,7 @@ Project 的 draft issue 只是 Project 内部的草稿，不是仓库 Issue，�
 | --- | --- | --- |
 | `branch-policy` | 校验投稿资格、分支名、目标分支、改动路径、fork PR 和内容来源章节；标题样式与推荐章节只给非阻塞提示 | 不授予审核或合并权限 |
 | `branch-policy-tests` | 在开发 PR 里以只读权限执行投稿策略、Word 转换与内容校验的离线回归 | 不接收组织成员读取凭证，不代替真实账号的合并权限验收 |
+| `review-gate` | 校验内容 PR 的审核：机器人 PR 检查当前提交上的插件审核记录，人工 PR 检查 GitHub 批准 | 不授予审核或合并权限 |
 | `branch-cleanup` | 清理过期短分支 | 只在默认分支 `main` 上定时运行 |
 | `promote-main` | PR 合并进集成分支后，把集成分支推进 `main` | 不接受其他写入路径 |
 | `project-sync` | 把 Issue 和 PR 加入看板，按事件设置 Status、Area、Lane | 不填 Kind、Priority、Size；状态更新失败不阻塞合并 |

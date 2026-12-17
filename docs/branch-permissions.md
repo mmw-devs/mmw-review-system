@@ -1,6 +1,6 @@
 # 投稿资格检查与分支清理的实现说明
 
-本文说明 `branch-policy` 和 `branch-cleanup` 怎么实现 [Issue、PR 与审核规范](board-card-spec.md) 里的规则，以及 CI 与 GitHub 各自的职责边界。规则本身（分支、路径、团队、标题、描述、审核与合并）只在规范里定义，本文不重复。
+本文说明 `branch-policy`、`review-gate` 和 `branch-cleanup` 怎么实现 [Issue、PR 与审核规范](board-card-spec.md) 里的规则，以及 CI 与 GitHub 各自的职责边界。规则本身（分支、路径、团队、标题、描述、审核与合并）只在规范里定义，本文不重复。
 
 ## `branch-policy` 怎么运行
 
@@ -14,6 +14,13 @@
 - 使用 GitHub 团队成员列表，包含继承成员；列表只含有效成员，不含待接受的邀请。
 - 任一团队确认包含作者即满足投稿资格。两个团队的成员列表都已完整读取、且都不包含作者，才认定无投稿资格并关闭 PR。
 - 成员查询因缺凭证、权限不足、404、限流、超时或响应异常而无法完成时，检查失败并保留 PR，待恢复后重跑；不能把接口故障当成退组，也不能跳过身份检查放行。
+
+## 机器人内容 PR 与 review-gate
+
+- `branch-policy` 只把 `mmw-tools-app[bot]`（GitHub 类型为 Bot）当作机器人作者，且这类 PR 只能走 `content/*` → `lane/content`。它不查询机器人本身的团队身份，改为校验 PR 描述里唯一的飞书提交人标识，以及每个非合并提交的 `Feishu-Member-Id` / `Feishu-Member-Name` 尾注是否与提交人标识一致；不满足时按现有规则关闭 PR。
+- 机器人 PR 的审核由 `mmw-tools` 的 `pr_review` 记录到 PR 的机器人审核和评论里，记录带有 `mmw-tools-review` 标记（审核人飞书 ID、结论、提交 SHA）。`review-gate` 只接受 `mmw-tools-app[bot]` 写的标记，要求审核人不是提交人、标记针对当前提交 SHA，并按审核人取最新一条：至少一位审核人批准且没有当前提交上的“请求修改”时才通过。
+- `review-gate` 也运行在人工内容 PR 上，此时仍按 GitHub 当前提交上的 `review-team` 成员批准判断。它只写 `review-gate` 提交状态，不修改 PR 或批准 PR。
+- `review-gate` 由 `.github/workflows/review-gate.yml` 在 `lane/content` 的 PR 事件上触发，从默认分支检出可信脚本；工作流本身不读取待审分支里的代码。
 
 ## 凭证
 
@@ -37,7 +44,7 @@ SHA 条件由 GitHub 在更新引用时原子校验。open PR 检查与引用删
 ## CI 与 GitHub 的职责边界
 
 - CI 只判定投稿是否符合约定，不授予审核或合并权限。
-- `CODEOWNERS` 确定必需审核团队；合并限制由 GitHub 分支保护执行。这些配置以 GitHub 为准：修改 CI 或 `CODEOWNERS` 不能替代团队合并限制，CI 测试也不能证明分支保护配置正确。
+- `CODEOWNERS` 和 GitHub 原生批准对人工 PR 仍然生效；机器人内容 PR 的审核改由 `review-gate` 检查，合并限制仍由 GitHub 分支保护执行。这些配置以 GitHub 为准：修改 CI、`CODEOWNERS` 或分支保护不能互相替代，CI 测试也不能证明分支保护配置正确。
 - 本检查不修改保护配置、ruleset 或团队成员。
 - 身份核对只发生在检查运行时：作者退组不会自动撤销此前的成功检查；新提交、重新打开或手动重跑会重新查询。合并者的权限由 GitHub 在合并时校验。要让已撤权作者的旧 PR 立即失效，需要额外的事件失效机制或合并前复核，不能把一次 CI 通过解释为持续授权。
 

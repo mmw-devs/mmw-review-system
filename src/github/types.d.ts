@@ -15,7 +15,7 @@ export interface PullRequestRef {
 export interface PullRequest {
   number: number;
   state: string;
-  user: { id: number; login?: string };
+  user: { id: number; login?: string; type?: string };
   title: string;
   body: string | null;
   changed_files: number;
@@ -35,6 +35,7 @@ export interface PullRequestFile {
 export interface Issue {
   number: number;
   state: string;
+  pull_request?: unknown;
   node_id?: string;
   state_reason?: string | null;
   assignees?: { id?: number; login?: string }[] | null;
@@ -55,6 +56,29 @@ export interface Branch {
 
 export interface OpenPullRequest {
   head?: { ref?: string } | null;
+}
+
+export interface PullRequestCommit {
+  sha?: string;
+  parents?: unknown[] | null;
+  commit?: { message?: string };
+}
+
+export interface PullRequestReview {
+  id?: number;
+  body?: string | null;
+  state?: string;
+  commit_id?: string | null;
+  submitted_at?: string;
+  user?: { id?: number; login?: string; type?: string };
+}
+
+export interface CreateCommitStatusParams extends Repository {
+  sha: string;
+  state: 'error' | 'failure' | 'pending' | 'success';
+  context: string;
+  description?: string;
+  target_url?: string;
 }
 
 export interface CommitResponse {
@@ -124,6 +148,8 @@ export interface GithubClient {
       get(params: PullRequestParams): Promise<{ data: PullRequest }>;
       listFiles(params: PullRequestParams): Promise<unknown>;
       list(params: ListPullsParams): Promise<unknown>;
+      listCommits(params: PullRequestParams & { per_page?: number }): Promise<unknown>;
+      listReviews(params: PullRequestParams & { per_page?: number }): Promise<unknown>;
       update(params: UpdatePullParams): Promise<unknown>;
     };
     issues: {
@@ -137,6 +163,7 @@ export interface GithubClient {
       listBranches(params: ListBranchesParams): Promise<unknown>;
       getCommit(params: GetCommitParams): Promise<{ data: CommitResponse }>;
       getBranch(params: GetBranchParams): Promise<{ data: Branch }>;
+      createCommitStatus(params: CreateCommitStatusParams): Promise<unknown>;
     };
     git: {
       deleteRef(params: DeleteRefParams): Promise<unknown>;

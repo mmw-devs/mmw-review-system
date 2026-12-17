@@ -12,7 +12,14 @@ if (process.platform !== 'win32' && !process.env.MMW_NODE_EXE) {
   throw new Error('便携版打包目前只支持 Windows x64。');
 }
 
-rmSync(folder, { recursive:true, force:true });
+try {
+  rmSync(folder, { recursive:true, force:true });
+} catch (error) {
+  if (error?.code === 'EPERM' || error?.code === 'EBUSY') {
+    throw new Error('便携版目录正在被使用，请先关闭已打开的本地工具窗口，再重新运行 npm run build:tool。');
+  }
+  throw error;
+}
 mkdirSync(join(app, 'public'), { recursive:true });
 await buildWord(join(app, 'word-to-json.cjs'));
 await build({

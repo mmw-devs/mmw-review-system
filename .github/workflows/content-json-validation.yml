@@ -1,0 +1,53 @@
+name: content-json-validation
+
+on:
+  pull_request_target:
+    branches: [lane/content]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: content-json-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  content-json-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Run the exact trusted workflow revision, never the pull request's code.
+      - name: Check out trusted validation revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Validate content JSON and publish report
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {
+              validateContentPr,
+              CHECK_CONTEXT,
+            } = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/content-json-validation.js`);
+            const result = await validateContentPr({ github, context, core });
+            if (result.skipped) {
+              core.info(result.description);
+              return;
+            }
+            if (result.headSha) {
+              await github.rest.repos.createCommitStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                sha: result.headSha,
+                state: result.state,
+                context: CHECK_CONTEXT,
+                description: result.description,
+                target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              });
+            }
+            if (result.state !== 'success') core.setFailed(result.description);

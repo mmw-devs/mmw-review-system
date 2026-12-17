@@ -12,9 +12,9 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 
 ## 当前状态
 
-仓库已实现分支与看板治理、投稿资格检查、内容 PR 审核门禁和 Word 转 JSON。内容 PR 可以经 mmw-tools 插件由机器人以飞书成员身份提交，审核结果写入 PR 并由 `review-gate` 检查。转换器支持单篇和分卷，当前优先使用分卷，生成待审核的 JSON、样式、图片和问题清单，可通过[本地转换](#本地转换-word-攻略)运行。
+仓库已实现分支与看板治理、投稿资格检查、内容 PR 审核门禁、内容 PR 的 JSON 规范校验和 Word 转 JSON。内容 PR 可以经 mmw-tools 插件由机器人以飞书成员身份提交，审核结果写入 PR 并由 `review-gate` 检查；`content-json-validation` 会在 PR 评论中列出 JSON、样式类和资源文件的不合规位置与原因，供提交代理修正格式。转换器支持单篇和分卷，当前优先使用分卷，生成待审核的 JSON、样式、图片和问题清单，可通过[本地转换](#本地转换-word-攻略)运行。
 
-目标流程中，作者在本地完成转换，只提交由 `strategy.json`、`assets/` 和 `guide.css` 组成的内容目录；`conversion.json` 是转换清单，不随内容提交。免安装本地工具和直接 JSON 内容校验尚未实现，Word 原稿不提交到内容分支。站点渲染和发布由独立攻略站负责。
+目标流程中，作者在本地完成转换，只提交由 `strategy.json`、`assets/` 和 `guide.css` 组成的内容目录；`conversion.json` 是转换清单，不随内容提交。免安装本地工具尚未实现，Word 原稿不提交到内容分支。站点渲染和发布由独立攻略站负责。
 
 ## 目标流程
 
@@ -38,6 +38,7 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 | `.github/CODEOWNERS` | 内容目录归 `review-team`，其余归 `dev-team` |
 | `docs/board-card-spec.md` | Issue、PR 与审核规范；协作规则的唯一来源 |
 | `docs/branch-permissions.md` | 投稿资格检查与分支清理的实现说明 |
+| `docs/content-json-validation.md` | 内容 PR 的 JSON 规范校验与代理修正流程 |
 | `docs/` | 其余长期有效的客观项目文档；禁止放临时日志或进度报告 |
 | `privacy/` | 开发者本地隐私信息，Git 忽略；不随仓库分发 |
 | `AGENTS.md` | 人类与自动化代理的操作边界 |
@@ -57,7 +58,7 @@ npm ci
 npm run check
 ```
 
-`npm run build` 会把 `src/github/*.ts` 编译到 `.github/scripts/*.js`；后者是交给 `actions/github-script` 的入口，必须随源码一起提交。`npm run check` 在构建后执行 `git diff --exit-code -- .github/scripts`，源码改了但产物没更新时失败。
+`npm run build` 会把 `src/github/*.ts` 编译到 `.github/scripts/*.js`，其中内容 JSON 校验入口会连同内容校验依赖打包为 `.github/scripts/content-json-validation.js`；这些文件是交给 `actions/github-script` 的入口，必须随源码一起提交。`npm run check` 在构建后执行 `git diff --exit-code -- .github/scripts`，源码改了但产物没更新时失败。
 
 离线测试覆盖投稿策略、标题与描述校验、故障处理、分支清理、Word 解析、原文完整性和候选包交付。真实账号权限和线上投稿仍需在 GitHub 验证。
 
@@ -108,5 +109,6 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 - [攻略 JSON 规范](docs/strategy-json-format.md)定义字段和引用规则，可对照[完整示例](docs/examples/strategy.v1.json)阅读。
 - [Issue、PR 与审核规范](docs/board-card-spec.md)：分支、路径、团队、标题、描述、Issue 必填项、审核与合并、看板字段与状态
 - [投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)：检查怎么运行、凭证、竞态边界、CI 与 GitHub 的职责
+- [内容 PR 的 JSON 规范校验](docs/content-json-validation.md)：校验范围、评论与提交状态、提交代理如何按报告修正格式
 - [AGENTS.md](AGENTS.md)：项目边界、隐私处理和代理规则
 - [旧仓库归档](https://github.com/mmw-devs/mmw-review-system-archive)：飞书 H5 旧实现和旧文档，仅作历史参考

@@ -10,7 +10,7 @@
 
 - 旧实现是基于飞书 H5 应用的审核服务，已归档到 [mmw-review-system-archive](https://github.com/mmw-devs/mmw-review-system-archive)。
 - 本仓库不继承旧实现的代码、文档和部署配置。
-- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、内容 PR 审核门禁（含 mmw-tools 机器人提交路径）、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化、Word 转换器、攻略数据校验和离线回归。转换器只产出待审核候选包；免安装本地工具和直接 JSON 内容校验尚未实现。
+- 当前具备项目说明、`content/` 占位、分支与看板治理、Issue/PR 表单与格式校验、投稿资格检查、内容 PR 审核门禁（含 mmw-tools 机器人提交路径）、分支清理，以及 TypeScript 编写的 GitHub Actions 自动化、Word 转换器、攻略数据校验和离线回归。转换器只产出待审核候选包；内容 PR 提交后由 `content-json-validation` 校验 JSON、样式与资源并发布带位置的评论，供提交代理修正格式；免安装本地工具尚未实现。
 - 不要把旧仓库的文件直接复制进来。需要复用某段设计或文档时，先说明来源、复用范围和改造方案，作为一个独立变更提交。
 
 ## 2. 协作规则在哪里
@@ -86,4 +86,5 @@ Issue、PR、审核与合并、看板字段的规则只在 [Issue、PR 与审核
 - [Issue、PR 与审核规范](docs/board-card-spec.md)：分支、路径、团队、标题、描述、Issue 必填项、审核与合并、看板字段与状态
 - [投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)：检查怎么运行、凭证和竞态边界
 - [文档转 JSON 的解析规则](docs/document-to-json-parsing-rules.md)与[攻略 JSON 规范](docs/strategy-json-format.md)分别定义输入和输出。
+- [内容 PR 的 JSON 规范校验](docs/content-json-validation.md)：校验范围、评论和提交状态、提交代理如何按报告修正格式。
 - [旧仓库归档](https://github.com/mmw-devs/mmw-review-system-archive)：飞书 H5 旧实现和旧文档，仅作历史参考

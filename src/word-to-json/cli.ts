@@ -40,16 +40,17 @@ async function readJson(path: string): Promise<unknown> {
   }
 }
 
-async function readConfig(duty: string): Promise<unknown> {
+async function readConfig(duty: string): Promise<{ name:string; value:unknown }> {
   if (typeof __MMW_WORD_CONFIGS__ === 'string') {
     const configs = JSON.parse(__MMW_WORD_CONFIGS__) as Record<string, unknown>;
-    const selected = Object.hasOwn(configs, duty) ? configs[duty] : configs.default;
+    const name = Object.hasOwn(configs, duty) ? duty : 'default';
+    const selected = configs[name];
     if (!selected) throw new ConversionError('E_PROFILE', '缺少可用的转换配置。');
-    return selected;
+    return { name, value:selected };
   }
   const dedicated = join(__dirname, '../../config/word', duty + '.json');
-  if (existsSync(dedicated)) return readJson(dedicated);
-  return readJson(join(__dirname, '../../config/word/default.json'));
+  if (existsSync(dedicated)) return { name:duty, value:await readJson(dedicated) };
+  return { name:'default', value:await readJson(join(__dirname, '../../config/word/default.json')) };
 }
 
 // 输出目录仅在转换通过后排他创建。任何失败都不能留下带完成标记的部分包。
@@ -159,7 +160,7 @@ function report(issues: Issue[]) {
   }
 }
 
-type ConversionReport = { status:'candidate' | 'failed'; issues:Issue[] };
+type ConversionReport = { status:'candidate' | 'failed'; issues:Issue[]; config?:string };
 
 async function writeReport(path: string | undefined, value: ConversionReport) {
   if (path) await writeFile(path, json(value), { flag:'wx' });
@@ -167,12 +168,22 @@ async function writeReport(path: string | undefined, value: ConversionReport) {
 
 async function main() {
   let reportPath: string | undefined;
+  let configName: string | undefined;
   try {
     const { input, volumes, metadata, out, config, report: resultReport, cover } = args(process.argv.slice(2));
     reportPath = resultReport;
     const submission = submissionSchema.safeParse(await readJson(metadata));
     if (!submission.success) throw new ConversionError('E_SUBMISSION', '投稿信息须包含 duty、name 及规范允许的可选字段。');
-    const parsed = configSchema.safeParse(config ? await readJson(config) : await readConfig(submission.data.duty));
+    let selectedConfig: unknown;
+    if (config) {
+      configName = basename(config);
+      selectedConfig = await readJson(config);
+    } else {
+      const selected = await readConfig(submission.data.duty);
+      configName = selected.name;
+      selectedConfig = selected.value;
+    }
+    const parsed = configSchema.safeParse(selectedConfig);
     if (!parsed.success) throw new ConversionError('E_PROFILE', '请检查标题、样式、路由与附件配置。');
     const { attachments, ...profile } = parsed.data;
     const files = new Map<string, Uint8Array>();
@@ -185,19 +196,21 @@ async function main() {
       attachments:files, profile });
     report(result.issues);
     if (result.status === 'failed') {
-      await writeReport(reportPath, { status:'failed', issues:result.issues });
+      await writeReport(reportPath, { status:'failed', issues:result.issues, ...(configName ? { config:configName } : {}) });
       return 1;
     }
     await deliver(out, result);
     console.log('已生成本地候选包，尚需人工审核。');
-    await writeReport(reportPath, { status:'candidate', issues:result.issues });
+    await writeReport(reportPath, { status:'candidate', issues:result.issues, ...(configName ? { config:configName } : {}) });
     return result.issues.some(i => i.severity === 'appearance') ? 2 : 0;
   } catch (error) {
     const issue = diagnostic(error instanceof ConversionError ? error :
       new ConversionError('E_IO', '文件读写失败，请检查输入文件和输出目录的上级路径。'));
     report([issue]);
     if (reportPath) {
-      try { await writeReport(reportPath, { status:'failed', issues:[issue] }); } catch {}
+      try {
+        await writeReport(reportPath, { status:'failed', issues:[issue], ...(configName ? { config:configName } : {}) });
+      } catch {}
     }
     return 1;
   }

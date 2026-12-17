@@ -6,8 +6,15 @@ export interface Issue {
   severity: 'error' | 'info' | 'appearance';
   message: string;
   source: string[];
+  original?: string;
   assetId?: string;
   imageNumbers?: number[];
+}
+
+export function excerpt(text: string, max = 240): string | undefined {
+  const clean = text.replace(/\s+/gu, ' ').trim();
+  if (!clean) return undefined;
+  return clean.length > max ? clean.slice(0, max) + '…' : clean;
 }
 
 export class ConversionError extends Error {

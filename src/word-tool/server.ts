@@ -68,9 +68,29 @@ interface Session {
 }
 
 class ToolError extends Error {
-  constructor(readonly status: number, message: string) {
+  constructor(readonly status: number, message: string, readonly fields?: Record<string, string>) {
     super(message);
   }
+}
+
+const submissionFieldMessages: Record<string, string> = {
+  duty: '副本短 ID 使用小写字母、数字和下划线。',
+  name: '请填写副本名称。',
+  short: '副本简称不能为空白。',
+  type: '分类只能填写 raid、ultimate 或 trial。',
+  description: '攻略简介须为文字。',
+  docLink: '原文档链接须为无账号密码的 HTTP(S) 地址。',
+  videoLink: '视频攻略链接须为无账号密码的 HTTP(S) 地址。',
+  banner: '封面须使用合法的附件名。',
+};
+
+function submissionFieldErrors(error: { issues: readonly { path: readonly PropertyKey[] }[] }) {
+  const fields: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const field = String(issue.path[0] ?? '');
+    if (field && submissionFieldMessages[field] && !fields[field]) fields[field] = submissionFieldMessages[field]!;
+  }
+  return fields;
 }
 
 const volumeName = /^(?:overview|p[1-9]\d*)\.docx$/iu;
@@ -274,6 +294,7 @@ function cleanIssues(value: unknown): Issue[] {
       ? item.source.filter((entry): entry is string => typeof entry === 'string') : [];
     const issue: Issue = { code:item.code, severity, message:item.message, source };
     if (typeof item.assetId === 'string') issue.assetId = item.assetId;
+    if (typeof item.original === 'string' && item.original) issue.original = item.original;
     if (Array.isArray(item.imageNumbers)) {
       const numbers = item.imageNumbers.filter((entry): entry is number =>
         typeof entry === 'number' && Number.isSafeInteger(entry));
@@ -399,7 +420,8 @@ async function convertSession(session: Session, body: unknown, options: WordTool
   if (!session.files.size) throw new ToolError(400, '请先选择 Word 文件。');
   const submission = submissionSchema.safeParse(body);
   if (!submission.success) {
-    throw new ToolError(400, '请检查投稿信息：副本短 ID 和副本名称必填，可选字段须符合格式要求。');
+    const fields = submissionFieldErrors(submission.error);
+    throw new ToolError(400, Object.values(fields)[0] ?? '请检查投稿信息。', fields);
   }
   const names = [...session.files.keys()];
   if (names.length === 1 && (volumeName.test(names[0]!) || prefixedVolumeName.test(names[0]!))) {
@@ -422,19 +444,24 @@ async function convertSession(session: Session, body: unknown, options: WordTool
       '--metadata', metadataPath, '--out', outDir, '--report', reportPath,
     ]);
     let reportStatus: unknown;
+    let configName: string | undefined;
     let issues: Issue[] = [];
     try {
       const report = JSON.parse(await readFile(reportPath, 'utf8')) as unknown;
       if (isRecord(report)) {
         reportStatus = report.status;
         issues = cleanIssues(report.issues);
+        if (typeof report.config === 'string') configName = report.config;
       }
     } catch {}
     session.exported = undefined;
     if ((execution.code !== 0 && execution.code !== 2) || reportStatus === 'failed') {
       if (!issues.length) issues = [fallbackIssue('转换没有完成，请检查 Word 文件和投稿信息后重试。')];
       session.result = undefined;
-      return { status:'failed' as const, issues:locateIssues(issues) };
+      return {
+        status:'failed' as const, issues:locateIssues(issues),
+        ...(configName ? { config:configName } : {}),
+      };
     }
     try {
       const manifest = JSON.parse(await readFile(join(outDir, 'conversion.json'), 'utf8')) as unknown;
@@ -446,6 +473,7 @@ async function convertSession(session: Session, body: unknown, options: WordTool
       return {
         status:'candidate' as const, issues:locateIssues(issues, strategy, manifest), summary, needsConfirmation,
         preview: '/preview/' + session.id + '/' + previewToken + '/',
+        ...(configName ? { config:configName } : {}),
       };
     } catch {
       session.result = undefined;
@@ -654,7 +682,7 @@ export async function startWordTool(options: WordToolOptions = {}): Promise<Word
         return;
       }
       if (error instanceof ToolError) {
-        sendJson(res, error.status, { error:error.message });
+        sendJson(res, error.status, { error:error.message, ...(error.fields ? { fields:error.fields } : {}) });
         return;
       }
       console.error(error);

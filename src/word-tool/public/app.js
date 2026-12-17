@@ -25,13 +25,76 @@ async function api(path, options = {}) {
   const response = await fetch(path, { ...options, headers });
   if (!response.ok) {
     let message = '请求失败，请重试。';
+    let fields;
     try {
       const body = await response.json();
       if (body && typeof body.error === 'string') message = body.error;
+      if (body && body.fields && typeof body.fields === 'object') fields = body.fields;
     } catch {}
-    throw new Error(message);
+    const error = new Error(message);
+    if (fields) error.fields = fields;
+    throw error;
   }
   return response;
+}
+
+function clearFieldError(id) {
+  const input = byId(id);
+  if (!input) return;
+  input.classList.remove('invalid');
+  input.removeAttribute('aria-invalid');
+  const label = input.closest('label');
+  const error = label?.querySelector('.field-error');
+  if (error) error.remove();
+}
+
+function clearFieldErrors() {
+  for (const id of ['duty', 'name', 'short', 'type', 'description', 'docLink', 'videoLink', 'cover']) {
+    clearFieldError(id);
+  }
+}
+
+function showFieldErrors(errors) {
+  clearFieldErrors();
+  let first = null;
+  for (const [id, message] of Object.entries(errors)) {
+    const input = byId(id);
+    if (!input) continue;
+    input.classList.add('invalid');
+    input.setAttribute('aria-invalid', 'true');
+    const label = input.closest('label');
+    if (label) {
+      const error = document.createElement('span');
+      error.className = 'field-error';
+      error.textContent = message;
+      label.append(error);
+    }
+    if (!first) first = input;
+  }
+  if (first) first.focus();
+}
+
+function validateForm() {
+  const errors = {};
+  const duty = byId('duty').value.trim();
+  if (!duty) errors.duty = '请填写副本短 ID。';
+  else if (!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(duty)) errors.duty = '副本短 ID 使用小写字母、数字和下划线。';
+  if (!byId('name').value.trim()) errors.name = '请填写副本名称。';
+  for (const [id, label] of [['docLink', '原文档链接'], ['videoLink', '视频攻略链接']]) {
+    const value = byId(id).value.trim();
+    if (!value) continue;
+    let valid = false;
+    try {
+      const url = new URL(value);
+      valid = (url.protocol === 'http:' || url.protocol === 'https:')
+        && !url.username && !url.password && /^https?:\/\/[^/?#]/i.test(value);
+    } catch {}
+    if (!valid) errors[id] = label + '须为无账号密码的 HTTP(S) 地址。';
+  }
+  if (state.cover && !/\.(?:png|jpe?g|gif|webp)$/i.test(state.cover.name)) {
+    errors.cover = '封面图片只支持 PNG、JPEG、GIF 或 WebP。';
+  }
+  return errors;
 }
 
 function addFiles(fileList) {
@@ -105,6 +168,7 @@ async function onImportStrategy(event) {
       byId(key).value = typeof found.node[key] === 'string' ? found.node[key] : '';
     }
     byId('type').value = ['raid', 'ultimate', 'trial'].includes(found.node.type) ? found.node.type : '';
+    clearFieldErrors();
     byId('import-info').textContent = found.node.banner
       ? '已填入副本信息。已有封面不会自动沿用，需要重新选择封面图片。'
       : '已填入副本信息。';
@@ -139,6 +203,15 @@ function issueGroup(title, issues, className) {
     message.className = 'message';
     message.textContent = issue.message;
     box.append(head, message);
+    if (issue.original) {
+      const original = document.createElement('div');
+      original.className = 'issue-original';
+      const label = document.createElement('span');
+      label.className = 'label';
+      label.textContent = '原文：';
+      original.append(label, document.createTextNode(issue.original));
+      box.append(original);
+    }
     group.append(box);
   }
   return group;
@@ -169,6 +242,10 @@ function showResult(result) {
   section.hidden = false;
   const summary = byId('summary');
   summary.replaceChildren();
+  byId('config-info').textContent = typeof result.config === 'string'
+    ? '使用的转换配置：' + result.config
+      + (result.config === 'default' ? '（没有找到与副本短 ID 同名的专用配置）' : '')
+    : '';
   const confirmWrap = byId('confirm-wrap');
   const confirm = byId('confirm');
   confirm.checked = false;
@@ -213,11 +290,16 @@ async function onConvert() {
   state.busy = true;
   convertButton.disabled = true;
   setStatus('');
+  clearFieldErrors();
   try {
     if (!state.files.length) throw new Error('请先选择 Word 文件。');
+    const fieldErrors = validateForm();
+    if (Object.keys(fieldErrors).length) {
+      showFieldErrors(fieldErrors);
+      setStatus('请检查标红的投稿信息。', true);
+      return;
+    }
     const payload = metadata();
-    if (!payload.duty) throw new Error('请填写副本短 ID。');
-    if (!payload.name) throw new Error('请填写副本名称。');
     setStatus('正在创建转换会话…');
     const sessionResponse = await api('/api/sessions', { method:'POST' });
     const session = await sessionResponse.json();
@@ -242,6 +324,7 @@ async function onConvert() {
     setStatus(result.status === 'failed' ? '转换未完成，请查看问题。' : '转换完成，请检查以下结果。',
       result.status === 'failed');
   } catch (error) {
+    if (error && typeof error === 'object' && error.fields) showFieldErrors(error.fields);
     state.result = null;
     state.sessionId = '';
     byId('result').hidden = true;
@@ -300,11 +383,16 @@ byId('files').addEventListener('change', event => {
 byId('cover').addEventListener('change', event => {
   const input = event.target;
   state.cover = input.files && input.files[0] ? input.files[0] : null;
+  clearFieldError('cover');
   byId('cover-info').textContent = state.cover
     ? '已选择封面：' + state.cover.name + '（' + fmtSize(state.cover.size) + '）'
     : '';
 });
 byId('import-strategy').addEventListener('change', onImportStrategy);
+for (const id of ['duty', 'name', 'short', 'type', 'description', 'docLink', 'videoLink']) {
+  byId(id).addEventListener('input', () => clearFieldError(id));
+  byId(id).addEventListener('change', () => clearFieldError(id));
+}
 byId('convert').addEventListener('click', onConvert);
 byId('export').addEventListener('click', onExport);
 byId('confirm').addEventListener('change', event => {

@@ -1,6 +1,6 @@
 import type { Element } from '@xmldom/xmldom';
 import type { Docx } from './docx-package';
-import { ConversionError, diagnostic, digest, type Block, type Issue, type Profile } from './model';
+import { ConversionError, diagnostic, digest, excerpt, type Block, type Issue, type Profile } from './model';
 import { alternative, inventoryOf, type Inventory } from './inventory';
 import { Properties } from './word-properties';
 import { Numbering } from './lists';
@@ -16,13 +16,19 @@ function unsupported(source: string): never {
   throw new ConversionError('E_UNSUPPORTED', '无法完整表达该 Word 对象，请改为普通图文或表格。', source);
 }
 
+function textOf(e: Element) {
+  return Array.from(e.getElementsByTagNameNS(W, 't')).map(node => node.textContent ?? '').join('');
+}
+
 // 选择兼容表示后再遍历内容，避免同时计算 Choice 和 Fallback。
 function* elements(parent: Element, source: string, issues: Issue[]): Generator<[Element, string]> {
   for (const [index, e] of children(parent).entries()) {
     const path = source + '/' + e.localName + '[' + (index + 1) + ']';
     if (e.namespaceURI === MC && e.localName === 'AlternateContent') {
       const choice = alternative(e, path);
-      issues.push({ severity:'info', code:'I_ALTERNATE', message:'已选用一种兼容表示，未重复输出。', source:[path] });
+      const text = excerpt(choice.textContent ?? '');
+      issues.push({ severity:'info', code:'I_ALTERNATE', message:'已选用一种兼容表示，未重复输出。', source:[path],
+        ...(text ? { original:text } : {}) });
       yield* elements(choice, path + '/' + choice.localName, issues);
     } else if (e.namespaceURI !== W) {
       unsupported(path);
@@ -55,7 +61,9 @@ export function readWord(doc: Docx, profile: Profile, styles: Styles, resources:
     const other = doc.xml(rel.target);
     if (Array.from(other.getElementsByTagNameNS(W, '*')).some(e =>
       ['t','drawing','tbl','object','pict','sym','instrText','altChunk','fldSimple','delText'].includes(e.localName!))) {
-      issues.push({ severity:'error', code:'E_RELATED_CONTENT', message:'页眉、页脚或注释部件含有正文，请确认其归属。', source:[prefix + rel.target] });
+      const text = excerpt(other.textContent ?? '');
+      issues.push({ severity:'error', code:'E_RELATED_CONTENT', message:'页眉、页脚或注释部件含有正文，请确认其归属。',
+        source:[prefix + rel.target], ...(text ? { original:text } : {}) });
     }
   }
 
@@ -222,7 +230,10 @@ export function readWord(doc: Docx, profile: Profile, styles: Styles, resources:
         if (top) inventory.set(source, current);
       } catch (err) {
         if (!top || !(err instanceof ConversionError)) throw err;
-        issues.push(diagnostic(err));
+        const issue = diagnostic(err);
+        const text = excerpt(textOf(e));
+        if (text) issue.original = text;
+        issues.push(issue);
       }
     }
     return blocks;

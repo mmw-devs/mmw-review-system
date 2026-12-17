@@ -9,6 +9,8 @@ import { makeDocx } from './helpers/docx';
 const submission = { duty:'demo', name:'测试副本' };
 const p = (text:string, heading=false) => '<w:p>' + (heading ? '<w:pPr><w:outlineLvl w:val="0"/></w:pPr>' : '')
   + '<w:r><w:t>' + text + '</w:t></w:r></w:p>';
+const heading = (text:string, level:number) => '<w:p><w:pPr><w:outlineLvl w:val="' + (level - 1) + '"/></w:pPr>'
+  + '<w:r><w:t>' + text + '</w:t></w:r></w:p>';
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64');
 const drawing = '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="9525" cy="9525"/><wp:docPr descr="图"/>' +
@@ -154,4 +156,27 @@ test('本地工具校验会话、文件类型和投稿信息', async t => {
     method:'POST', headers:headers(tool, true), body:JSON.stringify({ duty:'Bad ID', name:'测试副本' }),
   });
   assert.equal(invalid.status, 400);
+  const invalidBody = await invalid.json() as { fields?: { duty?:string } };
+  assert.equal(invalidBody.fields?.duty, '副本短 ID 使用小写字母、数字和下划线。');
+});
+
+test('转换失败时返回问题原文和使用的配置', async t => {
+  const tool = await openTool(t);
+  const id = await session(tool);
+  const document = makeDocx(p('测试攻略') + p('P1', true)
+    + heading('解法1', 3) + p('甲') + heading('流程图', 3));
+  assert.equal((await upload(tool, id, 'guide.docx', document)).status, 200);
+  const converted = await fetch(origin(tool) + '/api/sessions/' + id + '/convert', {
+    method:'POST', headers:headers(tool, true), body:JSON.stringify(submission),
+  });
+  const text = await converted.text();
+  assert.equal(converted.status, 200, text);
+  const result = JSON.parse(text) as {
+    status:string; config?:string; issues:{ code:string; original?:string }[];
+  };
+  assert.equal(result.status, 'failed');
+  assert.equal(result.config, 'default');
+  const issue = result.issues.find(item => item.code === 'E_CONTENT_UNASSIGNED');
+  assert.ok(issue, JSON.stringify(result.issues));
+  assert.equal(issue.original, '流程图');
 });

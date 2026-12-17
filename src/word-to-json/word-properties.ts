@@ -1,6 +1,6 @@
 import type { Element } from '@xmldom/xmldom';
 import type { Docx } from './docx-package';
-import { ConversionError, type Profile, type Issue } from './model';
+import { ConversionError, excerpt, type Profile, type Issue } from './model';
 import { A, W, attr, child, children, numberInRange, part, val } from './xml';
 import type { Styles } from './styles';
 
@@ -125,7 +125,10 @@ export class Properties {
     if (enabled(get('u'))) html = '<u>' + html + '</u>';
     if (toggle('strike') || enabled(get('dstrike'))) {
       html = '<s>' + html + '</s>';
-      this.issues.push({ code:'I_STRIKE', severity:'info', message:'已保留删除线，请检查是否表示方案作废。', source:[source] });
+      const text = excerpt(Array.from(r.getElementsByTagNameNS(W, 't'))
+        .map(node => node.textContent ?? '').join(''));
+      this.issues.push({ code:'I_STRIKE', severity:'info', message:'已保留删除线，请检查是否表示方案作废。',
+        source:[source], ...(text ? { original:text } : {}) });
     }
     const vertical = attr(get('vertAlign'));
     if (vertical === 'superscript') html = '<sup>' + html + '</sup>';

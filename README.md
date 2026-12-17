@@ -105,7 +105,9 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 
 ### 本地转换工具（开发版）
 
-在仓库根目录运行 `npm run word-tool`，工具会启动本地页面并在浏览器中打开。把 Word 文件拖入页面、填写投稿信息后转换；可以导入已有攻略的 `strategy.json` 填充副本信息，也可以选择封面图片。页面按「阻塞问题」「需要核对的外观差异」「提醒」列出结果，并把位置显示成章节和段落；转换完成后可以在页面内查看结果预览。存在外观差异时必须勾选确认后才能导出。
+在仓库根目录运行 `npm run word-tool`，工具会启动本地页面并在浏览器中打开。把 Word 文件拖入页面、填写投稿信息后转换；可以导入已有攻略的 `strategy.json` 填充副本信息，也可以选择封面图片。转换前会在表单中标出有问题的字段并给出具体提示。页面按「阻塞问题」「需要核对的外观差异」「提醒」列出结果，显示对应原文，并把位置显示成章节和段落；结果中会显示本次实际使用的配置名称。转换完成后可以在页面内查看结果预览。存在外观差异时必须勾选确认后才能导出。
+
+专用配置按副本短 ID 选择，例如 `config/word/yaoxing.json` 只在副本短 ID 为 `yaoxing` 时选用；其他副本短 ID 没有同名配置时使用默认配置。
 
 导出的是内容压缩包，压缩包内为 `content/<副本短 ID>/strategy.json`、`assets/` 和 `guide.css`，不包含 `conversion.json`。工具只在本地处理文件，不会上传到网络。开发时可运行 `npm run word-tool`；免安装便携版使用 `npm run build:tool` 生成。
 

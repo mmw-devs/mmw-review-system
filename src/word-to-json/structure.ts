@@ -1,5 +1,5 @@
 import { formatIndex } from '../content/structural-id';
-import type { Block, Issue, Profile } from './model';
+import { excerpt, type Block, type Issue, type Profile } from './model';
 
 export interface PlanNode {
   // 仅从多个机制标题提取的阶段标识是字符串。其他标题保留原块及行内格式。
@@ -26,6 +26,11 @@ const bracketed = /^【[^】]+】/u;
 
 function blank(block: Block) {
   return block.kind === 'paragraph' && !block.hasImage && !block.list && !block.text.trim();
+}
+
+function original(block?: Block) {
+  const value = block ? excerpt(block.text) : undefined;
+  return value ? { original: value } : {};
 }
 
 export function phaseMarker(text: string) {
@@ -127,7 +132,7 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
   }
 
   function error(code: string, message: string, block?: Block) {
-    issues.push({ severity: 'error', code, message, source: block ? [block.source] : [] });
+    issues.push({ severity: 'error', code, message, source: block ? [block.source] : [], ...original(block) });
   }
 
   function checkLevel(block: Block, expected: number, role: string, reason?: string) {
@@ -135,6 +140,7 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
     issues.push({
       severity: 'info', code: 'I_HEADING_LEVEL', source: [block.source],
       message: `原文 H${block.level} 按${role}（建议 H${expected}）处理，${reason ?? '依据标题标识'}，请核对。`,
+      ...original(block),
     });
   }
 
@@ -188,7 +194,7 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
         owner = add(phase, 'm', { title:block });
         used.add(ruleKey);
         issues.push({ code:'I_PHASE_CONTINUED', severity:'info', source:[block.source],
-          message:'按已确认的归属在当前阶段续接原文，原阶段与本节标题均已保留。' });
+          message:'按已确认的归属在当前阶段续接原文，原阶段与本节标题均已保留。', ...original(block) });
         continue;
       }
       if (decision === 'shared-summary' && group &&
@@ -198,7 +204,7 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
         add(owner, 'content', { title:block, content:body });
         used.add(ruleKey);
         issues.push({ code:'I_SHARED_SUMMARY', severity:'info', source:[block.source],
-          message:'按已确认的归属将总结放在解法组的上级，供全部方案共用。' });
+          message:'按已确认的归属将总结放在解法组的上级，供全部方案共用。', ...original(block) });
         continue;
       }
     }

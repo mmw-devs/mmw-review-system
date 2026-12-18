@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "tokens": {
+    "colors": {
+      "fire": { "value": "#ff0000" }
+    },
+    "font_sizes": {
+      "large": { "value": 18.5, "unit": "px" }
+    }
+  },
+  "assets": {
+    "example": { "path": "assets/img/example.png" }
+  },
+  "nodes": {
+    "issue79": {
+      "name": "测试副本",
+      "title": "mmw-tools 端到端测试攻略",
+      "introduction": "<p>测试须知。</p>"
+    },
+    "issue79-p1": { "title": "P1" },
+    "issue79-p1-m01": { "title": "机制" },
+    "issue79-p1-m01-g01": {},
+    "issue79-p1-m01-g01-s01": { "content": "<p><img data-asset=\"example\" alt=\"图\"></p>" }
+  }
+}

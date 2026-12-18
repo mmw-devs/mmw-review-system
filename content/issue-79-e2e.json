@@ -1,0 +1,5 @@
+{
+  "test": true,
+  "issue": 79,
+  "note": "mmw-tools 内容 PR 端到端测试临时文件，测试结束后关闭 PR 并删除分支"
+}

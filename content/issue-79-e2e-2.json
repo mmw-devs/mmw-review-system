@@ -1,0 +1,6 @@
+{
+  "test": true,
+  "issue": 79,
+  "round": 2,
+  "note": "mmw-tools 内容 PR 端到端测试临时文件，测试结束后清理"
+}

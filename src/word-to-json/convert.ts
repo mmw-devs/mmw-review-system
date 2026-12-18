@@ -91,17 +91,15 @@ function sorted(issues: Issue[]) {
   });
 }
 
-function candidate(strategy: Strategy, resources: Resource[], styles: Styles, duty: string,
+function candidate(strategy: Strategy, resources: Resource[], styles: Styles,
   mapping: Pick<ReturnType<typeof assemble>, 'sources'|'derived'>,
   inputs: Record<string, string>, issues: Issue[]) {
-  const css = styles.css(duty);
   const versions = tools();
   const manifest = {
     complete: true, status: 'candidate',
     fingerprint: digest(json({ versions, inputs })), versions, inputs,
     files: {
       'strategy.json': digest(json(strategy)),
-      'guide.css': digest(css),
       ...Object.fromEntries(resources.map(r => [r.path, r.sha256])),
     },
     sources: mapping.sources,
@@ -110,7 +108,7 @@ function candidate(strategy: Strategy, resources: Resource[], styles: Styles, du
     styles: Object.fromEntries(styles.roles),
     issues: sorted(issues),
   };
-  return { status:'candidate' as const, strategy, resources, css, manifest, issues };
+  return { status:'candidate' as const, strategy, resources, manifest, issues };
 }
 
 export type ConversionResult = ReturnType<typeof candidate> | { status:'failed'; issues: Issue[] };
@@ -155,8 +153,8 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
       }
       return failure();
     }
-    validateHtml(result.data, new Set(styles.rules.keys()));
-    return candidate(result.data, files, styles, duty, mapping, {
+    validateHtml(result.data, styles.classes);
+    return candidate(result.data, files, styles, mapping, {
       ...inputs, submission:digest(json(metadata.data)), profile:digest(json(profile.data)),
       ...(cover ? { banner:digest(cover) } : {}),
     }, issues);

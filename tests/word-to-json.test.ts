@@ -192,8 +192,8 @@ test('按样式继承识别标题和主题颜色，同色不同来源保留令�
   }, rel('styles','styles.xml') + rel('theme','theme.xml'));
   const result = await good(doc, { profile:{} });
   assert.equal(Object.keys(result.strategy.tokens.colors).length, 2);
-  assert.match(result.css, /:16px;/);
-  assert.match(result.css, /#FF3300/);
+  assert.match(json(result.strategy.nodes), /guide-color-/);
+  assert.match(json(result.strategy.nodes), /guide-font-size-/);
   assert.match(json(result.strategy.nodes), /<strong>/);
 });
 
@@ -207,6 +207,17 @@ test('表格合并保留首格、续格来源及内部标题', async () => {
       '<tr><td><p>乙</p></td><td><p>丙</p></td></tr></tbody></table>',
   });
   assert.equal(result.manifest.sources.at(-1)?.merged?.length, 1);
+});
+
+test('段落对齐与表格垂直对齐只输出样式类，不生成 CSS', async () => {
+  const document = makeDocx(title + phase +
+    '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' + run('居中') + '</w:p>' +
+    '<w:tbl><w:tr>' + cell('<w:p>' + run('内容') + '</w:p>', '<w:vAlign w:val="center"/>') + '</w:tr></w:tbl>');
+  const result = await good(document);
+  const html = json(result.strategy.nodes);
+  assert.match(html, /guide-center/);
+  assert.match(html, /guide-cell-center/);
+  assert.equal(Object.keys(result.manifest.files).some(name => name.endsWith('.css')), false);
 });
 
 test('跨页书签必须有目标路由，同页仍使用局部锚点', async () => {
@@ -253,7 +264,7 @@ test('CLI 交付完整包，既有目录、产物篡改与输入异常不覆盖�
   writeFileSync(doc, bytes);
   const first = call(out);
   assert.equal(first.status, 0, first.stderr);
-  assert.deepEqual(readdirSync(out).sort(), ['assets','conversion.json','guide.css','strategy.json']);
+  assert.deepEqual(readdirSync(out).sort(), ['assets','conversion.json','strategy.json']);
   const manifest = readFileSync(join(out,'conversion.json'),'utf8');
   assert.equal(manifest, json((await good(bytes)).manifest));
   assert.ok(!manifest.includes(dir));
@@ -262,7 +273,7 @@ test('CLI 交付完整包，既有目录、产物篡改与输入异常不覆盖�
   assert.match(exists.stderr, /E_OUTPUT_EXISTS/);
   assert.equal(readFileSync(join(out,'conversion.json'),'utf8'), manifest);
   const bad = await good(bytes);
-  bad.css += 'tamper';
+  bad.manifest.files['strategy.json'] = '0'.repeat(64);
   await assert.rejects(deliver(out + '-bad', bad), /摘要不符/);
   assert.equal(existsSync(out + '-bad'), false);
   writeFileSync(doc, makeDocx(title + phase + '<w:p><w:r><w:t>甲</w:t><w:br w:type="page"/><w:t>乙</w:t></w:r></w:p>'));

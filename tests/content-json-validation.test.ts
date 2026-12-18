@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { GUIDE_STYLE_CLASSES } from '../src/content/style-contract';
 import { validateStrategyJsonText } from '../src/content/strategy-validation';
 import { validateContentPr } from '../src/github/content-json-validation';
 
@@ -46,7 +47,7 @@ test('攻略 JSON 校验返回语法、结构和全部 HTML 问题，并给出�
     '<p class="unknown missing">正文</p><p class="guide-color-absent">x</p><p><img data-asset="absent" alt=""></p>';
   const html = validateStrategyJsonText(JSON.stringify(badHtml), { classes: new Set(['guide-note']) });
   const contentPath = '/nodes/demo-p1-m01-g01-s01/content';
-  assert.equal(html.issues.filter(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.path === contentPath).length, 3);
+  assert.equal(html.issues.filter(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.path === contentPath).length, 2);
   assert.ok(html.issues.some(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.message.includes('`missing`')));
   assert.ok(html.issues.some(issue => issue.code === 'E_TOKEN_MISSING' && issue.path === contentPath && issue.message.includes('absent')));
   assert.ok(html.issues.some(issue => issue.code === 'E_ASSET_MISSING' && issue.path === contentPath));
@@ -63,12 +64,20 @@ test('攻略 JSON 校验返回语法、结构和全部 HTML 问题，并给出�
   assert.ok(banner.issues.some(issue => issue.path.endsWith('/banner') && issue.message.includes('封面须为 `assets` 中登记的资源 ID')));
 });
 
+test('样式契约接受固定类、已定义令牌类和图片尺寸类', () => {
+  const strategy = structuredClone(validStrategy) as any;
+  strategy.nodes['demo-p1-m01-g01-s01'].content =
+    '<p class="guide-note guide-color-fire guide-font-size-large">正文</p>' +
+    '<p><img class="guide-image-9525-19050" data-asset="example" alt="图"></p>';
+  const result = validateStrategyJsonText(JSON.stringify(strategy), { classes: GUIDE_STYLE_CLASSES });
+  assert.ok(!result.issues.some(issue => issue.code === 'E_STYLE_UNKNOWN' || issue.code === 'E_TOKEN_MISSING'));
+});
+
 const HEAD = 'a'.repeat(40);
 const BASE = { owner: 'mmw-devs', repo: 'mmw-review-system' };
 
 function fixture(options: {
   strategy?: unknown;
-  css?: string | null;
   files?: string[];
   headRepo?: string;
   eventHead?: string;
@@ -78,9 +87,7 @@ function fixture(options: {
   changedFiles?: number;
 } = {}) {
   const strategyText = JSON.stringify(options.strategy ?? validStrategy);
-  const cssText = options.css === undefined ? '.guide-note { color: inherit; }\n' : options.css;
   const blobs = new Map<string, string>([['content/demo/strategy.json', strategyText]]);
-  if (cssText !== null) blobs.set('content/demo/guide.css', cssText);
   blobs.set('content/demo/assets/img/example.png', 'asset');
   const pr: any = {
     number: 7,
@@ -184,7 +191,7 @@ test('内容 PR 校验失败时创建带位置和原因的机器人评论，写�
   assert.ok(body.startsWith('<!-- content-json-validation -->\n'));
   assert.match(body, /@@? *content-json-validation|content-json-validation 检查未通过/u);
   assert.match(body, /content\/demo\/strategy\.json/u);
-  assert.match(body, /样式类 `unknown` 未在 `guide\.css` 中定义/u);
+  assert.match(body, /样式类 `unknown` 未在攻略站样式库中定义/u);
   assert.match(body, /`guide-color-absent` 引用的令牌 `absent` 未在/u);
   assert.match(body, /资源表登记的这个资源文件在本次提交中不存在/u);
   assert.match(body, /同页存在重复锚点 `id="demo-p1"`/u);
@@ -231,12 +238,15 @@ test('存在旧报告时更新原评论而不是重复创建', async () => {
   assert.match(f.updated[0].body, /样式类 `unknown`/u);
 });
 
-test('攻略目录缺少 guide.css 时报告原因，已有样式类改为由作者补文件确认', async () => {
-  const f = fixture({ css: null });
+test('内容目录不要求 guide.css，样式类按攻略站样式库契约校验', async () => {
+  const bad = structuredClone(validStrategy) as any;
+  bad.nodes['demo-p1-m01-g01-s01'].content =
+    '<p class="guide-figure guide-unknown">正文</p><p><img data-asset="example" alt="图"></p>';
+  const f = fixture({ strategy: bad });
   const result = await f.run();
   assert.equal(result.state, 'failure');
-  assert.match(f.created[0].body, /content\/demo\/guide\.css/u);
-  assert.match(f.created[0].body, /缺少 `guide\.css` 样式文件，无法核对样式类/u);
+  assert.doesNotMatch(f.created[0].body, /guide\.css/u);
+  assert.match(f.created[0].body, /样式类 `guide-unknown` 未在攻略站样式库中定义/u);
 });
 
 test('事件提交已过期、fork、非内容基线或关闭 PR 时不写报告和状态', async () => {

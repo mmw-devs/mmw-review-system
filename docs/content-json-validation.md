@@ -1,6 +1,6 @@
 # 内容 PR 的 JSON 规范校验
 
-作者把 Word 攻略转换成内容目录，目录里有 `strategy.json`、`assets/` 和 `guide.css`。内容目录通过 `content/*` 分支提交到 `lane/content` 的内容 PR；提交者既可以是人，也可以是按飞书成员身份代提交的机器人。CI 中的 `content-json-validation` 工作流负责在 PR 上指出内容目录不符合[攻略 JSON 规范](strategy-json-format.md)的位置和原因，提交 PR 的代理再依据这些信息修改格式。
+作者把 Word 攻略转换成内容目录，目录里有 `strategy.json` 和 `assets/`。内容目录通过 `content/*` 分支提交到 `lane/content` 的内容 PR；提交者既可以是人，也可以是按飞书成员身份代提交的机器人。CI 中的 `content-json-validation` 工作流负责在 PR 上指出内容目录不符合[攻略 JSON 规范](strategy-json-format.md)的位置和原因，提交 PR 的代理再依据这些信息修改格式。正文 CSS 由攻略站样式库维护，内容目录不包含 CSS 文件。
 
 ## 什么时候运行，读什么
 
@@ -9,7 +9,7 @@
 检查范围是这次 PR 改动到的攻略目录：从改动文件一路向上找到包含 `strategy.json` 的目录。对每个目录检查：
 
 - `strategy.json` 的 JSON 语法、结构（`schema_version`、`tokens`、`assets`、`nodes` 等）以及错误字段的位置。
-- `guide.css` 是否存在，以及正文、标题、引言、准备中使用到的样式类是否在 `guide.css` 中定义（缺少 `guide.css` 时只报告缺文件，不把未知样式类逐条归咎于作者）。
+- 正文、标题、引言、准备中使用到的样式类是否符合攻略站样式库契约，图片尺寸类是否按固定格式书写。
 - 样式类引用的颜色、字号令牌是否存在。
 - HTML 标签、属性、嵌套结构、链接地址、同页锚点是否合法。
 - 图片引用的资源 ID 是否已在 `assets` 中登记，登记的资源是否至少被引用一次，以及资源表登记的文件是否真的在本次提交中。
@@ -40,4 +40,4 @@ PR 已经关闭、不是从本仓库分支提交、触发事件对应的提交�
 
 ## 本地开发
 
-校验实现位于 `src/content/strategy-validation.ts`、`src/content/validate-html.ts` 和 `src/github/content-json-validation.ts`。`npm run build` 会先用 TypeScript 编译 `src/github/` 的其他入口，再用 esbuild 把新入口及其内容校验依赖打包成 `.github/scripts/content-json-validation.js`。生成文件必须与源码一起提交；`npm run check` 会检查构建后工作区是否仍然干净。
+校验实现位于 `src/content/strategy-validation.ts`、`src/content/validate-html.ts`、`src/content/style-contract.ts` 和 `src/github/content-json-validation.ts`。`npm run build` 会先用 TypeScript 编译 `src/github/` 的其他入口，再用 esbuild 把新入口及其内容校验依赖打包成 `.github/scripts/content-json-validation.js`。生成文件必须与源码一起提交；`npm run check` 会检查构建后工作区是否仍然干净。

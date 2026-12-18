@@ -1,4 +1,5 @@
 import { posix } from 'node:path';
+import { GUIDE_STYLE_CLASSES } from '../content/style-contract';
 import { validateStrategyJsonText, type StrategyIssue } from '../content/strategy-validation';
 import type { Comment, Context, Core, GithubClient, PullRequest, PullRequestFile } from './types';
 
@@ -48,13 +49,6 @@ function sameRepository(left: unknown, right: string): boolean {
 
 function pointerSegment(value: string): string {
   return value.replace(/~/gu, '~0').replace(/\//gu, '~1');
-}
-
-function cssClasses(css: string): Set<string> {
-  const classes = new Set<string>();
-  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//gu, '');
-  for (const match of withoutComments.matchAll(/\.(-?[_a-zA-Z][_a-zA-Z0-9-]*)/gu)) classes.add(match[1]!);
-  return classes;
 }
 
 function issueLine(issue: ValidationIssue): string {
@@ -258,7 +252,6 @@ export async function validateContentPr({
     const allIssues: ValidationIssue[] = [];
     for (const dir of guideDirs) {
       const strategyPath = `${dir}/strategy.json`;
-      const cssPath = `${dir}/guide.css`;
       const fileIssues = new Map<string, ValidationIssue[]>();
       const addIssue = (issue: ValidationIssue) => {
         allIssues.push(issue);
@@ -269,19 +262,8 @@ export async function validateContentPr({
 
       const strategyBlob = blobs.get(strategyPath)!;
       const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
-      let classes: Set<string> | null = null;
-      if (!blobs.has(cssPath)) {
-        addIssue({
-          file: cssPath,
-          code: 'E_GUIDE_CSS_MISSING',
-          path: '',
-          message: '攻略目录缺少 `guide.css` 样式文件，无法核对样式类，请由作者补齐或确认。',
-        });
-      } else {
-        classes = cssClasses(await readBlobText(github, owner, repo, cssPath, blobs.get(cssPath)!));
-      }
 
-      const validation = validateStrategyJsonText(strategyText, { classes });
+      const validation = validateStrategyJsonText(strategyText, { classes: GUIDE_STYLE_CLASSES });
       for (const issue of validation.issues) addIssue({ ...issue, file: strategyPath });
 
       if (validation.strategy) {

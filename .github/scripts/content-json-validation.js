@@ -26,6 +26,34 @@ __export(content_json_validation_exports, {
 module.exports = __toCommonJS(content_json_validation_exports);
 var import_node_path = require("node:path");
 
+// src/content/style-contract.ts
+var GUIDE_STYLE_CLASSES = /* @__PURE__ */ new Set([
+  "guide-body",
+  "guide-link",
+  "guide-note",
+  "guide-center",
+  "guide-right",
+  "guide-left",
+  "guide-both",
+  "guide-cell-top",
+  "guide-cell-center",
+  "guide-cell-bottom",
+  "guide-figure",
+  "guide-figure-plain",
+  "guide-figure-max-w-100",
+  "guide-figure-max-w-120",
+  "guide-figure-max-w-150"
+]);
+var GUIDE_TOKEN_CLASS_RE = /^guide-(color|background|border|font-size)-(.+)$/u;
+var GUIDE_IMAGE_CLASS_RE = /^guide-image-([1-9]\d*)-([1-9]\d*)$/u;
+function isGuideImageClass(name) {
+  const match = GUIDE_IMAGE_CLASS_RE.exec(name);
+  if (!match) return false;
+  const width = Number(match[1]);
+  const height = Number(match[2]);
+  return Number.isSafeInteger(width) && Number.isSafeInteger(height) && width <= 1e9 && height <= 1e9;
+}
+
 // node_modules/parse5/dist/common/unicode.js
 var UNDEFINED_CODE_POINTS = /* @__PURE__ */ new Set([
   65534,
@@ -28712,10 +28740,7 @@ function collectHtmlIssues(strategy, classes) {
     unused.delete(id);
   }
   function style(name, source) {
-    if (classes && !classes.has(name)) {
-      report("E_STYLE_UNKNOWN", `\u6837\u5F0F\u7C7B \`${name}\` \u672A\u5728 \`guide.css\` \u4E2D\u5B9A\u4E49\u3002`, source);
-    }
-    const token = /^guide-(color|background|border|font-size)-(.+)$/u.exec(name);
+    const token = GUIDE_TOKEN_CLASS_RE.exec(name);
     if (token) {
       const kind = token[1];
       const id = token[2];
@@ -28724,6 +28749,10 @@ function collectHtmlIssues(strategy, classes) {
         const table = kind === "font-size" ? "tokens.font_sizes" : "tokens.colors";
         report("E_TOKEN_MISSING", `\u6837\u5F0F\u7C7B \`${name}\` \u5F15\u7528\u7684\u4EE4\u724C \`${id}\` \u672A\u5728 \`${table}\` \u4E2D\u5B9A\u4E49\u3002`, source);
       }
+      return;
+    }
+    if (classes && !classes.has(name) && !isGuideImageClass(name)) {
+      report("E_STYLE_UNKNOWN", `\u6837\u5F0F\u7C7B \`${name}\` \u672A\u5728\u653B\u7565\u7AD9\u6837\u5F0F\u5E93\u4E2D\u5B9A\u4E49\u3002`, source);
     }
   }
   for (const [id, node2] of Object.entries(nodes)) {
@@ -28994,12 +29023,6 @@ function sameRepository(left, right) {
 function pointerSegment(value) {
   return value.replace(/~/gu, "~0").replace(/\//gu, "~1");
 }
-function cssClasses(css) {
-  const classes = /* @__PURE__ */ new Set();
-  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//gu, "");
-  for (const match of withoutComments.matchAll(/\.(-?[_a-zA-Z][_a-zA-Z0-9-]*)/gu)) classes.add(match[1]);
-  return classes;
-}
 function issueLine(issue2) {
   if (issue2.line !== void 0 && issue2.column !== void 0 && !issue2.path) return `- ${issue2.message}`;
   const location = issue2.path ? `\`${issue2.path}\`` : "\u6574\u4E2A\u6587\u4EF6";
@@ -29184,7 +29207,6 @@ async function validateContentPr({
     const allIssues = [];
     for (const dir of guideDirs) {
       const strategyPath = `${dir}/strategy.json`;
-      const cssPath = `${dir}/guide.css`;
       const fileIssues = /* @__PURE__ */ new Map();
       const addIssue = (issue2) => {
         allIssues.push(issue2);
@@ -29194,18 +29216,7 @@ async function validateContentPr({
       };
       const strategyBlob = blobs.get(strategyPath);
       const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
-      let classes = null;
-      if (!blobs.has(cssPath)) {
-        addIssue({
-          file: cssPath,
-          code: "E_GUIDE_CSS_MISSING",
-          path: "",
-          message: "\u653B\u7565\u76EE\u5F55\u7F3A\u5C11 `guide.css` \u6837\u5F0F\u6587\u4EF6\uFF0C\u65E0\u6CD5\u6838\u5BF9\u6837\u5F0F\u7C7B\uFF0C\u8BF7\u7531\u4F5C\u8005\u8865\u9F50\u6216\u786E\u8BA4\u3002"
-        });
-      } else {
-        classes = cssClasses(await readBlobText(github, owner, repo, cssPath, blobs.get(cssPath)));
-      }
-      const validation = validateStrategyJsonText(strategyText, { classes });
+      const validation = validateStrategyJsonText(strategyText, { classes: GUIDE_STYLE_CLASSES });
       for (const issue2 of validation.issues) addIssue({ ...issue2, file: strategyPath });
       if (validation.strategy) {
         for (const [id, asset] of Object.entries(validation.strategy.assets)) {

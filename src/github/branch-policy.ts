@@ -190,6 +190,9 @@ export interface PolicyResult {
   closed: boolean;
   outcome: PolicyOutcome;
   kind?: PullRequestKind;
+  state: 'success' | 'failure';
+  description: string;
+  headSha: string;
 }
 
 interface EnforceBranchPolicyOptions {
@@ -210,10 +213,15 @@ export async function enforceBranchPolicy({
   const { owner, repo } = context.repo;
   const eventPr = context.payload?.pull_request;
   const number = eventPr?.number;
-  const fail = (message: string, outcome: Exclude<PolicyOutcome, 'allowed'> = 'blocked'): PolicyResult => {
-    core.setFailed(message);
-    return { allowed: false, closed: outcome === 'closed', outcome };
-  };
+  const eventHeadSha = typeof eventPr?.head?.sha === 'string' ? eventPr.head.sha : '';
+  const fail = (message: string, outcome: Exclude<PolicyOutcome, 'allowed'> = 'blocked'): PolicyResult => ({
+    allowed: false,
+    closed: outcome === 'closed',
+    outcome,
+    state: 'failure',
+    description: message,
+    headSha: eventHeadSha,
+  });
   const readPr = async (): Promise<PullRequest> => (
     await github.rest.pulls.get({ owner, repo, pull_number: number as number })
   ).data;
@@ -384,5 +392,13 @@ export async function enforceBranchPolicy({
     return fail(`内容 PR 来源与授权章节检查未通过：${policy.formatErrors.join('；')}`, 'format');
   }
   core.info('投稿资格、分支和文件边界检查通过。');
-  return { allowed: true, closed: false, outcome: 'allowed', kind: policy.kind };
+  return {
+    allowed: true,
+    closed: false,
+    outcome: 'allowed',
+    kind: policy.kind,
+    state: 'success',
+    description: '投稿资格、分支和文件边界检查通过。',
+    headSha: pr.head.sha,
+  };
 }

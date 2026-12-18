@@ -151,10 +151,15 @@ async function enforceBranchPolicy({ github, context, core, teamToken, fetchImpl
     const { owner, repo } = context.repo;
     const eventPr = context.payload?.pull_request;
     const number = eventPr?.number;
-    const fail = (message, outcome = 'blocked') => {
-        core.setFailed(message);
-        return { allowed: false, closed: outcome === 'closed', outcome };
-    };
+    const eventHeadSha = typeof eventPr?.head?.sha === 'string' ? eventPr.head.sha : '';
+    const fail = (message, outcome = 'blocked') => ({
+        allowed: false,
+        closed: outcome === 'closed',
+        outcome,
+        state: 'failure',
+        description: message,
+        headSha: eventHeadSha,
+    });
     const readPr = async () => (await github.rest.pulls.get({ owner, repo, pull_number: number })).data;
     if (!validId(number) || !validId(eventPr?.user?.id) || !eventPr?.head?.sha || !eventPr?.base?.ref) {
         return fail('事件缺少可靠的 PR 版本或作者标识，未修改 PR，请重新运行检查。');
@@ -350,5 +355,13 @@ async function enforceBranchPolicy({ github, context, core, teamToken, fetchImpl
         return fail(`内容 PR 来源与授权章节检查未通过：${policy.formatErrors.join('；')}`, 'format');
     }
     core.info('投稿资格、分支和文件边界检查通过。');
-    return { allowed: true, closed: false, outcome: 'allowed', kind: policy.kind };
+    return {
+        allowed: true,
+        closed: false,
+        outcome: 'allowed',
+        kind: policy.kind,
+        state: 'success',
+        description: '投稿资格、分支和文件边界检查通过。',
+        headSha: pr.head.sha,
+    };
 }

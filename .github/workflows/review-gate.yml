@@ -36,6 +36,25 @@ jobs:
             const { evaluateReviewGate } = require(
               `${process.env.GITHUB_WORKSPACE}/.github/scripts/review-gate.js`
             );
+            const targetUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const clip = (value) => {
+              const text = typeof value === 'string' ? value : String(value ?? '');
+              return text.length > 140 ? `${text.slice(0, 137)}...` : text;
+            };
+            const writeStatus = async (sha, state, description) => {
+              if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/i.test(sha)) {
+                throw new Error('无法确定 PR 的当前提交 SHA，无法写入 review-gate 提交状态。');
+              }
+              await github.rest.repos.createCommitStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                sha,
+                state,
+                context: 'review-gate',
+                description: clip(description),
+                target_url: targetUrl,
+              });
+            };
             try {
               const result = await evaluateReviewGate({
                 github,
@@ -46,16 +65,16 @@ jobs:
                 core.info(result.description);
                 return;
               }
-              await github.rest.repos.createCommitStatus({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                sha: result.headSha,
-                state: result.state,
-                context: 'review-gate',
-                description: result.description,
-                target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
-              });
-              if (result.state !== 'success') core.setFailed(result.description);
+              await writeStatus(result.headSha, result.state, result.description);
+              core.info(result.description);
             } catch (error) {
-              core.setFailed(error && error.message ? error.message : String(error));
+              const message = error && error.message ? error.message : String(error);
+              core.error(message);
+              const eventHeadSha = context.payload.pull_request?.head?.sha;
+              try {
+                await writeStatus(eventHeadSha, 'failure', 'review-gate 执行失败，请查看 Actions 日志。');
+              } catch (statusError) {
+                core.error(statusError && statusError.message ? statusError.message : String(statusError));
+                throw statusError;
+              }
             }

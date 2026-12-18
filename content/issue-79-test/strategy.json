@@ -14,7 +14,7 @@
   "nodes": {
     "issue79": {
       "name": "测试副本",
-      "title": "mmw-tools 端到端测试攻略",
+      "title": "mmw-tools 端到端测试攻略（第二次提交）",
       "introduction": "<p>测试须知。</p>"
     },
     "issue79-p1": { "title": "P1" },

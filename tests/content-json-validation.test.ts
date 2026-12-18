@@ -335,5 +335,11 @@ test('Actions 入口保留导出，工作流只运行可信修订中的校验脚
   assert.match(workflow, /ref: \$\{\{ github\.workflow_sha \}\}/u);
   assert.match(workflow, /\.github\/scripts\/content-json-validation\.js/u);
   assert.match(workflow, /createCommitStatus/u);
+  assert.match(workflow, /context: CHECK_CONTEXT/u);
+  assert.match(workflow, /writeStatus\(result\.headSha, result\.state, result\.description\)/u);
+  assert.match(workflow, /writeStatus\(eventHeadSha, 'error'/u);
+  assert.match(workflow, /^  content-json-validation-worker:\s*$/mu);
+  assert.doesNotMatch(workflow, /^\s{2}content-json-validation:\s*$/mu);
+  assert.doesNotMatch(workflow, /core\.setFailed/u);
   assert.doesNotMatch(workflow, /npm (?:ci|install|run build)/u);
 });

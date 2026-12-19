@@ -110,8 +110,6 @@ test('契约拒绝额外字段、失效令牌、重复资源路径与非法 ID',
   ]) assert.equal(strategySchema.safeParse({ ...book, nodes, ...invalid }).success, false);
 });
 
-const styles = new Set(['guide-note', 'guide-color-fire', 'guide-font-size-large', 'guide-color-missing']);
-
 function validate(content: string, title = 'P1') {
   const input = {
     ...nodes,
@@ -119,7 +117,7 @@ function validate(content: string, title = 'P1') {
     'demo-p1-m01-desc01': { content },
     'demo-p1-m01-g01-s01': { content: '<figure><img data-asset="example" alt="图" /><figcaption>图注</figcaption></figure>' },
   };
-  validateHtml(strategySchema.parse({ ...book, nodes: input }), styles);
+  validateHtml(strategySchema.parse({ ...book, nodes: input }));
 }
 
 test('HTML 解析支持实体、嵌套列表、合并表格、宏、深层标题与图注', () => {
@@ -163,9 +161,9 @@ test('同页可向后引用，首页与阶段锚点独立，拒绝同页冲突�
     'demo-p1': { title: '<span id="same">阶段</span>' },
   };
   const strategy = strategySchema.parse({ ...book, nodes: withIntro });
-  validateHtml(strategy, styles);
+  validateHtml(strategy);
   strategy.nodes.demo = { ...withIntro.demo, preparation: '<p id="same">准备</p>' };
-  assert.throws(() => validateHtml(strategy, styles), { code: 'E_ANCHOR_DUPLICATE' });
+  assert.throws(() => validateHtml(strategy), { code: 'E_ANCHOR_DUPLICATE' });
 });
 
 test('封面与正文图片共用资源表，缺失或未引用的资源均报错', () => {
@@ -175,10 +173,10 @@ test('封面与正文图片共用资源表，缺失或未引用的资源均报�
     'demo-p1-content01': { content: '无图正文' },
   };
   const strategy = strategySchema.parse({ ...book, nodes: input });
-  validateHtml(strategy, styles);
+  validateHtml(strategy);
   strategy.nodes.demo = { ...base.demo, banner: 'absent' };
-  assert.throws(() => validateHtml(strategy, styles), { code: 'E_ASSET_MISSING' });
+  assert.throws(() => validateHtml(strategy), { code: 'E_ASSET_MISSING' });
   strategy.nodes.demo = base.demo;
-  assert.throws(() => validateHtml(strategy, styles), { code: 'E_ASSET_UNUSED' });
+  assert.throws(() => validateHtml(strategy), { code: 'E_ASSET_UNUSED' });
   assert.throws(() => validate('<img data-asset="absent" alt="图">'), { code: 'E_ASSET_MISSING' });
 });

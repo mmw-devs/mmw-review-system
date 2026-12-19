@@ -1,6 +1,7 @@
 import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { isHttpUrl, LOCAL_ID_RE, type Strategy } from './strategy-schema';
 import { parseStructuralId } from './structural-id';
+import { isGuideStyleClass, parseGuideTokenClass } from './style-contract';
 
 const inline = new Set('span strong em u s sup sub code br img a'.split(' '));
 const blocks = new Set('p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquote table tbody tr th td figure figcaption'.split(' '));
@@ -53,14 +54,8 @@ function validSitePath(href: string): boolean {
   return href.startsWith('/') && !href.startsWith('//') && !/[\s\\\x00-\x1f\x7f]/u.test(href);
 }
 
-/**
- * 收集一份攻略 JSON 中全部 HTML、样式、资源和锚点问题。
- * `classes` 为 null 时跳过“样式类是否在 guide.css 中定义”的检查，其余令牌检查照常执行。
- */
-export function collectHtmlIssues(
-  strategy: Strategy,
-  classes: ReadonlySet<string> | null,
-): HtmlValidationIssue[] {
+/** 按攻略站导出的清单核对所有正文和标题的样式引用。 */
+export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
   const { nodes, assets, tokens } = strategy;
   const issues: HtmlValidationIssue[] = [];
   const unused = new Set(Object.keys(assets));
@@ -80,18 +75,16 @@ export function collectHtmlIssues(
   }
 
   function style(name: string, source: string) {
-    if (classes && !classes.has(name)) {
-      report('E_STYLE_UNKNOWN', `样式类 \`${name}\` 未在 \`guide.css\` 中定义。`, source);
-    }
-    const token = /^guide-(color|background|border|font-size)-(.+)$/u.exec(name);
+    const token = parseGuideTokenClass(name);
     if (token) {
-      const kind = token[1]!;
-      const id = token[2]!;
-      const known = Object.hasOwn(kind === 'font-size' ? tokens.font_sizes : tokens.colors, id);
-      if (!known) {
-        const table = kind === 'font-size' ? 'tokens.font_sizes' : 'tokens.colors';
-        report('E_TOKEN_MISSING', `样式类 \`${name}\` 引用的令牌 \`${id}\` 未在 \`${table}\` 中定义。`, source);
+      const { table, id } = token;
+      if (!Object.hasOwn(tokens[table], id)) {
+        report('E_TOKEN_MISSING', `样式类 \`${name}\` 引用的令牌 \`${id}\` 未在 \`tokens.${table}\` 中定义。`, source);
       }
+      return;
+    }
+    if (!isGuideStyleClass(name)) {
+      report('E_STYLE_UNKNOWN', `样式类 \`${name}\` 未在攻略站样式库中定义。`, source);
     }
   }
 

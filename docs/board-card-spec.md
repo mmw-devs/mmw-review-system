@@ -52,7 +52,7 @@
 
 改动分类（约定）：
 
-- 内容类：攻略数据、样式、图片资源等内容文件，放在 `content/` 下。
+- 内容类：攻略 JSON 和图片资源放在 `content/` 下。正文样式类写在 JSON 中，CSS 由攻略站维护。
 - 开发类：`src/`、`tests/`、`schemas/`、`docs/`、`.github/` 和根目录配置。
 - 一个 PR 只能属于一类。需要同时改两类时，拆成两个 PR 并互相链接；内容项需要改格式契约时，另开开发工作项。
 
@@ -129,7 +129,7 @@ PR 描述的推荐结构（机器提示）：`## 关联 Issue`、`## 改了什�
 - 不提交带时效性的临时文档、运行日志、调试记录、一次性排查笔记、按日期命名的进度报告、会议速记、生成的报告或截图。
 - `docs/` 只放长期有效、客观、能脱离某次会话独立成立的文档；临时信息放在 PR 描述或评论、Issue、Actions 日志或本地 `privacy/`。无法判断是否长期有效时先不提交，在 PR 里说明。
 - 改变了行为的改动，在描述里说明文档是否需要更新。
-- 内容文件须符合对应的格式约定。攻略 JSON 的字段与引用规则见[攻略 JSON 规范](strategy-json-format.md)。内容 PR 的 JSON、样式与资源文件由 `content-json-validation` 自动校验并发布问题明细，见[内容 PR 的 JSON 规范校验](content-json-validation.md)；攻略文字内容是否准确仍由审核人核对。
+- 内容文件须符合对应的格式约定。攻略 JSON 的字段与引用规则见[攻略 JSON 规范](strategy-json-format.md)。内容 PR 的 JSON、样式引用与资源文件由 `content-json-validation` 自动校验并发布问题明细，见[内容 PR 的 JSON 规范校验](content-json-validation.md)。攻略文字内容是否准确仍由审核人核对。
 
 ## 7. 审核与合并
 
@@ -245,7 +245,8 @@ Project 的 draft issue 只是 Project 内部的草稿，不是仓库 Issue，�
 | `branch-policy` | 校验投稿资格、分支名、目标分支、改动路径、fork PR 和内容来源章节；标题样式与推荐章节只给非阻塞提示 | 不授予审核或合并权限 |
 | `branch-policy-tests` | 在开发 PR 里以只读权限执行投稿策略、Word 转换与内容校验的离线回归 | 不接收组织成员读取凭证，不代替真实账号的合并权限验收 |
 | `review-gate` | 校验内容 PR 的审核：机器人 PR 检查当前提交上的插件审核记录，人工 PR 检查 GitHub 批准 | 不授予审核或合并权限 |
-| `content-json-validation` | 校验内容 PR 改动到的攻略目录：JSON 语法与结构、HTML 与锚点、样式类与令牌、资源引用与文件是否存在；失败时在 PR 评论和 Actions 摘要列出位置与原因，并写回提交状态 | 不改攻略文字内容、不执行 PR 分支代码、不替代人工内容审核、不授予合并权限 |
+| `content-json-validation` | 校验内容 PR 改动到的攻略目录，包括 JSON 语法与结构、HTML 与锚点、样式类与令牌、资源引用与文件是否存在，拒绝提交 CSS。失败时在 PR 评论和 Actions 摘要列出位置与原因，并写回提交状态 | 不改攻略文字内容、不执行 PR 分支代码、不替代人工内容审核、不授予合并权限 |
+| `guide-styles` | 开发 PR 改动样式清单或同步逻辑时核对站点指定版本。每天和手动运行时还与站点主分支比较 | 只读检查，不自动更新清单 |
 | `branch-cleanup` | 清理过期短分支 | 只在默认分支 `main` 上定时运行 |
 | `promote-main` | PR 合并进 `lane/dev` 后把整条分支合并进 `main`；PR 合并进 `lane/content` 后只把 `content/` 目录同步进 `main`（含删除） | 不接受其他写入路径；不会把 `lane/content` 上的工程文件带入 `main` |
 | `project-sync` | 把 Issue 和 PR 加入看板，按事件设置 Status、Area、Lane | 不填 Kind、Priority、Size；状态更新失败不阻塞合并 |

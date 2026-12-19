@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { convertWord, json } from '../src/word-to-json/convert';
 import { deliver } from '../src/word-to-json/cli';
 import { digest } from '../src/word-to-json/model';
+import { guideStyles, styleRevision } from '../src/content/style-contract';
 import { verifyFragment } from '../src/word-to-json/coverage';
 import { W, R, A, child } from '../src/word-to-json/xml';
 import { inventoryOf } from '../src/word-to-json/inventory';
@@ -191,10 +192,13 @@ test('按样式继承识别标题和主题颜色，同色不同来源保留令�
     'word/theme.xml':'<a:theme xmlns:a="' + A + '"><a:clrScheme><a:accent1><a:srgbClr val="FF3300"/></a:accent1></a:clrScheme></a:theme>',
   }, rel('styles','styles.xml') + rel('theme','theme.xml'));
   const result = await good(doc, { profile:{} });
-  assert.equal(Object.keys(result.strategy.tokens.colors).length, 2);
-  assert.match(result.css, /:16px;/);
-  assert.match(result.css, /#FF3300/);
-  assert.match(json(result.strategy.nodes), /<strong>/);
+  const { colors, font_sizes } = result.strategy.tokens;
+  assert.deepEqual(Object.values(colors), [{ value:'#FF3300' }, { value:'#FF3300' }]);
+  assert.deepEqual(Object.values(font_sizes), [{ value:16, unit:'px' }, { value:16, unit:'px' }]);
+  const html = json(result.strategy.nodes);
+  for (const id of Object.keys(colors)) assert.ok(html.includes('guide-color-' + id));
+  for (const id of Object.keys(font_sizes)) assert.ok(html.includes('guide-font-size-' + id));
+  assert.match(html, /<strong>/);
 });
 
 test('表格合并保留首格、续格来源及内部标题', async () => {
@@ -207,6 +211,26 @@ test('表格合并保留首格、续格来源及内部标题', async () => {
       '<tr><td><p>乙</p></td><td><p>丙</p></td></tr></tbody></table>',
   });
   assert.equal(result.manifest.sources.at(-1)?.merged?.length, 1);
+});
+
+test('段落对齐与表格垂直对齐只输出样式类，不生成 CSS', async () => {
+  const paragraphs = ['left', 'center', 'right', 'both'];
+  const cells = ['top', 'center', 'bottom'];
+  const document = makeDocx(title + phase + paragraphs.map(align =>
+    `<w:p><w:pPr><w:jc w:val="${align}"/></w:pPr>` + run('段落') + '</w:p>').join('') +
+    '<w:tbl><w:tr>' + cells.map(align => cell(p('内容'),
+      `<w:vAlign w:val="${align}"/><w:shd w:val="clear" w:fill="FFDDEE"/>`)).join('') + '</w:tr></w:tbl>');
+  const result = await good(document);
+  const html = json(result.strategy.nodes);
+  for (const align of paragraphs) assert.ok(html.includes('guide-' + align));
+  for (const align of cells) assert.ok(html.includes('guide-cell-' + align));
+  const [id] = Object.keys(result.strategy.tokens.colors);
+  assert.ok(id && html.includes('guide-background-' + id));
+  assert.equal(result.strategy.tokens.colors[id]?.value, '#FFDDEE');
+  assert.equal('css' in result, false);
+  assert.equal(result.manifest.versions.styleRevision, styleRevision);
+  assert.equal(result.manifest.versions.styles, digest(json(guideStyles)));
+  assert.equal(Object.keys(result.manifest.files).some(name => name.endsWith('.css')), false);
 });
 
 test('跨页书签必须有目标路由，同页仍使用局部锚点', async () => {
@@ -253,7 +277,7 @@ test('CLI 交付完整包，既有目录、产物篡改与输入异常不覆盖�
   writeFileSync(doc, bytes);
   const first = call(out);
   assert.equal(first.status, 0, first.stderr);
-  assert.deepEqual(readdirSync(out).sort(), ['assets','conversion.json','guide.css','strategy.json']);
+  assert.deepEqual(readdirSync(out).sort(), ['assets','conversion.json','strategy.json']);
   const manifest = readFileSync(join(out,'conversion.json'),'utf8');
   assert.equal(manifest, json((await good(bytes)).manifest));
   assert.ok(!manifest.includes(dir));
@@ -262,7 +286,7 @@ test('CLI 交付完整包，既有目录、产物篡改与输入异常不覆盖�
   assert.match(exists.stderr, /E_OUTPUT_EXISTS/);
   assert.equal(readFileSync(join(out,'conversion.json'),'utf8'), manifest);
   const bad = await good(bytes);
-  bad.css += 'tamper';
+  bad.manifest.files['strategy.json'] = '0'.repeat(64);
   await assert.rejects(deliver(out + '-bad', bad), /摘要不符/);
   assert.equal(existsSync(out + '-bad'), false);
   writeFileSync(doc, makeDocx(title + phase + '<w:p><w:r><w:t>甲</w:t><w:br w:type="page"/><w:t>乙</w:t></w:r></w:p>'));

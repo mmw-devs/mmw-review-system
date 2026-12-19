@@ -1,4 +1,5 @@
 import type { Element } from '@xmldom/xmldom';
+import { guideStyles } from '../content/style-contract';
 import type { Docx } from './docx-package';
 import { ConversionError, diagnostic, digest, type Block, type Issue, type Profile } from './model';
 import { alternative, inventoryOf, type Inventory } from './inventory';
@@ -92,7 +93,7 @@ export function readWord(doc: Docx, profile: Profile, styles: Styles, resources:
     const info = inline.getElementsByTagNameNS(WP, 'docPr')[0];
     const alt = info?.getAttribute('descr') ?? info?.getAttribute('title') ?? '';
     const size = inline.getElementsByTagNameNS(WP, 'extent')[0];
-    const emu = (name: string) => numberInRange(size?.getAttribute(name) ?? undefined, 1, 1000000000, source);
+    const emu = (name: string) => numberInRange(size?.getAttribute(name) ?? undefined, 1, guideStyles.imageClass.maxEmu, source);
     const cls = size ? ' class="' + styles.image(emu('cx'), emu('cy')) + '"' : '';
     return '<img data-asset="' + id + '" alt="' + escapeHtml(alt) + '"' + cls + '>';
   }

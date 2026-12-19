@@ -1,0 +1,39 @@
+name: guide-styles
+
+on:
+  pull_request:
+    branches: [lane/dev]
+    paths:
+      - 'src/content/guide-styles.lock.json'
+      - 'src/content/style-contract*.ts'
+      - 'scripts/guide-styles.ts'
+      - '.github/workflows/guide-styles.yml'
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: 核对锁定的站点提交
+        run: npm run check:styles
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: 检查攻略站主分支是否更新了清单
+        if: github.event_name != 'pull_request'
+        run: npm run check:styles -- --latest
+        env:
+          GH_TOKEN: ${{ github.token }}

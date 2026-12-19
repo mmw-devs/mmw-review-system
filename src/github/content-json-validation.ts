@@ -50,13 +50,6 @@ function pointerSegment(value: string): string {
   return value.replace(/~/gu, '~0').replace(/\//gu, '~1');
 }
 
-function cssClasses(css: string): Set<string> {
-  const classes = new Set<string>();
-  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//gu, '');
-  for (const match of withoutComments.matchAll(/\.(-?[_a-zA-Z][_a-zA-Z0-9-]*)/gu)) classes.add(match[1]!);
-  return classes;
-}
-
 function issueLine(issue: ValidationIssue): string {
   if (issue.line !== undefined && issue.column !== undefined && !issue.path) return `- ${issue.message}`;
   const location = issue.path ? `\`${issue.path}\`` : '整个文件';
@@ -110,7 +103,7 @@ function buildReport(
     parts.push(`\n> 此处只列出前 ${listed} 处，共 ${total} 处。其余问题请查看本次 Actions 运行摘要。\n`);
   }
   parts.push(
-    '\n> 只修改 JSON 的格式排版、字段格式、样式类名或资源引用，不要修改、移动、增删任何攻略文字内容（标题、正文、图注、提示、链接文字等）。若修复必须改动文字，请不要自行改写，先向作者确认。\n',
+    '\n> 只修正 JSON 排版、字段格式、样式类名和资源引用，移除误提交的 CSS 文件。不要修改、移动、增删任何攻略文字内容（标题、正文、图注、提示、链接文字等）。若修复必须改动文字，请不要自行改写，先向作者确认。\n',
   );
   return parts.join('');
 }
@@ -186,7 +179,9 @@ export async function validateContentPr({
       owner, repo, pull_number: number, per_page: 100,
     });
     if (!Array.isArray(files) || files.length !== pr.changed_files
-      || files.some(file => !file || typeof file.filename !== 'string' || !file.filename)) {
+      || files.some(file => !file || typeof file.filename !== 'string' || !file.filename
+        || (file.status === 'renamed' && !file.previous_filename)
+        || (file.previous_filename !== undefined && typeof file.previous_filename !== 'string'))) {
       throw new ValidationInfraError('无法取得完整的 PR 文件清单。');
     }
 
@@ -211,8 +206,28 @@ export async function validateContentPr({
       }
       return undefined;
     };
-    const guideDirs = [...new Set(files.map(file => findGuide(file.filename)).filter((dir): dir is string => !!dir))]
-      .sort();
+    // 改名时两端都可能影响攻略。只按当前提交的文件树判定 CSS 是否仍在包内。
+    const changedPaths = new Set(files.flatMap(file =>
+      file.previous_filename ? [file.filename, file.previous_filename] : [file.filename]));
+    const cssByDir = new Map<string, string[]>();
+    for (const path of changedPaths) {
+      const dir = findGuide(path);
+      if (dir) cssByDir.set(dir, []);
+    }
+    for (const path of blobs.keys()) {
+      if (!path.startsWith(`${CONTENT_ROOT}/`) || !/\.css$/iu.test(path)) continue;
+      const dir = findGuide(path);
+      if (dir) {
+        cssByDir.get(dir)?.push(path);
+      } else if (changedPaths.has(path)) {
+        // 单独提交 CSS 或将其移出攻略目录也不能绕过检查。
+        const parent = posix.dirname(path);
+        const paths = cssByDir.get(parent) ?? [];
+        paths.push(path);
+        cssByDir.set(parent, paths);
+      }
+    }
+    const guideDirs = [...cssByDir.keys()].sort();
 
     const stillCurrent = async (): Promise<boolean> => {
       const { data: latest } = await github.rest.pulls.get({ owner, repo, pull_number: number });
@@ -258,7 +273,6 @@ export async function validateContentPr({
     const allIssues: ValidationIssue[] = [];
     for (const dir of guideDirs) {
       const strategyPath = `${dir}/strategy.json`;
-      const cssPath = `${dir}/guide.css`;
       const fileIssues = new Map<string, ValidationIssue[]>();
       const addIssue = (issue: ValidationIssue) => {
         allIssues.push(issue);
@@ -267,21 +281,19 @@ export async function validateContentPr({
         fileIssues.set(issue.file, list);
       };
 
-      const strategyBlob = blobs.get(strategyPath)!;
-      const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
-      let classes: Set<string> | null = null;
-      if (!blobs.has(cssPath)) {
+      for (const file of cssByDir.get(dir)!) {
         addIssue({
-          file: cssPath,
-          code: 'E_GUIDE_CSS_MISSING',
-          path: '',
-          message: '攻略目录缺少 `guide.css` 样式文件，无法核对样式类，请由作者补齐或确认。',
+          file, code: 'E_CONTENT_CSS', path: '',
+          message: '正文样式由攻略站维护，请从内容提交中移除此 CSS 文件。',
         });
-      } else {
-        classes = cssClasses(await readBlobText(github, owner, repo, cssPath, blobs.get(cssPath)!));
       }
-
-      const validation = validateStrategyJsonText(strategyText, { classes });
+      const strategyBlob = blobs.get(strategyPath);
+      if (!strategyBlob) {
+        guides.push({ dir, fileIssues });
+        continue;
+      }
+      const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
+      const validation = validateStrategyJsonText(strategyText);
       for (const issue of validation.issues) addIssue({ ...issue, file: strategyPath });
 
       if (validation.strategy) {

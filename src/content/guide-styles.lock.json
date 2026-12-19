@@ -1,0 +1,45 @@
+{
+  "revision": "4db7ad9d39250650d9f0e4e59597d2ce276167f2",
+  "contract": {
+    "version": 1,
+    "staticClasses": [
+      "guide-body",
+      "guide-both",
+      "guide-cell-bottom",
+      "guide-cell-center",
+      "guide-cell-top",
+      "guide-center",
+      "guide-figure",
+      "guide-figure-max-w-100",
+      "guide-figure-max-w-120",
+      "guide-figure-max-w-150",
+      "guide-figure-plain",
+      "guide-left",
+      "guide-link",
+      "guide-note",
+      "guide-right"
+    ],
+    "tokenClasses": {
+      "color": {
+        "prefix": "guide-color-",
+        "table": "colors"
+      },
+      "background": {
+        "prefix": "guide-background-",
+        "table": "colors"
+      },
+      "border": {
+        "prefix": "guide-border-",
+        "table": "colors"
+      },
+      "font-size": {
+        "prefix": "guide-font-size-",
+        "table": "font_sizes"
+      }
+    },
+    "imageClass": {
+      "prefix": "guide-image-",
+      "maxEmu": 1000000000
+    }
+  }
+}

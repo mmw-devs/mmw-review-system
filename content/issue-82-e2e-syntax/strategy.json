@@ -11,7 +11,7 @@
       "title": "语法错误测试攻略"
     },
     "syntaxe2e-p1": {
-      "title": "P1",
+      "title": "P1"
     },
     "syntaxe2e-p1-content01": {
       "content": "<p>用于验证 JSON 语法错误行列定位的正文。</p>"

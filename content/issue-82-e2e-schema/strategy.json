@@ -8,9 +8,7 @@
   "nodes": {
     "schemae2e": {
       "name": "结构问题测试副本",
-      "title": "结构问题测试攻略",
-      "type": "dungeon",
-      "extra": "这个字段不在规范中"
+      "title": "结构问题测试攻略"
     },
     "schemae2e-p1": {
       "title": "P1"

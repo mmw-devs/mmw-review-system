@@ -1,0 +1,74 @@
+name: content-json-validation
+
+on:
+  pull_request_target:
+    branches: [lane/content]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: content-json-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  content-json-validation-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Run the exact trusted workflow revision, never the pull request's code.
+      - name: Check out trusted validation revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Validate content JSON and publish report
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {
+              validateContentPr,
+              CHECK_CONTEXT,
+            } = require(`${process.env.GITHUB_WORKSPACE}/.github/scripts/content-json-validation.js`);
+            const targetUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const clip = (value) => {
+              const text = typeof value === 'string' ? value : String(value ?? '');
+              return text.length > 140 ? `${text.slice(0, 137)}...` : text;
+            };
+            const writeStatus = async (sha, state, description) => {
+              if (typeof sha !== 'string' || !/^[0-9a-f]{40}$/i.test(sha)) {
+                throw new Error('无法确定 PR 的当前提交 SHA，无法写入 content-json-validation 提交状态。');
+              }
+              await github.rest.repos.createCommitStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                sha,
+                state,
+                context: CHECK_CONTEXT,
+                description: clip(description),
+                target_url: targetUrl,
+              });
+            };
+            try {
+              const result = await validateContentPr({ github, context, core });
+              if (result.skipped) {
+                core.info(result.description);
+                return;
+              }
+              await writeStatus(result.headSha, result.state, result.description);
+              core.info(result.description);
+            } catch (error) {
+              const message = error && error.message ? error.message : String(error);
+              core.error(message);
+              const eventHeadSha = context.payload.pull_request?.head?.sha;
+              try {
+                await writeStatus(eventHeadSha, 'error', 'content-json-validation 执行失败，请查看 Actions 日志。');
+              } catch (statusError) {
+                core.error(statusError && statusError.message ? statusError.message : String(statusError));
+                throw statusError;
+              }
+            }

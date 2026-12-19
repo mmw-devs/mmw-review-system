@@ -161,11 +161,15 @@ test('凭据缺失、404、异常格式或超时均失败但保留 PR，且不�
     { fetchImpl: async () => { throw new Error('team-secret response-body timeout'); } },
   ]) {
     const value = fixture(options);
-    assert.equal((await value.run()).outcome, 'blocked');
-    assert.equal(value.failures.length, 1);
+    const result = await value.run();
+    assert.equal(result.outcome, 'blocked');
+    assert.equal(result.state, 'failure');
+    assert.equal(result.headSha, value.pr.head.sha);
+    assert.match(result.description, /暂时无法确认投稿资格|无法读取 PR|PR 已更新/);
+    assert.equal(value.failures.length, 0);
     assert.equal(value.comments.length, 0);
     assert.equal(value.updates.length, 0);
-    assert.doesNotMatch(value.failures.join('\n'), /team-secret|response-body/);
+    assert.doesNotMatch(result.description, /team-secret|response-body/);
   }
 });
 
@@ -263,10 +267,13 @@ test('内容 PR 缺少来源与授权章节时保留 PR', async () => {
   const value = fixture({
     body: ['## 改了什么', '补充内容。', '## 为什么', '修正错误。', '## 验证', '人工核对。', '## 风险与回滚', '无。'].join('\n'),
   });
-  assert.equal((await value.run()).outcome, 'format');
+  const result = await value.run();
+  assert.equal(result.outcome, 'format');
+  assert.equal(result.state, 'failure');
   assert.equal(value.fetches.length, 1);
   assert.equal(value.updates.length, 0);
-  assert.match(value.failures.join('\n'), /来源与授权/);
+  assert.match(result.description, /来源与授权/);
+  assert.equal(value.failures.length, 0);
   assert.match(value.comments[0].body, /检查未通过/);
   const withSource = fixture({ title: '补充内容', body: '## 来源与授权\n作者自有内容。' });
   assert.equal((await withSource.run()).allowed, true);

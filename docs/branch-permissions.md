@@ -22,6 +22,13 @@
 - `review-gate` 也运行在人工内容 PR 上，此时仍按 GitHub 当前提交上的 `review-team` 成员批准判断。它只写 `review-gate` 提交状态，不修改 PR 或批准 PR。
 - `review-gate` 由 `.github/workflows/review-gate.yml` 在 `lane/content` 的 PR 事件上触发，从默认分支检出可信脚本；工作流本身不读取待审分支里的代码。
 
+## 检查结果写在哪里
+
+- `branch-policy` 和 `review-gate` 的判定结果只写入同名提交状态（GitHub commit status，`context` 分别为 `branch-policy` 和 `review-gate`）。它们是分支保护里的必需检查，同一提交再次运行时会覆盖上一次的状态。
+- 工作流里的 job 名称是 `branch-policy-worker`、`review-gate-worker`，只记录检查脚本的执行过程，不是必需检查，也不承担判定结论。判定通过或不通过都不让 job 失败，避免同一提交上留下无法更新的失败检查运行（CheckRun），把已经满足必需检查的 PR 降为 `UNSTABLE`。
+- 判定脚本抛错时，工作流尝试向触发事件的提交写入失败状态，避免旧的成功状态残留。只有提交 SHA 缺失或失败状态本身无法写入时，工作流步骤才失败，表示执行故障；这不是投稿或审核判定。
+- 这一点依赖 GitHub 对同一提交状态的可覆盖语义，不能把工作流 job 的成功或失败当作检查结论。
+
 ## 凭证
 
 - 团队成员读取用 Actions secret `PROJECT_TOKEN`，只调用组织团队成员读取接口。经典 PAT 需要 `read:org`；细粒度 token 或 GitHub App 需要组织 `Members: read`，并能读取两个团队。
@@ -47,6 +54,7 @@ SHA 条件由 GitHub 在更新引用时原子校验。open PR 检查与引用删
 - `CODEOWNERS` 和 GitHub 原生批准对人工 PR 仍然生效；机器人内容 PR 的审核改由 `review-gate` 检查，合并限制仍由 GitHub 分支保护执行。这些配置以 GitHub 为准：修改 CI、`CODEOWNERS` 或分支保护不能互相替代，CI 测试也不能证明分支保护配置正确。
 - 本检查不修改保护配置、ruleset 或团队成员。
 - 身份核对只发生在检查运行时：作者退组不会自动撤销此前的成功检查；新提交、重新打开或手动重跑会重新查询。合并者的权限由 GitHub 在合并时校验。要让已撤权作者的旧 PR 立即失效，需要额外的事件失效机制或合并前复核，不能把一次 CI 通过解释为持续授权。
+- 合并状态（`mergeStateStatus`）还会受所有检查运行影响，包括非必需的历史 job 记录。工作流不应通过 job 失败表达判定；历史失败记录不会因后续成功而消失。
 
 ## 开发验证
 

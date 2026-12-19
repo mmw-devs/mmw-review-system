@@ -18,7 +18,7 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 
 ## 目标流程
 
-[系统设计](docs/system-design.md)说明从导出 Word 到攻略站发布的完整目标流程。内容和开发改动分别进入对应的集成分支，`promote-main` 再将合并后的变更晋级到 `main`。分支、投稿资格、审核与合并要求见[Issue、PR 与审核规范](docs/board-card-spec.md)。[投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)介绍自动检查和 GitHub 分支保护各自的职责。
+[系统设计](docs/system-design.md)说明从导出 Word 到攻略站发布的完整目标流程。内容和开发改动分别进入对应的集成分支：`lane/dev` 保存全部工程文件，`lane/content` 只保存 `content/` 下的内容文件；`promote-main` 对 `lane/dev` 做整分支合并，对 `lane/content` 只把 `content/` 目录同步到 `main`。分支、投稿资格、审核与合并要求见[Issue、PR 与审核规范](docs/board-card-spec.md)。[投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)介绍自动检查和 GitHub 分支保护各自的职责。
 
 ## 仓库结构
 

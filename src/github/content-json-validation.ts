@@ -1,5 +1,5 @@
 import { posix } from 'node:path';
-import { GUIDE_STYLE_CLASSES } from '../content/style-contract';
+import { collectGuideCssIssues, inspectGuideCss } from '../content/guide-css';
 import { validateStrategyJsonText, type StrategyIssue } from '../content/strategy-validation';
 import type { Comment, Context, Core, GithubClient, PullRequest, PullRequestFile } from './types';
 
@@ -252,6 +252,7 @@ export async function validateContentPr({
     const allIssues: ValidationIssue[] = [];
     for (const dir of guideDirs) {
       const strategyPath = `${dir}/strategy.json`;
+      const cssPath = `${dir}/guide.css`;
       const fileIssues = new Map<string, ValidationIssue[]>();
       const addIssue = (issue: ValidationIssue) => {
         allIssues.push(issue);
@@ -262,11 +263,26 @@ export async function validateContentPr({
 
       const strategyBlob = blobs.get(strategyPath)!;
       const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
+      const cssBlob = blobs.get(cssPath);
+      const css = cssBlob && inspectGuideCss(await readBlobText(github, owner, repo, cssPath, cssBlob));
+      if (!css) {
+        addIssue({
+          file: cssPath,
+          code: 'E_GUIDE_CSS_MISSING',
+          path: '',
+          message: '攻略目录缺少 `guide.css` 样式文件，无法核对样式类，请由作者补齐或确认。',
+        });
+      }
 
-      const validation = validateStrategyJsonText(strategyText, { classes: GUIDE_STYLE_CLASSES });
+      const validation = validateStrategyJsonText(strategyText, { classes: css?.classes });
       for (const issue of validation.issues) addIssue({ ...issue, file: strategyPath });
 
       if (validation.strategy) {
+        if (css) {
+          for (const issue of collectGuideCssIssues(css, validation.strategy.tokens)) {
+            addIssue({ ...issue, file: cssPath });
+          }
+        }
         for (const [id, asset] of Object.entries(validation.strategy.assets)) {
           const assetPath = `${dir}/${asset.path}`;
           if (!blobs.has(assetPath)) {

@@ -26,32 +26,38 @@ __export(content_json_validation_exports, {
 module.exports = __toCommonJS(content_json_validation_exports);
 var import_node_path = require("node:path");
 
-// src/content/style-contract.ts
-var GUIDE_STYLE_CLASSES = /* @__PURE__ */ new Set([
-  "guide-body",
-  "guide-link",
-  "guide-note",
-  "guide-center",
-  "guide-right",
-  "guide-left",
-  "guide-both",
-  "guide-cell-top",
-  "guide-cell-center",
-  "guide-cell-bottom",
-  "guide-figure",
-  "guide-figure-plain",
-  "guide-figure-max-w-100",
-  "guide-figure-max-w-120",
-  "guide-figure-max-w-150"
-]);
-var GUIDE_TOKEN_CLASS_RE = /^guide-(color|background|border|font-size)-(.+)$/u;
-var GUIDE_IMAGE_CLASS_RE = /^guide-image-([1-9]\d*)-([1-9]\d*)$/u;
-function isGuideImageClass(name) {
-  const match = GUIDE_IMAGE_CLASS_RE.exec(name);
-  if (!match) return false;
-  const width = Number(match[1]);
-  const height = Number(match[2]);
-  return Number.isSafeInteger(width) && Number.isSafeInteger(height) && width <= 1e9 && height <= 1e9;
+// src/content/guide-css.ts
+function inspectGuideCss(css) {
+  const source = css.replace(/\/\*[\s\S]*?\*\//gu, "");
+  const classes = /* @__PURE__ */ new Set();
+  const variables = /* @__PURE__ */ new Set();
+  for (const match of source.matchAll(/\.(-?[_a-zA-Z][_a-zA-Z0-9-]*)/gu)) classes.add(match[1]);
+  for (const match of source.matchAll(/var\(\s*(--[._a-zA-Z0-9-]+)/gu)) variables.add(match[1]);
+  const colorLiteral = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)(?=\([^)]*\))/u.exec(source)?.[0];
+  return { classes, variables, colorLiteral };
+}
+function collectGuideCssIssues(css, tokens) {
+  const issues = [];
+  if (css.colorLiteral) {
+    issues.push({
+      code: "E_CSS_COLOR_LITERAL",
+      path: "",
+      message: `\u68C0\u6D4B\u5230\u76F4\u63A5\u5199\u5165\u7684\u989C\u8272\u503C\uFF08\`${css.colorLiteral}\`\uFF09\u3002\u8BF7\u5C06\u539F\u6587\u989C\u8272\u4FDD\u5B58\u5728 \`tokens.colors\` \u4E2D\uFF0C\u5728 \`guide.css\` \u4E2D\u5F15\u7528\u989C\u8272\u53D8\u91CF\u6216\u7AD9\u70B9\u4E3B\u9898\u53D8\u91CF\u3002`
+    });
+  }
+  const known = /* @__PURE__ */ new Set([
+    ...Object.keys(tokens.colors).map((id) => "--guide-color-" + id),
+    ...Object.keys(tokens.font_sizes).map((id) => "--guide-font-size-" + id)
+  ]);
+  for (const name of css.variables) {
+    if (known.has(name) || name.startsWith("--site-")) continue;
+    issues.push({
+      code: "E_CSS_VARIABLE_UNKNOWN",
+      path: "",
+      message: `\u6837\u5F0F\u53D8\u91CF \`${name}\` \u672A\u5B9A\u4E49\u3002\u8BF7\u6838\u5BF9\u989C\u8272\u6216\u5B57\u53F7\u4EE4\u724C\uFF0C\u80CC\u666F\u548C\u8FB9\u6846\u4E5F\u4F7F\u7528 \`--guide-color-<ID>\`\u3002`
+    });
+  }
+  return issues;
 }
 
 // node_modules/parse5/dist/common/unicode.js
@@ -28740,7 +28746,10 @@ function collectHtmlIssues(strategy, classes) {
     unused.delete(id);
   }
   function style(name, source) {
-    const token = GUIDE_TOKEN_CLASS_RE.exec(name);
+    if (classes && !classes.has(name)) {
+      report("E_STYLE_UNKNOWN", `\u6837\u5F0F\u7C7B \`${name}\` \u672A\u5728 \`guide.css\` \u4E2D\u5B9A\u4E49\u3002`, source);
+    }
+    const token = /^guide-(color|background|border|font-size)-(.+)$/u.exec(name);
     if (token) {
       const kind = token[1];
       const id = token[2];
@@ -28749,10 +28758,6 @@ function collectHtmlIssues(strategy, classes) {
         const table = kind === "font-size" ? "tokens.font_sizes" : "tokens.colors";
         report("E_TOKEN_MISSING", `\u6837\u5F0F\u7C7B \`${name}\` \u5F15\u7528\u7684\u4EE4\u724C \`${id}\` \u672A\u5728 \`${table}\` \u4E2D\u5B9A\u4E49\u3002`, source);
       }
-      return;
-    }
-    if (classes && !classes.has(name) && !isGuideImageClass(name)) {
-      report("E_STYLE_UNKNOWN", `\u6837\u5F0F\u7C7B \`${name}\` \u672A\u5728\u653B\u7565\u7AD9\u6837\u5F0F\u5E93\u4E2D\u5B9A\u4E49\u3002`, source);
     }
   }
   for (const [id, node2] of Object.entries(nodes)) {
@@ -29207,6 +29212,7 @@ async function validateContentPr({
     const allIssues = [];
     for (const dir of guideDirs) {
       const strategyPath = `${dir}/strategy.json`;
+      const cssPath = `${dir}/guide.css`;
       const fileIssues = /* @__PURE__ */ new Map();
       const addIssue = (issue2) => {
         allIssues.push(issue2);
@@ -29216,9 +29222,24 @@ async function validateContentPr({
       };
       const strategyBlob = blobs.get(strategyPath);
       const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
-      const validation = validateStrategyJsonText(strategyText, { classes: GUIDE_STYLE_CLASSES });
+      const cssBlob = blobs.get(cssPath);
+      const css = cssBlob && inspectGuideCss(await readBlobText(github, owner, repo, cssPath, cssBlob));
+      if (!css) {
+        addIssue({
+          file: cssPath,
+          code: "E_GUIDE_CSS_MISSING",
+          path: "",
+          message: "\u653B\u7565\u76EE\u5F55\u7F3A\u5C11 `guide.css` \u6837\u5F0F\u6587\u4EF6\uFF0C\u65E0\u6CD5\u6838\u5BF9\u6837\u5F0F\u7C7B\uFF0C\u8BF7\u7531\u4F5C\u8005\u8865\u9F50\u6216\u786E\u8BA4\u3002"
+        });
+      }
+      const validation = validateStrategyJsonText(strategyText, { classes: css?.classes });
       for (const issue2 of validation.issues) addIssue({ ...issue2, file: strategyPath });
       if (validation.strategy) {
+        if (css) {
+          for (const issue2 of collectGuideCssIssues(css, validation.strategy.tokens)) {
+            addIssue({ ...issue2, file: cssPath });
+          }
+        }
         for (const [id, asset] of Object.entries(validation.strategy.assets)) {
           const assetPath = `${dir}/${asset.path}`;
           if (!blobs.has(assetPath)) {

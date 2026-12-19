@@ -43,7 +43,7 @@ export async function deliver(out: string, result: Extract<ConversionResult, {st
   try {
     await mkdir(join(stage, 'assets'));
     const files = new Map<string, string | Uint8Array>([
-      ['strategy.json', json(result.strategy)],
+      ['strategy.json', json(result.strategy)], ['guide.css', result.css],
     ]);
     for (const resource of result.resources) {
       if (resource.path !== 'assets/' + digest(resource.bytes) + '.' + resource.mime.slice(6)

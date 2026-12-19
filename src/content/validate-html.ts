@@ -1,7 +1,6 @@
 import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { isHttpUrl, LOCAL_ID_RE, type Strategy } from './strategy-schema';
 import { parseStructuralId } from './structural-id';
-import { GUIDE_TOKEN_CLASS_RE, isGuideImageClass } from './style-contract';
 
 const inline = new Set('span strong em u s sup sub code br img a'.split(' '));
 const blocks = new Set('p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquote table tbody tr th td figure figcaption'.split(' '));
@@ -56,8 +55,7 @@ function validSitePath(href: string): boolean {
 
 /**
  * 收集一份攻略 JSON 中全部 HTML、样式、资源和锚点问题。
- * `classes` 为攻略站样式库的固定类名集合，为 null 时跳过固定类检查；
- * 令牌引用类和图片尺寸类按各自规则动态核对。
+ * `classes` 为 null 时跳过“样式类是否在 guide.css 中定义”的检查，其余令牌检查照常执行。
  */
 export function collectHtmlIssues(
   strategy: Strategy,
@@ -82,7 +80,10 @@ export function collectHtmlIssues(
   }
 
   function style(name: string, source: string) {
-    const token = GUIDE_TOKEN_CLASS_RE.exec(name);
+    if (classes && !classes.has(name)) {
+      report('E_STYLE_UNKNOWN', `样式类 \`${name}\` 未在 \`guide.css\` 中定义。`, source);
+    }
+    const token = /^guide-(color|background|border|font-size)-(.+)$/u.exec(name);
     if (token) {
       const kind = token[1]!;
       const id = token[2]!;
@@ -91,10 +92,6 @@ export function collectHtmlIssues(
         const table = kind === 'font-size' ? 'tokens.font_sizes' : 'tokens.colors';
         report('E_TOKEN_MISSING', `样式类 \`${name}\` 引用的令牌 \`${id}\` 未在 \`${table}\` 中定义。`, source);
       }
-      return;
-    }
-    if (classes && !classes.has(name) && !isGuideImageClass(name)) {
-      report('E_STYLE_UNKNOWN', `样式类 \`${name}\` 未在攻略站样式库中定义。`, source);
     }
   }
 

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "convert:word": "node --import tsx src/word-to-json/cli.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && esbuild src/github/content-json-validation.ts --bundle --platform=node --target=node20 --format=cjs --outfile=.github/scripts/content-json-validation.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
     "check": "npm run typecheck && npm run test && npm run build && git diff --exit-code -- .github/scripts"
@@ -17,6 +17,7 @@
     "@types/node": "24.19.4",
     "@types/yauzl": "3.4.0",
     "@xmldom/xmldom": "0.9.12",
+    "esbuild": "0.28.2",
     "image-size": "2.3.0",
     "parse5": "8.1.1",
     "tsx": "4.23.15",

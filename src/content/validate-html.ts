@@ -1,0 +1,192 @@
+import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
+import { isHttpUrl, LOCAL_ID_RE, type Strategy } from './strategy-schema';
+import { parseStructuralId } from './structural-id';
+
+const inline = new Set('span strong em u s sup sub code br img a'.split(' '));
+const blocks = new Set('p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquote table tbody tr th td figure figcaption'.split(' '));
+const attributes = new Map([
+  ['img', ['data-asset', 'alt']], ['a', ['href']], ['ol', ['start']],
+  ['h6', ['data-heading-level']], ['td', ['rowspan', 'colspan']], ['th', ['rowspan', 'colspan']],
+]);
+const containers = new Map([
+  ['table', ['tbody']], ['tbody', ['tr']], ['tr', ['td', 'th']],
+  ['ol', ['li']], ['ul', ['li']],
+]);
+const structuralTags = new Set([...containers.values()].flat());
+
+export interface HtmlValidationIssue {
+  code: string;
+  message: string;
+  source: string;
+}
+
+class MalformedHtml extends Error {}
+
+// 解析器可在没有语法错误时自动补标签或移动内容。每个原文区间须由
+// 同一父级下、按原序排列的子项连续覆盖，且仅允许空元素省略结束标签。
+function checkTree(html: string, visit: (node: Html.Element) => void) {
+  function malformed(): never {
+    throw new MalformedHtml('HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。');
+  }
+  const root = parseFragment(html, { sourceCodeLocationInfo: true, onParseError: malformed });
+  const stack = [{ children: root.childNodes, start: 0, end: html.length }];
+  while (stack.length) {
+    const { children, start, end } = stack.pop()!;
+    let cursor = start;
+    for (const child of children) {
+      const loc = child.sourceCodeLocation;
+      if (!loc || loc.startOffset !== cursor) malformed();
+      cursor = loc.endOffset;
+      if ('value' in child) continue;
+      if (!('tagName' in child)) malformed();
+      visit(child);
+      if (child.tagName === 'br' || child.tagName === 'img') continue;
+      const { startTag, endTag } = child.sourceCodeLocation!;
+      if (!startTag || !endTag) malformed();
+      stack.push({ children: child.childNodes, start: startTag.endOffset, end: endTag.startOffset });
+    }
+    if (cursor !== end) malformed();
+  }
+}
+
+function validSitePath(href: string): boolean {
+  return href.startsWith('/') && !href.startsWith('//') && !/[\s\\\x00-\x1f\x7f]/u.test(href);
+}
+
+/**
+ * 收集一份攻略 JSON 中全部 HTML、样式、资源和锚点问题。
+ * `classes` 为 null 时跳过“样式类是否在 guide.css 中定义”的检查，其余令牌检查照常执行。
+ */
+export function collectHtmlIssues(
+  strategy: Strategy,
+  classes: ReadonlySet<string> | null,
+): HtmlValidationIssue[] {
+  const { nodes, assets, tokens } = strategy;
+  const issues: HtmlValidationIssue[] = [];
+  const unused = new Set(Object.keys(assets));
+  const pages = new Map<string, Set<string>>();
+  const links: { anchors: Set<string>; target: string; source: string }[] = [];
+
+  function report(code: string, message: string, source: string) {
+    issues.push({ code, message, source });
+  }
+
+  function image(id: string, source: string) {
+    if (!Object.hasOwn(assets, id)) {
+      report('E_ASSET_MISSING', `图片引用的资源 ID ${id ? `\`${id}\`` : '（空）'} 未在 \`assets\` 中登记。`, source);
+      return;
+    }
+    unused.delete(id);
+  }
+
+  function style(name: string, source: string) {
+    if (classes && !classes.has(name)) {
+      report('E_STYLE_UNKNOWN', `样式类 \`${name}\` 未在 \`guide.css\` 中定义。`, source);
+    }
+    const token = /^guide-(color|background|border|font-size)-(.+)$/u.exec(name);
+    if (token) {
+      const kind = token[1]!;
+      const id = token[2]!;
+      const known = Object.hasOwn(kind === 'font-size' ? tokens.font_sizes : tokens.colors, id);
+      if (!known) {
+        const table = kind === 'font-size' ? 'tokens.font_sizes' : 'tokens.colors';
+        report('E_TOKEN_MISSING', `样式类 \`${name}\` 引用的令牌 \`${id}\` 未在 \`${table}\` 中定义。`, source);
+      }
+    }
+  }
+
+  for (const [id, node] of Object.entries(nodes)) {
+    const page = parseStructuralId(id)!.phaseId ?? id;
+    const anchors = pages.get(page) ?? new Set<string>();
+    pages.set(page, anchors);
+    if (anchors.has(id)) report('E_ANCHOR_DUPLICATE', `HTML 锚点与内容块 ID \`${id}\` 冲突。`, `/nodes/${id}`);
+    anchors.add(id);
+    if ('banner' in node && node.banner) image(node.banner, '/nodes/' + id + '/banner');
+    for (const [field, html] of Object.entries(node)) {
+      if (!['title', 'content', 'introduction', 'preparation'].includes(field) || typeof html !== 'string') continue;
+      const source = '/nodes/' + id + '/' + field;
+      const policy = (message: string) => report('E_HTML_POLICY', message, source);
+      const malformed = (message = 'HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。') =>
+        report('E_HTML_STRUCTURE', message, source);
+      try {
+        checkTree(html, ({ tagName, attrs, childNodes, parentNode }) => {
+          if (!inline.has(tagName) && (field === 'title' || !blocks.has(tagName))) {
+            policy(field === 'title'
+              ? `标题只允许行内标签，发现 \`<${tagName}>\`。`
+              : `正文不允许使用 \`<${tagName}>\` 标签。`);
+          }
+          const parent = parentNode && 'tagName' in parentNode ? parentNode.tagName : '';
+          if (structuralTags.has(tagName) && !containers.get(parent)?.includes(tagName)) {
+            const allowedParents = [...containers].filter(([, children]) => children.includes(tagName))
+              .map(([container]) => `<${container}>`);
+            policy(`\`<${tagName}>\` 不能直接放在 \`<${parent || '片段根'}>\` 内，只能放在 ${allowedParents.join('、')} 内。`);
+          }
+          if (tagName === 'figcaption' && parent !== 'figure') {
+            policy('`<figcaption>` 必须直接放在 `<figure>` 内。');
+          }
+          const children = containers.get(tagName);
+          if (children) {
+            const illegal = childNodes.find(n => 'tagName' in n
+              ? !children.includes(n.tagName)
+              : 'value' in n && n.value.trim() !== '');
+            if (illegal) {
+              const found = 'tagName' in illegal ? `\`<${illegal.tagName}>\`` : '非空文字';
+              const expected = children.map(tag => `<${tag}>`).join('、');
+              policy(`\`<${tagName}>\` 只能直接包含 ${expected}，发现 ${found}。`);
+            }
+          }
+          const allowed = attributes.get(tagName);
+          for (const { name, value } of attrs) {
+            if (name === 'class') {
+              for (const cls of value.split(/[ \t\r\n\f]+/u)) if (cls) style(cls, source);
+            } else if (name === 'id') {
+              if (!LOCAL_ID_RE.test(value)) {
+                policy(`锚点 \`id="${value}"\` 格式错误，只能使用小写字母、数字，并可用 \`-\` 或 \`_\` 连接。`);
+              } else if (anchors.has(value)) {
+                report('E_ANCHOR_DUPLICATE', `同页存在重复锚点 \`id="${value}"\`。`, source);
+              } else {
+                anchors.add(value);
+              }
+            } else if (!allowed?.includes(name)) {
+              policy(`\`<${tagName}>\` 不允许属性 \`${name}\`。`);
+            } else if (name === 'data-heading-level' && !/^[789]$/.test(value)) {
+              policy(`\`<h6>\` 的 \`data-heading-level\` 只能是 7、8 或 9，当前为 \`"${value}"\`。`);
+            } else if (name === 'start' && (!/^-?\d+$/.test(value) || !Number.isSafeInteger(Number(value)))) {
+              policy(`\`<ol>\` 的 \`start\` 须为安全整数，当前为 \`"${value}"\`。`);
+            } else if (name === 'rowspan' || name === 'colspan') {
+              const max = name === 'rowspan' ? 65534 : 1000;
+              if (!/^[1-9]\d*$/.test(value) || Number(value) > max) {
+                policy(`\`<${tagName}>\` 的 \`${name}\` 须为 1 到 ${max} 的整数，当前为 \`"${value}"\`。`);
+              }
+            }
+          }
+          if (tagName === 'img') {
+            if (!attrs.some(a => a.name === 'alt')) policy('`<img>` 缺少 `alt` 属性。');
+            image(attrs.find(a => a.name === 'data-asset')?.value ?? '', source);
+          }
+          if (tagName === 'a') {
+            const href = attrs.find(a => a.name === 'href')?.value ?? '';
+            if (href.startsWith('#')) links.push({ anchors, target: href.slice(1), source });
+            else if (!isHttpUrl(href) && !validSitePath(href)) {
+              report('E_LINK_INVALID',
+                `链接地址 \`${href || '（空）'}\` 须为不含账号密码的 HTTP(S) 地址、以单个 \`/\` 开头的站内路径，或以 \`#\` 开头的当前页锚点。`,
+                source);
+            }
+          }
+        });
+      } catch (error) {
+        if (error instanceof MalformedHtml) malformed(error.message);
+        else throw error;
+      }
+    }
+  }
+  for (const { anchors, target, source } of links) {
+    if (!anchors.has(target)) {
+      report('E_ANCHOR_MISSING', `当前页不存在链接指定的锚点 \`#${target}\`。`, source);
+    }
+  }
+  for (const id of unused) {
+    report('E_ASSET_UNUSED', `资源 ID \`${id}\` 已在 \`assets\` 中登记，但未被任何正文或封面引用。`, '/assets/' + id);
+  }
+  return issues;
+}

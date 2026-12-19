@@ -115,6 +115,33 @@ export interface GetBranchParams extends Repository {
   branch: string;
 }
 
+export interface GetBlobParams extends Repository {
+  file_sha: string;
+}
+
+export interface BlobResponse {
+  content?: string;
+  encoding?: string;
+  size?: number;
+}
+
+export interface GetTreeParams extends Repository {
+  tree_sha: string;
+  recursive?: '1';
+}
+
+export interface GitTreeEntry {
+  path?: string;
+  type?: string;
+  sha?: string;
+  mode?: string;
+}
+
+export interface TreeResponse {
+  tree?: GitTreeEntry[];
+  truncated?: boolean;
+}
+
 export interface DeleteRefParams extends Repository {
   ref: string;
 }
@@ -167,6 +194,8 @@ export interface GithubClient {
     };
     git: {
       deleteRef(params: DeleteRefParams): Promise<unknown>;
+      getBlob(params: GetBlobParams): Promise<{ data: BlobResponse }>;
+      getTree(params: GetTreeParams): Promise<{ data: TreeResponse }>;
     };
   };
   paginate<T>(endpoint: unknown, params: Record<string, unknown>): Promise<T[]>;
@@ -187,7 +216,8 @@ export type SummaryCell = string | { data: string; header?: boolean };
 export type SummaryTableRow = SummaryCell[];
 
 export interface Summary {
-  addHeading(text: string): Summary;
+  addHeading(text: string, level?: number): Summary;
+  addRaw(text: string): Summary;
   addTable(rows: SummaryTableRow[]): Summary;
   write(): Promise<Summary>;
 }

@@ -4,7 +4,7 @@
 
 ## 什么时候运行，读什么
 
-工作流监听 `lane/content` 的 `pull_request_target` 事件（打开、编辑、重新打开、推送新提交、从草稿转为可审核）。它签出触发工作流的可信修订（`github.workflow_sha`），只运行该修订里的 `.github/scripts/content-json-validation.js`，不执行 PR 分支里的脚本。校验插件通过 GitHub API 读取 PR 文件清单、当前提交的文件树和文件内容，因此不需要把待审分支检出到工作目录。
+工作流监听 `lane/content` 的 `pull_request_target` 事件（打开、编辑、重新打开、推送新提交、从草稿转为可审核）。`pull_request_target` 使用默认分支 `main` 上的工作流定义，工作流文件只保存在 `main`，`lane/content` 只保存 `content/` 下的内容文件。它签出触发工作流的可信修订（`github.workflow_sha`），只运行该修订里的 `.github/scripts/content-json-validation.js`，不执行 PR 分支里的脚本。校验插件通过 GitHub API 读取 PR 文件清单、当前提交的文件树和文件内容，因此不需要把待审分支检出到工作目录。
 
 检查范围是这次 PR 改动到的攻略目录：从改动文件一路向上找到包含 `strategy.json` 的目录。对每个目录检查：
 

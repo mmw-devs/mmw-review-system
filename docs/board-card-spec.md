@@ -34,10 +34,12 @@
 | 分支 | 用途 | 谁可以合并 |
 | --- | --- | --- |
 | `main` | 稳定合集 | 只有 promotion bot |
-| `lane/dev` | 开发集成分支 | `dev-team` |
-| `lane/content` | 内容集成分支 | `review-team` |
+| `lane/dev` | 开发集成分支，保存全部工程文件 | `dev-team` |
+| `lane/content` | 内容集成分支，只保存 `content/` 下的内容文件 | `review-team` |
 
 长期分支统一放在 `lane/` 下，`main` 是唯一的主干；短分支按改动类型加前缀，这样两者不会混淆。
+
+内容分支与工程文件分开保存（约定）：`lane/content` 只包含 `content/` 下的内容文件，不包含 `.github/`、`src/`、`docs/` 等工程文件；工程文件只经 `lane/dev` 合并进 `main`。内容 PR 使用的 `pull_request_target` 工作流定义来自默认分支 `main`，不依赖 `lane/content` 里的文件。`promote-main` 对 `lane/dev` 做整分支合并，对 `lane/content` 只把 `content/` 目录同步进 `main`，不会把内容分支上的其他文件带入 `main`。
 
 短分支与 PR（机器强制）：
 
@@ -245,7 +247,7 @@ Project 的 draft issue 只是 Project 内部的草稿，不是仓库 Issue，�
 | `review-gate` | 校验内容 PR 的审核：机器人 PR 检查当前提交上的插件审核记录，人工 PR 检查 GitHub 批准 | 不授予审核或合并权限 |
 | `content-json-validation` | 校验内容 PR 改动到的攻略目录：JSON 语法与结构、HTML 与锚点、样式类与令牌、资源引用与文件是否存在；失败时在 PR 评论和 Actions 摘要列出位置与原因，并写回提交状态 | 不改攻略文字内容、不执行 PR 分支代码、不替代人工内容审核、不授予合并权限 |
 | `branch-cleanup` | 清理过期短分支 | 只在默认分支 `main` 上定时运行 |
-| `promote-main` | PR 合并进集成分支后，把集成分支推进 `main` | 不接受其他写入路径 |
+| `promote-main` | PR 合并进 `lane/dev` 后把整条分支合并进 `main`；PR 合并进 `lane/content` 后只把 `content/` 目录同步进 `main`（含删除） | 不接受其他写入路径；不会把 `lane/content` 上的工程文件带入 `main` |
 | `project-sync` | 把 Issue 和 PR 加入看板，按事件设置 Status、Area、Lane | 不填 Kind、Priority、Size；状态更新失败不阻塞合并 |
 
 `project-sync` 的事件对应：

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateStrategyJsonText } from '../src/content/strategy-validation';
 import { validateContentPr } from '../src/github/content-json-validation';
+import type { PullRequestFile } from '../src/github/types';
 
 const validStrategy = {
   schema_version: '1.0.0',
@@ -44,18 +45,14 @@ test('攻略 JSON 校验返回语法、结构和全部 HTML 问题，并给出�
   badHtml.assets.missing = { path: 'assets/img/missing.png' };
   badHtml.nodes['demo-p1-m01-g01-s01'].content =
     '<p class="unknown missing">正文</p><p class="guide-color-absent">x</p><p><img data-asset="absent" alt=""></p>';
-  const html = validateStrategyJsonText(JSON.stringify(badHtml), { classes: new Set(['guide-note']) });
+  const html = validateStrategyJsonText(JSON.stringify(badHtml));
   const contentPath = '/nodes/demo-p1-m01-g01-s01/content';
-  assert.equal(html.issues.filter(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.path === contentPath).length, 3);
+  assert.equal(html.issues.filter(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.path === contentPath).length, 2);
   assert.ok(html.issues.some(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.message.includes('`missing`')));
   assert.ok(html.issues.some(issue => issue.code === 'E_TOKEN_MISSING' && issue.path === contentPath && issue.message.includes('absent')));
   assert.ok(html.issues.some(issue => issue.code === 'E_ASSET_MISSING' && issue.path === contentPath));
   assert.ok(html.issues.filter(issue => issue.code === 'E_ASSET_UNUSED').length === 2);
   assert.ok(html.strategy);
-
-  const noCss = validateStrategyJsonText(JSON.stringify(badHtml), { classes: null });
-  assert.ok(!noCss.issues.some(issue => issue.code === 'E_STYLE_UNKNOWN'));
-  assert.ok(noCss.issues.some(issue => issue.code === 'E_TOKEN_MISSING'));
 
   const badBanner = structuredClone(validStrategy) as any;
   badBanner.nodes.demo.banner = 'BadCover';
@@ -63,13 +60,35 @@ test('攻略 JSON 校验返回语法、结构和全部 HTML 问题，并给出�
   assert.ok(banner.issues.some(issue => issue.path.endsWith('/banner') && issue.message.includes('封面须为 `assets` 中登记的资源 ID')));
 });
 
+test('样式契约接受固定类、已定义令牌类和图片尺寸类', () => {
+  const strategy = structuredClone(validStrategy);
+  strategy.nodes['demo-p1-m01-g01-s01'].content =
+    '<p class="guide-note guide-color-fire guide-background-fire guide-border-fire guide-font-size-large">正文</p>' +
+    '<p><img class="guide-image-1-1000000000" data-asset="example" alt="图"></p>';
+  assert.deepEqual(validateStrategyJsonText(JSON.stringify(strategy)).issues, []);
+});
+
+test('默认拒绝站点未定义的类、跨类别令牌和非法图片尺寸', () => {
+  const strategy = structuredClone(validStrategy);
+  const unknown = ['guide-unknown', 'guide-image-0-1', 'guide-image-1-01', 'guide-image-1000000001-1',
+    'guide-image-1-1000000001', 'guide-image-1-2px'];
+  const wrongTable = ['guide-color-large', 'guide-background-large', 'guide-border-large', 'guide-font-size-fire'];
+  strategy.nodes.demo.introduction = `<p class="${[...unknown, ...wrongTable].join(' ')}">须知</p>`;
+  const { issues } = validateStrategyJsonText(JSON.stringify(strategy));
+  assert.equal(issues.length, unknown.length + wrongTable.length);
+  for (const name of [...unknown, ...wrongTable]) {
+    const code = unknown.includes(name) ? 'E_STYLE_UNKNOWN' : 'E_TOKEN_MISSING';
+    assert.ok(issues.some(i => i.path === '/nodes/demo/introduction' && i.code === code && i.message.includes(name)), name);
+  }
+});
+
 const HEAD = 'a'.repeat(40);
 const BASE = { owner: 'mmw-devs', repo: 'mmw-review-system' };
 
 function fixture(options: {
   strategy?: unknown;
-  css?: string | null;
-  files?: string[];
+  files?: (string | PullRequestFile)[];
+  extraPaths?: string[];
   headRepo?: string;
   eventHead?: string;
   prRead?: (read: number, pr: any) => any;
@@ -78,10 +97,10 @@ function fixture(options: {
   changedFiles?: number;
 } = {}) {
   const strategyText = JSON.stringify(options.strategy ?? validStrategy);
-  const cssText = options.css === undefined ? '.guide-note { color: inherit; }\n' : options.css;
   const blobs = new Map<string, string>([['content/demo/strategy.json', strategyText]]);
-  if (cssText !== null) blobs.set('content/demo/guide.css', cssText);
   blobs.set('content/demo/assets/img/example.png', 'asset');
+  for (const path of options.extraPaths ?? []) blobs.set(path, 'extra');
+  const blobReads: string[] = [];
   const pr: any = {
     number: 7,
     state: 'open',
@@ -90,7 +109,8 @@ function fixture(options: {
     head: { ref: 'content/demo', sha: HEAD, repo: { full_name: options.headRepo ?? 'mmw-devs/mmw-review-system' } },
     base: { ref: 'lane/content', sha: 'b'.repeat(40) },
   };
-  const changedFiles = (options.files ?? ['content/demo/strategy.json']).map(filename => ({ filename, status: 'modified' }));
+  const changedFiles = (options.files ?? ['content/demo/strategy.json'])
+    .map(file => typeof file === 'string' ? { filename: file, status: 'modified' } : file);
   const context: any = {
     repo: BASE,
     payload: {
@@ -136,6 +156,7 @@ function fixture(options: {
         },
         getBlob: async ({ file_sha }: { file_sha: string }) => {
           const path = file_sha.slice(4);
+          blobReads.push(path);
           const text = blobs.get(path);
           if (text === undefined) throw new Error('unexpected blob');
           return { data: { encoding: 'base64', content: Buffer.from(text).toString('base64') } };
@@ -160,7 +181,7 @@ function fixture(options: {
     summary,
   };
   return {
-    context, core, github, created, updated, deleted, warnings, infos, summaryTexts,
+    context, core, github, created, updated, deleted, warnings, infos, summaryTexts, blobReads,
     get treeReads() { return treeReads; },
     run: () => validateContentPr({ github, context, core }),
   };
@@ -184,7 +205,7 @@ test('内容 PR 校验失败时创建带位置和原因的机器人评论，写�
   assert.ok(body.startsWith('<!-- content-json-validation -->\n'));
   assert.match(body, /@@? *content-json-validation|content-json-validation 检查未通过/u);
   assert.match(body, /content\/demo\/strategy\.json/u);
-  assert.match(body, /样式类 `unknown` 未在 `guide\.css` 中定义/u);
+  assert.match(body, /样式类 `unknown` 未在攻略站样式库中定义/u);
   assert.match(body, /`guide-color-absent` 引用的令牌 `absent` 未在/u);
   assert.match(body, /资源表登记的这个资源文件在本次提交中不存在/u);
   assert.match(body, /同页存在重复锚点 `id="demo-p1"`/u);
@@ -231,57 +252,57 @@ test('存在旧报告时更新原评论而不是重复创建', async () => {
   assert.match(f.updated[0].body, /样式类 `unknown`/u);
 });
 
-test('攻略目录缺少 guide.css 时报告原因，已有样式类改为由作者补文件确认', async () => {
-  const strategy = structuredClone(validStrategy);
-  strategy.nodes.demo.introduction = '<p class="guide-note">须知</p>';
-  const f = fixture({ css: null, strategy });
+test('内容目录不要求 guide.css，样式类按攻略站样式库契约校验', async () => {
+  const bad = structuredClone(validStrategy) as any;
+  bad.nodes['demo-p1-m01-g01-s01'].content =
+    '<p class="guide-figure guide-unknown">正文</p><p><img data-asset="example" alt="图"></p>';
+  const f = fixture({ strategy: bad });
   const result = await f.run();
   assert.equal(result.state, 'failure');
-  assert.equal(result.issueCount, 1);
-  assert.match(f.created[0].body, /content\/demo\/guide\.css/u);
-  assert.match(f.created[0].body, /缺少 `guide\.css` 样式文件，无法核对样式类/u);
+  assert.doesNotMatch(f.created[0].body, /guide\.css/u);
+  assert.match(f.created[0].body, /样式类 `guide-unknown` 未在攻略站样式库中定义/u);
 });
 
-test('正文类名以同目录 guide.css 为准，令牌和图片尺寸类也需要定义', async () => {
-  const strategy = structuredClone(validStrategy);
-  strategy.nodes['demo-p1-m01-g01-s01'].content =
-    '<p class="guide-custom guide-color-fire guide-font-size-large">正文</p>' +
-    '<p><img class="guide-image-9525-19050" data-asset="example" alt="图"></p>';
-  const css = '.guide-custom { border-color: var(--site-border); } /* .guide-color-fire{} #abc var(--missing) */';
-  const missing = fixture({ strategy, css });
-  assert.equal((await missing.run()).issueCount, 3);
-  for (const name of ['guide-color-fire', 'guide-font-size-large', 'guide-image-9525-19050']) {
-    assert.ok(missing.created[0].body.includes('样式类 `' + name + '` 未在 `guide.css` 中定义'));
-  }
-  const complete = fixture({ strategy, css: css +
-    '.guide-color-fire {color:var(--guide-color-fire)} .guide-font-size-large {font-size:var(--guide-font-size-large)}' +
-    '.guide-image-9525-19050 {width:1px}' });
-  assert.equal((await complete.run()).state, 'success');
-});
-
-test('只修改 guide.css 也会报告重复的颜色值和站点无法提供的变量', async () => {
+test('检查受影响攻略目录内所有 CSS 路径，不读取样式内容或扫描其他攻略的正文', async () => {
   const f = fixture({
-    files: ['content/demo/guide.css'],
-    css: '.guide-note {color:#ff0000; background-color:var(--guide-background-fire);' +
-      ' border-color:var(--guide-color-fire); font-size:var(--guide-font-size-missing)}',
+    files: ['content/demo/assets/img/example.png'],
+    extraPaths: ['content/demo/guide.css', 'content/demo/assets/img/style.CsS',
+      'content/other/strategy.json', 'content/other/guide.css'],
   });
   const result = await f.run();
   assert.equal(result.state, 'failure');
-  assert.equal(result.issueCount, 3);
+  assert.equal(result.issueCount, 2);
+  assert.deepEqual(f.blobReads, ['content/demo/strategy.json']);
   const body = f.created[0].body;
   assert.match(body, /content\/demo\/guide\.css/u);
-  assert.match(body, /颜色值.*#ff0000/u);
-  assert.match(body, /--guide-background-fire/u);
-  assert.match(body, /--guide-font-size-missing/u);
+  assert.match(body, /content\/demo\/assets\/img\/style\.CsS/u);
+  assert.match(body, /正文样式由攻略站维护/u);
+  assert.doesNotMatch(body, /content\/other/u);
 });
 
-test('样式检查识别 RGB 和 HSL 颜色函数，评论不转发函数参数', async () => {
-  for (const color of ['rgb(12, 34, 56)', 'rgba(12, 34, 56, .5)', 'hsl(12, 34%, 56%)', 'hsla(12, 34%, 56%, .5)']) {
-    const f = fixture({ css: `.guide-note {color:${color}}` });
-    assert.equal((await f.run()).state, 'failure');
-    assert.ok(f.created[0].body.includes('`' + color.split('(')[0] + '`'));
-    assert.doesNotMatch(f.created[0].body, /12, 34/u);
+test('只提 CSS 也会报错，删除旧 CSS 后按当前树通过', async () => {
+  for (const filename of ['content/demo/guide.css', 'content/extra/theme.CSS']) {
+    const added = fixture({ files: [filename], extraPaths: [filename] });
+    assert.equal((await added.run()).state, 'failure');
+    assert.ok(added.created[0].body.includes(filename));
+    assert.ok(!added.blobReads.includes(filename));
+    const removed = fixture({ files: [{ filename, status: 'removed' }] });
+    assert.equal((await removed.run()).state, 'success');
   }
+});
+
+test('跨目录改名时检查原攻略中遗留的样式和新路径上的 CSS', async () => {
+  const filename = 'content/extra/renamed.css';
+  const f = fixture({
+    files: [{ filename, previous_filename: 'content/demo/old.css', status: 'renamed' }],
+    extraPaths: ['content/demo/theme.css', filename],
+  });
+  assert.equal((await f.run()).issueCount, 2);
+  const body = f.created[0].body;
+  assert.ok(body.includes(filename));
+  assert.match(body, /content\/demo\/theme\.css/u);
+  assert.doesNotMatch(body, /old\.css/u);
+  assert.deepEqual(f.blobReads, ['content/demo/strategy.json']);
 });
 
 test('事件提交已过期、fork、非内容基线或关闭 PR 时不写报告和状态', async () => {

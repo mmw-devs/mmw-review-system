@@ -36,9 +36,7 @@ function cellStyles(pr: Element | undefined, styles: Styles, source: string) {
   }
   const align = val(pr, 'vAlign');
   if (align === 'center' || align === 'top' || align === 'bottom') {
-    const name = 'guide-cell-' + align;
-    styles.rules.set(name, 'vertical-align:' + (align === 'center' ? 'middle' : align));
-    classes.push(name);
+    classes.push(styles.cell(align));
   }
   return classes;
 }

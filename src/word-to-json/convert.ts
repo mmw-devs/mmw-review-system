@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { strategySchema, submissionSchema, type Strategy } from '../content/strategy-schema';
+import { guideStyles, styleRevision } from '../content/style-contract';
 import { readDocx, MAX_DOCX_BYTES, MAX_EXPANDED_BYTES } from './docx-package';
 import { readWord } from './word-reader';
 import { ConversionError, diagnostic, digest, type Issue, type Profile, profileSchema } from './model';
@@ -75,7 +76,8 @@ function tools() {
     converter: sourcesHash(__dirname),
     contract: sourcesHash(join(__dirname, '../content')),
     lock: digest(readFileSync(join(__dirname, '../../package-lock.json'))),
-    styles: digest(readFileSync(join(__dirname, 'styles.ts'))),
+    styles: digest(json(guideStyles)),
+    styleRevision,
   };
 }
 
@@ -94,14 +96,12 @@ function sorted(issues: Issue[]) {
 function candidate(strategy: Strategy, resources: Resource[], styles: Styles,
   mapping: Pick<ReturnType<typeof assemble>, 'sources'|'derived'>,
   inputs: Record<string, string>, issues: Issue[]) {
-  const css = styles.css();
   const versions = tools();
   const manifest = {
     complete: true, status: 'candidate',
     fingerprint: digest(json({ versions, inputs })), versions, inputs,
     files: {
       'strategy.json': digest(json(strategy)),
-      'guide.css': digest(css),
       ...Object.fromEntries(resources.map(r => [r.path, r.sha256])),
     },
     sources: mapping.sources,
@@ -110,7 +110,7 @@ function candidate(strategy: Strategy, resources: Resource[], styles: Styles,
     styles: Object.fromEntries(styles.roles),
     issues: sorted(issues),
   };
-  return { status:'candidate' as const, strategy, resources, css, manifest, issues };
+  return { status:'candidate' as const, strategy, resources, manifest, issues };
 }
 
 export type ConversionResult = ReturnType<typeof candidate> | { status:'failed'; issues: Issue[] };
@@ -155,7 +155,7 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
       }
       return failure();
     }
-    validateHtml(result.data, new Set(styles.rules.keys()));
+    validateHtml(result.data);
     return candidate(result.data, files, styles, mapping, {
       ...inputs, submission:digest(json(metadata.data)), profile:digest(json(profile.data)),
       ...(cover ? { banner:digest(cover) } : {}),

@@ -26,40 +26,6 @@ __export(content_json_validation_exports, {
 module.exports = __toCommonJS(content_json_validation_exports);
 var import_node_path = require("node:path");
 
-// src/content/guide-css.ts
-function inspectGuideCss(css) {
-  const source = css.replace(/\/\*[\s\S]*?\*\//gu, "");
-  const classes = /* @__PURE__ */ new Set();
-  const variables = /* @__PURE__ */ new Set();
-  for (const match of source.matchAll(/\.(-?[_a-zA-Z][_a-zA-Z0-9-]*)/gu)) classes.add(match[1]);
-  for (const match of source.matchAll(/var\(\s*(--[._a-zA-Z0-9-]+)/gu)) variables.add(match[1]);
-  const colorLiteral = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)(?=\([^)]*\))/u.exec(source)?.[0];
-  return { classes, variables, colorLiteral };
-}
-function collectGuideCssIssues(css, tokens) {
-  const issues = [];
-  if (css.colorLiteral) {
-    issues.push({
-      code: "E_CSS_COLOR_LITERAL",
-      path: "",
-      message: `\u68C0\u6D4B\u5230\u76F4\u63A5\u5199\u5165\u7684\u989C\u8272\u503C\uFF08\`${css.colorLiteral}\`\uFF09\u3002\u8BF7\u5C06\u539F\u6587\u989C\u8272\u4FDD\u5B58\u5728 \`tokens.colors\` \u4E2D\uFF0C\u5728 \`guide.css\` \u4E2D\u5F15\u7528\u989C\u8272\u53D8\u91CF\u6216\u7AD9\u70B9\u4E3B\u9898\u53D8\u91CF\u3002`
-    });
-  }
-  const known = /* @__PURE__ */ new Set([
-    ...Object.keys(tokens.colors).map((id) => "--guide-color-" + id),
-    ...Object.keys(tokens.font_sizes).map((id) => "--guide-font-size-" + id)
-  ]);
-  for (const name of css.variables) {
-    if (known.has(name) || name.startsWith("--site-")) continue;
-    issues.push({
-      code: "E_CSS_VARIABLE_UNKNOWN",
-      path: "",
-      message: `\u6837\u5F0F\u53D8\u91CF \`${name}\` \u672A\u5B9A\u4E49\u3002\u8BF7\u6838\u5BF9\u989C\u8272\u6216\u5B57\u53F7\u4EE4\u724C\uFF0C\u80CC\u666F\u548C\u8FB9\u6846\u4E5F\u4F7F\u7528 \`--guide-color-<ID>\`\u3002`
-    });
-  }
-  return issues;
-}
-
 // node_modules/parse5/dist/common/unicode.js
 var UNDEFINED_CODE_POINTS = /* @__PURE__ */ new Set([
   65534,
@@ -5445,7 +5411,7 @@ var LIMITED_QUIRKS_WITH_SYSTEM_ID_PUBLIC_ID_PREFIXES = [
   "-//w3c//dtd html 4.01 transitional//"
 ];
 function hasPrefix(publicId, prefixes) {
-  return prefixes.some((prefix) => publicId.startsWith(prefix));
+  return prefixes.some((prefix2) => publicId.startsWith(prefix2));
 }
 function isConforming(token) {
   return token.name === VALID_DOCTYPE_NAME && token.publicId === null && (token.systemId === null || token.systemId === VALID_SYSTEM_ID);
@@ -11782,11 +11748,11 @@ function isValidCIDRv6(value) {
   const parts = value.split("/");
   if (parts.length !== 2)
     return false;
-  const [address, prefix] = parts;
-  if (!prefix)
+  const [address, prefix2] = parts;
+  if (!prefix2)
     return false;
-  const prefixNum = Number(prefix);
-  if (`${prefixNum}` !== prefix)
+  const prefixNum = Number(prefix2);
+  if (`${prefixNum}` !== prefix2)
     return false;
   if (prefixNum < 0 || prefixNum > 128)
     return false;
@@ -22292,8 +22258,8 @@ function generateStringFormatCheck(doc, ctx, def, accessor, needsValue = true) {
       doc.write(`if (!${accessor}.includes(${esc(def.includes)})) return INVALID;`);
       break;
     case "starts_with": {
-      const prefix = def.prefix;
-      doc.write(`if (${accessor}.slice(0, ${prefix.length}) !== ${esc(prefix)}) return INVALID;`);
+      const prefix2 = def.prefix;
+      doc.write(`if (${accessor}.slice(0, ${prefix2.length}) !== ${esc(prefix2)}) return INVALID;`);
       break;
     }
     case "ends_with": {
@@ -23037,8 +23003,8 @@ function generateDiscriminatedUnionCheck(doc, ctx, def, accessor) {
       claimed.add(value);
     }
     const conditions = Array.from(values, (value) => literalEquality(ctx, discVar, value));
-    const prefix = firstBranch ? "if" : "else if";
-    doc.write(`${prefix} (${conditions.join(" || ")}) {`);
+    const prefix2 = firstBranch ? "if" : "else if";
+    doc.write(`${prefix2} (${conditions.join(" || ")}) {`);
     doc.indented((d) => {
       const branchOutput = generateCheck(d, ctx, option, accessor);
       d.write(`${outputVar} = ${branchOutput};`);
@@ -23986,12 +23952,12 @@ function _includes(includes, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _startsWith(prefix, params) {
+function _startsWith(prefix2, params) {
   return new $ZodCheckStartsWith({
     check: "string_format",
     format: "starts_with",
     ...normalizeParams(params),
-    prefix
+    prefix: prefix2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -28681,6 +28647,93 @@ var strategySchema = external_exports.strictObject({
   nodes: nodesSchema
 });
 
+// src/content/guide-styles.lock.json
+var guide_styles_lock_default = {
+  revision: "4db7ad9d39250650d9f0e4e59597d2ce276167f2",
+  contract: {
+    version: 1,
+    staticClasses: [
+      "guide-body",
+      "guide-both",
+      "guide-cell-bottom",
+      "guide-cell-center",
+      "guide-cell-top",
+      "guide-center",
+      "guide-figure",
+      "guide-figure-max-w-100",
+      "guide-figure-max-w-120",
+      "guide-figure-max-w-150",
+      "guide-figure-plain",
+      "guide-left",
+      "guide-link",
+      "guide-note",
+      "guide-right"
+    ],
+    tokenClasses: {
+      color: {
+        prefix: "guide-color-",
+        table: "colors"
+      },
+      background: {
+        prefix: "guide-background-",
+        table: "colors"
+      },
+      border: {
+        prefix: "guide-border-",
+        table: "colors"
+      },
+      "font-size": {
+        prefix: "guide-font-size-",
+        table: "font_sizes"
+      }
+    },
+    imageClass: {
+      prefix: "guide-image-",
+      maxEmu: 1e9
+    }
+  }
+};
+
+// src/content/style-contract-schema.ts
+var prefix = external_exports.string().regex(/^guide-[a-z0-9]+(?:-[a-z0-9]+)*-$/u);
+var color = external_exports.strictObject({ prefix, table: external_exports.literal("colors") });
+var guideStyleContractSchema = external_exports.strictObject({
+  version: external_exports.literal(1),
+  staticClasses: external_exports.array(external_exports.string().regex(/^guide-[a-z0-9]+(?:-[a-z0-9]+)*$/u)).min(1),
+  tokenClasses: external_exports.strictObject({
+    color,
+    background: color,
+    border: color,
+    "font-size": external_exports.strictObject({ prefix, table: external_exports.literal("font_sizes") })
+  }),
+  imageClass: external_exports.strictObject({ prefix, maxEmu: external_exports.int().positive() })
+}).refine(({ staticClasses, tokenClasses: tokenClasses2, imageClass: imageClass2 }) => {
+  const prefixes = [...Object.values(tokenClasses2), imageClass2].map((entry) => entry.prefix);
+  return new Set(staticClasses).size === staticClasses.length && prefixes.every((prefix2, index) => !prefixes.some((other, i) => i !== index && other.startsWith(prefix2)) && !staticClasses.some((name) => name.startsWith(prefix2)));
+}, "\u7AD9\u70B9\u6E05\u5355\u4E2D\u5B58\u5728\u91CD\u590D\u7C7B\u540D\u6216\u51B2\u7A81\u7684\u6837\u5F0F\u524D\u7F00");
+var styleLockSchema = external_exports.strictObject({
+  revision: external_exports.string().regex(/^[a-f0-9]{40}$/u),
+  contract: guideStyleContractSchema
+});
+
+// src/content/style-contract.ts
+var { revision: styleRevision, contract: guideStyles } = styleLockSchema.parse(guide_styles_lock_default);
+var fixed = new Set(guideStyles.staticClasses);
+var tokenClasses = Object.values(guideStyles.tokenClasses);
+var { imageClass } = guideStyles;
+function parseGuideTokenClass(name) {
+  for (const { prefix: prefix2, table } of tokenClasses) {
+    if (name.startsWith(prefix2) && name.length > prefix2.length) return { table, id: name.slice(prefix2.length) };
+  }
+  return null;
+}
+function isGuideStyleClass(name) {
+  if (fixed.has(name)) return true;
+  if (!name.startsWith(imageClass.prefix)) return false;
+  const match = /^([1-9]\d*)-([1-9]\d*)$/u.exec(name.slice(imageClass.prefix.length));
+  return !!match && Number(match[1]) <= imageClass.maxEmu && Number(match[2]) <= imageClass.maxEmu;
+}
+
 // src/content/validate-html.ts
 var inline = new Set("span strong em u s sup sub code br img a".split(" "));
 var blocks = new Set("p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquote table tbody tr th td figure figcaption".split(" "));
@@ -28729,7 +28782,7 @@ function checkTree(html, visit2) {
 function validSitePath(href) {
   return href.startsWith("/") && !href.startsWith("//") && !/[\s\\\x00-\x1f\x7f]/u.test(href);
 }
-function collectHtmlIssues(strategy, classes) {
+function collectHtmlIssues(strategy) {
   const { nodes, assets: assets2, tokens } = strategy;
   const issues = [];
   const unused = new Set(Object.keys(assets2));
@@ -28746,18 +28799,16 @@ function collectHtmlIssues(strategy, classes) {
     unused.delete(id);
   }
   function style(name, source) {
-    if (classes && !classes.has(name)) {
-      report("E_STYLE_UNKNOWN", `\u6837\u5F0F\u7C7B \`${name}\` \u672A\u5728 \`guide.css\` \u4E2D\u5B9A\u4E49\u3002`, source);
-    }
-    const token = /^guide-(color|background|border|font-size)-(.+)$/u.exec(name);
+    const token = parseGuideTokenClass(name);
     if (token) {
-      const kind = token[1];
-      const id = token[2];
-      const known = Object.hasOwn(kind === "font-size" ? tokens.font_sizes : tokens.colors, id);
-      if (!known) {
-        const table = kind === "font-size" ? "tokens.font_sizes" : "tokens.colors";
-        report("E_TOKEN_MISSING", `\u6837\u5F0F\u7C7B \`${name}\` \u5F15\u7528\u7684\u4EE4\u724C \`${id}\` \u672A\u5728 \`${table}\` \u4E2D\u5B9A\u4E49\u3002`, source);
+      const { table, id } = token;
+      if (!Object.hasOwn(tokens[table], id)) {
+        report("E_TOKEN_MISSING", `\u6837\u5F0F\u7C7B \`${name}\` \u5F15\u7528\u7684\u4EE4\u724C \`${id}\` \u672A\u5728 \`tokens.${table}\` \u4E2D\u5B9A\u4E49\u3002`, source);
       }
+      return;
+    }
+    if (!isGuideStyleClass(name)) {
+      report("E_STYLE_UNKNOWN", `\u6837\u5F0F\u7C7B \`${name}\` \u672A\u5728\u653B\u7565\u7AD9\u6837\u5F0F\u5E93\u4E2D\u5B9A\u4E49\u3002`, source);
     }
   }
   for (const [id, node2] of Object.entries(nodes)) {
@@ -28976,7 +29027,7 @@ function translateIssue(issue2) {
   if (message.startsWith("Invalid literal")) return "\u53D6\u503C\u4E0D\u7B26\u5408\u56FA\u5B9A\u8981\u6C42\u3002";
   return message || "\u5B57\u6BB5\u4E0D\u7B26\u5408\u89C4\u8303\u3002";
 }
-function validateStrategyJsonText(text, options = {}) {
+function validateStrategyJsonText(text) {
   let value;
   try {
     value = JSON.parse(text);
@@ -28995,7 +29046,7 @@ function validateStrategyJsonText(text, options = {}) {
     };
   }
   const strategy = parsed.data;
-  const htmlIssues = collectHtmlIssues(strategy, options.classes ?? null);
+  const htmlIssues = collectHtmlIssues(strategy);
   return {
     issues: htmlIssues.map((issue2) => ({
       code: issue2.code,
@@ -29080,7 +29131,7 @@ function buildReport(guides, total, maxIssues, maxChars) {
 `);
   }
   parts.push(
-    "\n> \u53EA\u4FEE\u6539 JSON \u7684\u683C\u5F0F\u6392\u7248\u3001\u5B57\u6BB5\u683C\u5F0F\u3001\u6837\u5F0F\u7C7B\u540D\u6216\u8D44\u6E90\u5F15\u7528\uFF0C\u4E0D\u8981\u4FEE\u6539\u3001\u79FB\u52A8\u3001\u589E\u5220\u4EFB\u4F55\u653B\u7565\u6587\u5B57\u5185\u5BB9\uFF08\u6807\u9898\u3001\u6B63\u6587\u3001\u56FE\u6CE8\u3001\u63D0\u793A\u3001\u94FE\u63A5\u6587\u5B57\u7B49\uFF09\u3002\u82E5\u4FEE\u590D\u5FC5\u987B\u6539\u52A8\u6587\u5B57\uFF0C\u8BF7\u4E0D\u8981\u81EA\u884C\u6539\u5199\uFF0C\u5148\u5411\u4F5C\u8005\u786E\u8BA4\u3002\n"
+    "\n> \u53EA\u4FEE\u6B63 JSON \u6392\u7248\u3001\u5B57\u6BB5\u683C\u5F0F\u3001\u6837\u5F0F\u7C7B\u540D\u548C\u8D44\u6E90\u5F15\u7528\uFF0C\u79FB\u9664\u8BEF\u63D0\u4EA4\u7684 CSS \u6587\u4EF6\u3002\u4E0D\u8981\u4FEE\u6539\u3001\u79FB\u52A8\u3001\u589E\u5220\u4EFB\u4F55\u653B\u7565\u6587\u5B57\u5185\u5BB9\uFF08\u6807\u9898\u3001\u6B63\u6587\u3001\u56FE\u6CE8\u3001\u63D0\u793A\u3001\u94FE\u63A5\u6587\u5B57\u7B49\uFF09\u3002\u82E5\u4FEE\u590D\u5FC5\u987B\u6539\u52A8\u6587\u5B57\uFF0C\u8BF7\u4E0D\u8981\u81EA\u884C\u6539\u5199\uFF0C\u5148\u5411\u4F5C\u8005\u786E\u8BA4\u3002\n"
   );
   return parts.join("");
 }
@@ -29140,7 +29191,7 @@ async function validateContentPr({
       pull_number: number4,
       per_page: 100
     });
-    if (!Array.isArray(files) || files.length !== pr.changed_files || files.some((file2) => !file2 || typeof file2.filename !== "string" || !file2.filename)) {
+    if (!Array.isArray(files) || files.length !== pr.changed_files || files.some((file2) => !file2 || typeof file2.filename !== "string" || !file2.filename || file2.status === "renamed" && !file2.previous_filename || file2.previous_filename !== void 0 && typeof file2.previous_filename !== "string")) {
       throw new ValidationInfraError("\u65E0\u6CD5\u53D6\u5F97\u5B8C\u6574\u7684 PR \u6587\u4EF6\u6E05\u5355\u3002");
     }
     const { data: treeData } = await github.rest.git.getTree({
@@ -29166,7 +29217,25 @@ async function validateContentPr({
       }
       return void 0;
     };
-    const guideDirs = [...new Set(files.map((file2) => findGuide(file2.filename)).filter((dir) => !!dir))].sort();
+    const changedPaths = new Set(files.flatMap((file2) => file2.previous_filename ? [file2.filename, file2.previous_filename] : [file2.filename]));
+    const cssByDir = /* @__PURE__ */ new Map();
+    for (const path of changedPaths) {
+      const dir = findGuide(path);
+      if (dir) cssByDir.set(dir, []);
+    }
+    for (const path of blobs.keys()) {
+      if (!path.startsWith(`${CONTENT_ROOT}/`) || !/\.css$/iu.test(path)) continue;
+      const dir = findGuide(path);
+      if (dir) {
+        cssByDir.get(dir)?.push(path);
+      } else if (changedPaths.has(path)) {
+        const parent = import_node_path.posix.dirname(path);
+        const paths = cssByDir.get(parent) ?? [];
+        paths.push(path);
+        cssByDir.set(parent, paths);
+      }
+    }
+    const guideDirs = [...cssByDir.keys()].sort();
     const stillCurrent = async () => {
       const { data: latest } = await github.rest.pulls.get({ owner, repo, pull_number: number4 });
       return latest.number === number4 && latest.state === "open" && latest.head?.sha === headSha && latest.base?.ref === CONTENT_BASE;
@@ -29212,7 +29281,6 @@ async function validateContentPr({
     const allIssues = [];
     for (const dir of guideDirs) {
       const strategyPath = `${dir}/strategy.json`;
-      const cssPath = `${dir}/guide.css`;
       const fileIssues = /* @__PURE__ */ new Map();
       const addIssue = (issue2) => {
         allIssues.push(issue2);
@@ -29220,26 +29288,23 @@ async function validateContentPr({
         list.push(issue2);
         fileIssues.set(issue2.file, list);
       };
-      const strategyBlob = blobs.get(strategyPath);
-      const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
-      const cssBlob = blobs.get(cssPath);
-      const css = cssBlob && inspectGuideCss(await readBlobText(github, owner, repo, cssPath, cssBlob));
-      if (!css) {
+      for (const file2 of cssByDir.get(dir)) {
         addIssue({
-          file: cssPath,
-          code: "E_GUIDE_CSS_MISSING",
+          file: file2,
+          code: "E_CONTENT_CSS",
           path: "",
-          message: "\u653B\u7565\u76EE\u5F55\u7F3A\u5C11 `guide.css` \u6837\u5F0F\u6587\u4EF6\uFF0C\u65E0\u6CD5\u6838\u5BF9\u6837\u5F0F\u7C7B\uFF0C\u8BF7\u7531\u4F5C\u8005\u8865\u9F50\u6216\u786E\u8BA4\u3002"
+          message: "\u6B63\u6587\u6837\u5F0F\u7531\u653B\u7565\u7AD9\u7EF4\u62A4\uFF0C\u8BF7\u4ECE\u5185\u5BB9\u63D0\u4EA4\u4E2D\u79FB\u9664\u6B64 CSS \u6587\u4EF6\u3002"
         });
       }
-      const validation = validateStrategyJsonText(strategyText, { classes: css?.classes });
+      const strategyBlob = blobs.get(strategyPath);
+      if (!strategyBlob) {
+        guides.push({ dir, fileIssues });
+        continue;
+      }
+      const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
+      const validation = validateStrategyJsonText(strategyText);
       for (const issue2 of validation.issues) addIssue({ ...issue2, file: strategyPath });
       if (validation.strategy) {
-        if (css) {
-          for (const issue2 of collectGuideCssIssues(css, validation.strategy.tokens)) {
-            addIssue({ ...issue2, file: cssPath });
-          }
-        }
         for (const [id, asset] of Object.entries(validation.strategy.assets)) {
           const assetPath = `${dir}/${asset.path}`;
           if (!blobs.has(assetPath)) {

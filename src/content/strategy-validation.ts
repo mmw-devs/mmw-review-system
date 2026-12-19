@@ -165,10 +165,7 @@ function translateIssue(issue: IssueLike): string {
 /**
  * 校验一份攻略 JSON 文本。结构错误与内容规则问题会一并返回，不因第一条错误停止。
  */
-export function validateStrategyJsonText(
-  text: string,
-  options: { classes?: ReadonlySet<string> | null } = {},
-): StrategyValidationResult {
+export function validateStrategyJsonText(text: string): StrategyValidationResult {
   let value: unknown;
   try {
     value = JSON.parse(text);
@@ -187,7 +184,7 @@ export function validateStrategyJsonText(
     };
   }
   const strategy = parsed.data;
-  const htmlIssues = collectHtmlIssues(strategy, options.classes ?? null);
+  const htmlIssues = collectHtmlIssues(strategy);
   return {
     issues: htmlIssues.map(issue => ({
       code: issue.code,

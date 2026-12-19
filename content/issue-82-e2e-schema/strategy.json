@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "tokens": {
+    "colors": {},
+    "font_sizes": {}
+  },
+  "assets": {},
+  "nodes": {
+    "schemae2e": {
+      "name": "结构问题测试副本",
+      "title": "结构问题测试攻略",
+      "type": "dungeon",
+      "extra": "这个字段不在规范中"
+    },
+    "schemae2e-p1": {
+      "title": "P1"
+    },
+    "schemae2e-p1-desc01": {
+      "content": "<p>用于验证 JSON 结构校验的说明。</p>"
+    }
+  }
+}

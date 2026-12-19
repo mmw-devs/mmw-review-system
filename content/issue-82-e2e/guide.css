@@ -1,0 +1,11 @@
+.guide-note {
+  color: var(--guide-color-fire);
+}
+
+.guide-color-fire {
+  color: var(--guide-color-fire);
+}
+
+.guide-color-ghost {
+  color: var(--guide-color-ghost);
+}

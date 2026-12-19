@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "tokens": {
+    "colors": {
+      "fire": {
+        "value": "#ff3030"
+      }
+    },
+    "font_sizes": {}
+  },
+  "assets": {
+    "test-image": {
+      "path": "assets/test-image.svg"
+    },
+    "missing-image": {
+      "path": "assets/missing.png"
+    },
+    "unused-image": {
+      "path": "assets/unused.png"
+    }
+  },
+  "nodes": {
+    "issue82e2e": {
+      "name": "规范校验测试副本",
+      "title": "规范校验测试攻略",
+      "introduction": "<p>这段文字用于验证内容 PR 的 JSON 规范校验流程，修复时不应改动。</p>"
+    },
+    "issue82e2e-p1": {
+      "title": "P1"
+    },
+    "issue82e2e-p1-m01": {
+      "title": "测试机制"
+    },
+    "issue82e2e-p1-m01-desc01": {
+      "content": "<p>机制说明。<span class=\"guide-color-fire\">已知颜色</span><span class=\"guide-color-ghost\">未知颜色</span><span class=\"guide-unknown\">未定义样式</span></p><figure><img data-asset=\"test-image\" alt=\"存在的测试图\" /><figcaption>测试图说明。</figcaption></figure><p><img data-asset=\"missing-image\" alt=\"缺失的测试图\" /></p><p><img data-asset=\"not-registered\" alt=\"未登记的测试图\" /></p><p><a href=\"#issue82e2e-p1-m01\">返回机制</a> <a href=\"#missing-anchor\">不存在的锚点</a></p><div>不允许的标签。</div>"
+    },
+    "issue82e2e-p1-m01-g01": {},
+    "issue82e2e-p1-m01-g01-s01": {
+      "content": "<p>具体解法。<strong>强调文字</strong></p><p>未闭合的段落"
+    }
+  }
+}

@@ -23,6 +23,9 @@
     "demo-p1": {
       "title": "P1"
     },
+    "demo-p1-content01": {
+      "content": "<p>填写阶段共有正文。</p>"
+    },
     "demo-p1-m01": {
       "title": "机制名称"
     },

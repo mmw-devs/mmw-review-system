@@ -1,4 +1,5 @@
 import { posix } from 'node:path';
+import { STRATEGY_SCHEMA_VERSION } from '../content/strategy-structure';
 import { validateStrategyJsonText, type StrategyIssue } from '../content/strategy-validation';
 import type { Comment, Context, Core, GithubClient, PullRequest, PullRequestFile } from './types';
 
@@ -65,7 +66,7 @@ function buildReport(
   const header = [
     '## content-json-validation 检查未通过',
     '',
-    `共发现 ${total} 处不符合攻略 JSON 规范（\`1.0.0\`）的地方。请按位置和原因修正格式、字段、样式类或资源引用。`,
+    `共发现 ${total} 处不符合攻略 JSON 规范（\`${STRATEGY_SCHEMA_VERSION}\`）的地方。请按位置和原因修正格式、字段、样式类或资源引用。`,
     '',
   ].join('\n');
   const parts: string[] = [header];

@@ -26,6 +26,155 @@ __export(content_json_validation_exports, {
 module.exports = __toCommonJS(content_json_validation_exports);
 var import_node_path = require("node:path");
 
+// src/content/strategy-structure.ts
+var STRATEGY_SCHEMA_VERSION = "1.0.0";
+var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
+var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
+var FONT_SIZE_UNIT = "px";
+var COLOR_RE = /^#[0-9a-fA-F]{6}$/u;
+var RECOMMEND_SOLUTION_MARKERS = ["\uFF08\u63A8\u8350\uFF09", "(\u63A8\u8350)"];
+function hasVisibleText(value) {
+  return /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(value);
+}
+function isHttpUrl(value) {
+  if (typeof value !== "string" || !/^https?:\/\/[^/?#]/i.test(value) || /[\s\\\x00-\x1f\x7f]/u.test(value)) return false;
+  const url2 = URL.parse(value);
+  return !!url2 && !url2.username && !url2.password;
+}
+var heading = { name: "title", type: "title", required: true, label: "\u6807\u9898" };
+var optionalTitle = { ...heading, required: false };
+var section = [
+  optionalTitle,
+  { name: "content", type: "content", required: true, label: "\u6B63\u6587" }
+];
+var BLOCK_DEFINITIONS = {
+  duty: {
+    label: "\u526F\u672C\u5757",
+    example: "demo",
+    childKinds: ["phase"],
+    requiresChild: true,
+    fields: [
+      { name: "name", type: "text", required: true, label: "\u526F\u672C\u540D\u79F0" },
+      { ...heading, label: "\u5B8C\u6574\u6587\u6863\u6807\u9898" },
+      { name: "short", type: "text", required: false, label: "\u526F\u672C\u7B80\u79F0" },
+      { name: "type", type: "enum", required: false, label: "\u526F\u672C\u5206\u7C7B", values: ["raid", "ultimate", "trial"] },
+      { name: "description", type: "string", required: false, label: "\u9875\u9762\u7B80\u4ECB" },
+      { name: "banner", type: "asset", required: false, label: "\u5C01\u9762" },
+      { name: "videoLink", type: "httpUrl", required: false, label: "\u89C6\u9891\u653B\u7565" },
+      { name: "docLink", type: "httpUrl", required: false, label: "\u539F\u6587\u6863" },
+      { name: "introduction", type: "content", required: false, label: "\u5F15\u8A00\u548C\u653B\u7565\u987B\u77E5" },
+      { name: "preparation", type: "content", required: false, label: "\u6218\u524D\u51C6\u5907" }
+    ]
+  },
+  phase: {
+    label: "\u9636\u6BB5\u5757",
+    example: "demo-p1",
+    childKinds: ["content", "desc", "group", "mechanic"],
+    fields: [heading],
+    requiresContent: true
+  },
+  mechanic: {
+    label: "\u673A\u5236\u5757",
+    example: "demo-p1-m01",
+    childKinds: ["content", "desc", "group"],
+    fields: [heading]
+  },
+  desc: { label: "\u8BF4\u660E\u5757", example: "demo-p1-m01-desc01", childKinds: [], fields: section },
+  content: { label: "\u6B63\u6587\u5757", example: "demo-p1-content01", childKinds: [], fields: section },
+  group: {
+    label: "\u89E3\u6CD5\u5757",
+    example: "demo-p1-m01-g01",
+    childKinds: ["solution"],
+    fields: [optionalTitle],
+    requiresChild: true
+  },
+  solution: { label: "\u65B9\u6848\u5757", example: "demo-p1-m01-g01-s01", childKinds: [], fields: section }
+};
+var STRUCTURAL_KINDS = Object.keys(BLOCK_DEFINITIONS);
+function blockDefinition(kind) {
+  return BLOCK_DEFINITIONS[kind];
+}
+var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)(?:-s(?<solution>0[1-9]|[1-9][0-9]+))?))?)?(?![\s\S])/u;
+function parseStructuralId(id) {
+  const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
+  if (!fields?.duty) return void 0;
+  const { duty, phase, subphase, mechanic, blockKind, block, group, solution } = fields;
+  let kind = "duty";
+  if (solution) kind = "solution";
+  else if (group) kind = "group";
+  else if (blockKind === "desc" || blockKind === "content") kind = blockKind;
+  else if (mechanic) kind = "mechanic";
+  else if (phase) kind = "phase";
+  return {
+    duty,
+    phase,
+    subphase,
+    mechanic,
+    blockKind,
+    block,
+    group,
+    solution,
+    kind,
+    parentId: phase ? id.slice(0, id.lastIndexOf("-")) : void 0,
+    phaseId: phase ? `${duty}-p${phase}${subphase ? "." + subphase : ""}` : void 0
+  };
+}
+function compare(a = "", b = "") {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+function compareNumber(a = "", b = "") {
+  return a.length - b.length || compare(a, b);
+}
+function compareStructuralIds(left, right) {
+  const a = parseStructuralId(left);
+  const b = parseStructuralId(right);
+  if (!a || !b) throw new RangeError("\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF");
+  return compare(a.duty, b.duty) || compareNumber(a.phase, b.phase) || compareNumber(a.subphase, b.subphase) || compareNumber(a.mechanic, b.mechanic) || compareNumber(a.group, b.group) || compareNumber(a.solution, b.solution) || compare(a.blockKind, b.blockKind) || compareNumber(a.block, b.block);
+}
+function indexStructure(nodes) {
+  const parsedNodes = /* @__PURE__ */ new Map();
+  const childrenIndex = /* @__PURE__ */ new Map();
+  const issues = [];
+  const populated = /* @__PURE__ */ new Set();
+  let roots = 0;
+  for (const [id, node2] of Object.entries(nodes)) {
+    const parsed = parseStructuralId(id);
+    if (!parsed) {
+      issues.push({ id, message: "\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF" });
+      continue;
+    }
+    parsedNodes.set(id, parsed);
+    const { parentId, phaseId, kind } = parsed;
+    if (parentId) {
+      const siblings = childrenIndex.get(parentId) ?? [];
+      siblings.push(id);
+      childrenIndex.set(parentId, siblings);
+    } else {
+      roots++;
+    }
+    if (phaseId && node2 && typeof node2 === "object" && blockDefinition(kind).fields.some(
+      (field) => field.type === "content" && Object.hasOwn(node2, field.name)
+    )) populated.add(phaseId);
+  }
+  if (roots !== 1) issues.push({ message: "\u6574\u7BC7\u653B\u7565\u987B\u5C5E\u4E8E\u552F\u4E00\u526F\u672C" });
+  for (const [id, { kind, parentId }] of parsedNodes) {
+    if (parentId) {
+      const parent = parsedNodes.get(parentId);
+      if (!parent) issues.push({ id, message: "\u7F3A\u5C11\u76F4\u63A5\u4E0A\u7EA7\u5185\u5BB9\u5757 " + parentId });
+      else if (!blockDefinition(parent.kind).childKinds.includes(kind)) {
+        issues.push({ id, message: `${kind} \u4E0D\u80FD\u76F4\u63A5\u653E\u5728 ${parent.kind} \u5185` });
+      }
+    }
+    const definition = blockDefinition(kind);
+    if (definition.requiresChild && !childrenIndex.has(id)) {
+      issues.push({ id, message: kind === "duty" ? "\u653B\u7565\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u9636\u6BB5" : "\u89E3\u6CD5\u7F3A\u5C11\u6709\u6548\u65B9\u6848" });
+    }
+    if (definition.requiresContent && !populated.has(id)) issues.push({ id, message: "\u9636\u6BB5\u7F3A\u5C11\u6709\u6548\u6B63\u6587" });
+  }
+  for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds);
+  return { parsedNodes, childrenIndex, issues };
+}
+
 // node_modules/parse5/dist/common/unicode.js
 var UNDEFINED_CODE_POINTS = /* @__PURE__ */ new Set([
   65534,
@@ -24293,12 +24442,12 @@ function describe(description) {
   return ch;
 }
 // @__NO_SIDE_EFFECTS__
-function meta(metadata2) {
+function meta(metadata) {
   const ch = new $ZodCheck({ check: "meta" });
   ch._zod.onattach = [
     (inst) => {
       const existing = globalRegistry.get(inst) ?? {};
-      globalRegistry.add(inst, { ...existing, ...metadata2 });
+      globalRegistry.add(inst, { ...existing, ...metadata });
     }
   ];
   ch._zod.check = () => {
@@ -28482,43 +28631,9 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// src/content/structural-id.ts
-var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)(?:-s(?<solution>0[1-9]|[1-9][0-9]+))?))?)?(?![\s\S])/u;
-function parseStructuralId(id) {
-  const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
-  if (!fields?.duty) return void 0;
-  const { duty, phase, subphase, mechanic, blockKind, block, group, solution } = fields;
-  let kind = "duty";
-  if (solution) kind = "solution";
-  else if (group) kind = "group";
-  else if (blockKind === "desc" || blockKind === "content") kind = blockKind;
-  else if (mechanic) kind = "mechanic";
-  else if (phase) kind = "phase";
-  return {
-    duty,
-    phase,
-    subphase,
-    mechanic,
-    blockKind,
-    block,
-    group,
-    solution,
-    kind,
-    parentId: phase ? id.slice(0, id.lastIndexOf("-")) : void 0,
-    phaseId: phase ? `${duty}-p${phase}${subphase ? "." + subphase : ""}` : void 0
-  };
-}
-
 // src/content/strategy-schema.ts
-var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 var localId = external_exports.string().regex(LOCAL_ID_RE);
-var visible = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u;
-var nonBlank = external_exports.string().regex(visible);
-function isHttpUrl(value) {
-  if (!/^https?:\/\/[^/?#]/i.test(value) || /[\s\\\x00-\x1f\x7f]/u.test(value)) return false;
-  const url2 = URL.parse(value);
-  return !!url2 && !url2.username && !url2.password;
-}
+var nonBlank = external_exports.string().refine(hasVisibleText, "\u987B\u6709\u5B9E\u8D28\u6587\u5B57");
 function inspectHtml(html) {
   const stack = parseFragment(html).childNodes.slice().reverse();
   const text = [];
@@ -28539,88 +28654,61 @@ function inspectHtml(html) {
 function htmlText(html) {
   return inspectHtml(html).text;
 }
-var title = external_exports.string().refine((html) => visible.test(htmlText(html)), "\u6807\u9898\u987B\u6709\u5B9E\u8D28\u6587\u5B57");
+var title = external_exports.string().refine((html) => hasVisibleText(htmlText(html)), "\u6807\u9898\u987B\u6709\u5B9E\u8D28\u6587\u5B57");
 var body = external_exports.string().refine((html) => {
   const { text, image } = inspectHtml(html);
-  return image || visible.test(text);
+  return image || hasVisibleText(text);
 }, "\u6B63\u6587\u987B\u6709\u5B9E\u8D28\u6587\u5B57\u6216\u56FE\u7247");
 var httpLink = external_exports.string().refine(isHttpUrl, "\u94FE\u63A5\u987B\u4E3A\u65E0\u8D26\u53F7\u5BC6\u7801\u7684 HTTP(S) \u5730\u5740");
-var metadata = {
-  name: nonBlank,
-  short: nonBlank.optional(),
-  type: external_exports.enum(["raid", "ultimate", "trial"]).optional(),
-  description: external_exports.string().optional(),
-  videoLink: httpLink.optional(),
-  docLink: httpLink.optional()
-};
-var submissionSchema = external_exports.strictObject({
-  ...metadata,
+var fieldSchemas = { text: nonBlank, string: external_exports.string(), title, content: body, asset: localId, httpUrl: httpLink };
+function makeNodeSchema(kind) {
+  const fields = BLOCK_DEFINITIONS[kind].fields;
+  const shape = {};
+  for (const field of fields) {
+    const schema = field.type === "enum" ? external_exports.enum(field.values) : fieldSchemas[field.type];
+    shape[field.name] = field.required ? schema : schema.optional();
+  }
+  return external_exports.strictObject(shape);
+}
+var nodeSchemas = Object.fromEntries(
+  STRUCTURAL_KINDS.map((kind) => [kind, makeNodeSchema(kind)])
+);
+var submissionSchema = nodeSchemas.duty.omit({
+  title: true,
+  introduction: true,
+  preparation: true,
+  banner: true
+}).extend({
   duty: external_exports.string().refine((id) => parseStructuralId(id)?.kind === "duty", "\u526F\u672C\u77ED ID \u683C\u5F0F\u9519\u8BEF"),
   banner: nonBlank.regex(/^(?!\.{1,2}$)[^\\/:*\x00-\x1f?"<>|]+$/u, "\u5C01\u9762\u987B\u4F7F\u7528\u9644\u4EF6\u540D").optional()
 });
-var heading = external_exports.strictObject({ title });
-var section = external_exports.strictObject({ title: title.optional(), content: body });
-var nodeSchemas = {
-  duty: external_exports.strictObject({
-    ...metadata,
-    title,
-    banner: localId.optional(),
-    introduction: body.optional(),
-    preparation: body.optional()
-  }),
-  phase: heading,
-  mechanic: heading,
-  desc: section,
-  content: section,
-  group: external_exports.strictObject({ title: title.optional() }),
-  solution: section
-};
 var nodesSchema = external_exports.custom(
   (value) => value !== null && typeof value === "object" && [null, Object.prototype].includes(Object.getPrototypeOf(value)),
   "\u5185\u5BB9\u5757\u8868\u987B\u4E3A\u5BF9\u8C61"
 ).transform((nodes, ctx) => {
   const result = {};
-  const duties = /* @__PURE__ */ new Set();
-  const phases = /* @__PURE__ */ new Set();
-  const populated = /* @__PURE__ */ new Set();
-  const groups = /* @__PURE__ */ new Set();
-  const withSolutions = /* @__PURE__ */ new Set();
+  const { parsedNodes, issues } = indexStructure(nodes);
   const recommended = /* @__PURE__ */ new Set();
   function report(message, ...path) {
     ctx.addIssue({ code: "custom", message, path });
   }
-  for (const [id, value] of Object.entries(nodes)) {
-    const parsed = parseStructuralId(id);
-    if (!parsed) {
-      report("\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF", id);
-      continue;
-    }
-    const { kind, duty, parentId, phaseId } = parsed;
-    duties.add(duty);
-    if (parentId && !Object.hasOwn(nodes, parentId)) report("\u7F3A\u5C11\u76F4\u63A5\u4E0A\u7EA7\u5185\u5BB9\u5757", id);
-    if (kind === "phase") phases.add(id);
-    if (kind === "group") groups.add(id);
-    const check2 = nodeSchemas[kind].safeParse(value);
+  for (const { id, message } of issues) report(message, ...id === void 0 ? [] : [id]);
+  for (const [id, { kind, parentId }] of parsedNodes) {
+    const check2 = nodeSchemas[kind].safeParse(nodes[id]);
     if (!check2.success) {
       for (const issue2 of check2.error.issues) report(issue2.message, id, ...issue2.path.map(String));
       continue;
     }
     const node2 = check2.data;
     result[id] = node2;
-    if (phaseId && "content" in node2) populated.add(phaseId);
     if (kind === "solution" && parentId) {
-      withSolutions.add(parentId);
       const name = node2.title && htmlText(node2.title);
-      if (name && (name.includes("\uFF08\u63A8\u8350\uFF09") || name.includes("(\u63A8\u8350)"))) {
+      if (name && RECOMMEND_SOLUTION_MARKERS.some((marker) => name.includes(marker))) {
         if (recommended.has(parentId)) report("\u540C\u4E00\u89E3\u6CD5\u4E0B\u6709\u591A\u4E2A\u63A8\u8350\u65B9\u6848", id, "title");
         recommended.add(parentId);
       }
     }
   }
-  if (duties.size !== 1) report("\u6574\u7BC7\u653B\u7565\u987B\u5C5E\u4E8E\u552F\u4E00\u526F\u672C");
-  if (!phases.size) report("\u653B\u7565\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u9636\u6BB5");
-  for (const id of phases) if (!populated.has(id)) report("\u9636\u6BB5\u7F3A\u5C11\u6709\u6548\u6B63\u6587", id);
-  for (const id of groups) if (!withSolutions.has(id)) report("\u89E3\u6CD5\u7F3A\u5C11\u6709\u6548\u65B9\u6848", id);
   return result;
 });
 function namedEntries(schema) {
@@ -28632,16 +28720,16 @@ function namedEntries(schema) {
   }, external_exports.record(localId, schema));
 }
 var assets = namedEntries(external_exports.strictObject({
-  path: external_exports.string().regex(/^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u)
+  path: external_exports.string().regex(ASSET_PATH_RE)
 })).refine(
   (entries) => new Set(Object.values(entries).map((a) => a.path)).size === Object.keys(entries).length,
   "\u540C\u4E00\u8DEF\u5F84\u7684\u8D44\u6E90\u5E94\u590D\u7528\u4E00\u4E2A ID"
 );
 var strategySchema = external_exports.strictObject({
-  schema_version: external_exports.literal("1.0.0"),
+  schema_version: external_exports.literal(STRATEGY_SCHEMA_VERSION),
   tokens: external_exports.strictObject({
-    colors: namedEntries(external_exports.strictObject({ value: external_exports.string().regex(/^#[0-9a-fA-F]{6}$/u) })),
-    font_sizes: namedEntries(external_exports.strictObject({ value: external_exports.number().positive(), unit: external_exports.literal("px") }))
+    colors: namedEntries(external_exports.strictObject({ value: external_exports.string().regex(COLOR_RE) })),
+    font_sizes: namedEntries(external_exports.strictObject({ value: external_exports.number().positive(), unit: external_exports.literal(FONT_SIZE_UNIT) }))
   }),
   assets,
   nodes: nodesSchema
@@ -28812,21 +28900,24 @@ function collectHtmlIssues(strategy) {
     }
   }
   for (const [id, node2] of Object.entries(nodes)) {
-    const page = parseStructuralId(id).phaseId ?? id;
+    const { phaseId, kind } = parseStructuralId(id);
+    const page = phaseId ?? id;
     const anchors = pages.get(page) ?? /* @__PURE__ */ new Set();
     pages.set(page, anchors);
     if (anchors.has(id)) report("E_ANCHOR_DUPLICATE", `HTML \u951A\u70B9\u4E0E\u5185\u5BB9\u5757 ID \`${id}\` \u51B2\u7A81\u3002`, `/nodes/${id}`);
     anchors.add(id);
-    if ("banner" in node2 && node2.banner) image(node2.banner, "/nodes/" + id + "/banner");
-    for (const [field, html] of Object.entries(node2)) {
-      if (!["title", "content", "introduction", "preparation"].includes(field) || typeof html !== "string") continue;
+    for (const { name: field, type } of blockDefinition(kind).fields) {
+      const html = Reflect.get(node2, field);
+      if (typeof html !== "string") continue;
       const source = "/nodes/" + id + "/" + field;
+      if (type === "asset") image(html, source);
+      if (type !== "title" && type !== "content") continue;
       const policy = (message) => report("E_HTML_POLICY", message, source);
       const malformed = (message = "HTML \u7ED3\u6784\u4E0D\u5B8C\u6574\u6216\u88AB\u6D4F\u89C8\u5668\u81EA\u52A8\u4FEE\u590D\uFF0C\u8BF7\u68C0\u67E5\u539F\u6587\u5D4C\u5957\u3002") => report("E_HTML_STRUCTURE", message, source);
       try {
         checkTree(html, ({ tagName, attrs, childNodes, parentNode }) => {
-          if (!inline.has(tagName) && (field === "title" || !blocks.has(tagName))) {
-            policy(field === "title" ? `\u6807\u9898\u53EA\u5141\u8BB8\u884C\u5185\u6807\u7B7E\uFF0C\u53D1\u73B0 \`<${tagName}>\`\u3002` : `\u6B63\u6587\u4E0D\u5141\u8BB8\u4F7F\u7528 \`<${tagName}>\` \u6807\u7B7E\u3002`);
+          if (!inline.has(tagName) && (type === "title" || !blocks.has(tagName))) {
+            policy(type === "title" ? `\u6807\u9898\u53EA\u5141\u8BB8\u884C\u5185\u6807\u7B7E\uFF0C\u53D1\u73B0 \`<${tagName}>\`\u3002` : `\u6B63\u6587\u4E0D\u5141\u8BB8\u4F7F\u7528 \`<${tagName}>\` \u6807\u7B7E\u3002`);
           }
           const parent = parentNode && "tagName" in parentNode ? parentNode.tagName : "";
           if (structuralTags.has(tagName) && !containers.get(parent)?.includes(tagName)) {
@@ -29023,7 +29114,6 @@ function translateIssue(issue2) {
   }
   if (message.startsWith("Invalid input: expected one of")) return "\u53D6\u503C\u4E0D\u5728\u5141\u8BB8\u8303\u56F4\u5185\u3002";
   if (message.startsWith("Too big")) return "\u6570\u503C\u5927\u4E8E\u5141\u8BB8\u7684\u6700\u5927\u503C\u3002";
-  if (last === "schema_version" && /1\.0\.0/u.test(message)) return '\u53EA\u5141\u8BB8\u53D6\u503C `"1.0.0"`\u3002';
   if (message.startsWith("Invalid literal")) return "\u53D6\u503C\u4E0D\u7B26\u5408\u56FA\u5B9A\u8981\u6C42\u3002";
   return message || "\u5B57\u6BB5\u4E0D\u7B26\u5408\u89C4\u8303\u3002";
 }
@@ -29088,7 +29178,7 @@ function buildReport(guides, total, maxIssues, maxChars) {
   const header = [
     "## content-json-validation \u68C0\u67E5\u672A\u901A\u8FC7",
     "",
-    `\u5171\u53D1\u73B0 ${total} \u5904\u4E0D\u7B26\u5408\u653B\u7565 JSON \u89C4\u8303\uFF08\`1.0.0\`\uFF09\u7684\u5730\u65B9\u3002\u8BF7\u6309\u4F4D\u7F6E\u548C\u539F\u56E0\u4FEE\u6B63\u683C\u5F0F\u3001\u5B57\u6BB5\u3001\u6837\u5F0F\u7C7B\u6216\u8D44\u6E90\u5F15\u7528\u3002`,
+    `\u5171\u53D1\u73B0 ${total} \u5904\u4E0D\u7B26\u5408\u653B\u7565 JSON \u89C4\u8303\uFF08\`${STRATEGY_SCHEMA_VERSION}\`\uFF09\u7684\u5730\u65B9\u3002\u8BF7\u6309\u4F4D\u7F6E\u548C\u539F\u56E0\u4FEE\u6B63\u683C\u5F0F\u3001\u5B57\u6BB5\u3001\u6837\u5F0F\u7C7B\u6216\u8D44\u6E90\u5F15\u7528\u3002`,
     ""
   ].join("\n");
   const parts = [header];

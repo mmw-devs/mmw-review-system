@@ -26,10 +26,10 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 | --- | --- |
 | `content/` | 审核通过的攻略 JSON 及图片资源；当前为占位说明 |
 | `src/github/` | 分支策略、审核门禁、分支清理和看板同步 |
-| `src/content/` | 攻略数据运行时校验、结构 ID 解析与比较 |
+| `src/content/` | 攻略数据运行时校验、内容块定义和结构 ID 解析与排序 |
+| `packages/strategy-structure/` | [攻略结构规范包](docs/strategy-structure.md)，供攻略站按固定版本读取 |
 | `src/word-to-json/` | 解析 DOCX、转换攻略内容、检查完整性并写入候选包 |
 | `config/word/` | 默认解析配置和按副本指定的标题归属规则 |
-| `schemas/` | 内容格式契约；待创建 |
 | `tests/` | GitHub Actions 自动化、内容契约与 Word 转换的离线回归 |
 | `.github/workflows/` | 分支、审核、看板、内容校验和[攻略站样式清单核对](docs/content-json-validation.md#更新攻略站样式清单) |
 | `.github/scripts/` | `src/github/` 编译出的 Actions 入口；由 `npm run build` 生成，不要手改 |
@@ -58,7 +58,7 @@ npm ci
 npm run check
 ```
 
-`npm run build` 会把 `src/github/*.ts` 编译到 `.github/scripts/*.js`，其中内容 JSON 校验入口会连同内容校验依赖打包为 `.github/scripts/content-json-validation.js`；这些文件是交给 `actions/github-script` 的入口，必须随源码一起提交。`npm run check` 在构建后执行 `git diff --exit-code -- .github/scripts`，源码改了但产物没更新时失败。
+`npm run build` 生成攻略结构规范包、[攻略 JSON 规范](docs/strategy-json-format.md)中的结构表和 ID 正则，以及 `.github/scripts/` 中的 Actions 入口。内容 JSON 校验入口会连同依赖打包为 `.github/scripts/content-json-validation.js`。请把生成文件与源码一起提交。`npm run check` 会在重新构建后用 Git 检查这些文件是否一致。
 
 离线测试覆盖投稿策略、标题与描述校验、故障处理、分支清理、Word 解析、原文完整性和候选包交付。真实账号权限和线上投稿仍需在 GitHub 验证。
 

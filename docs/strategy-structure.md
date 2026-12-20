@@ -1,0 +1,40 @@
+# 攻略结构规范包
+
+审核系统和攻略站都需要知道一个内容块能有哪些字段、归属哪个上级，以及和同级内容块的阅读顺序。[结构定义](../src/content/strategy-structure.ts)提供这些规则。审核系统按定义生成运行时校验器和[规范中的字段表](strategy-json-format.md)，攻略站使用同一份定义编译出的 [ES 模块和类型声明](../packages/strategy-structure/)。
+
+## 使用固定版本
+
+交付渠道是本仓库的 Git 提交。选定已经晋级到 `main` 的完整提交 SHA，取出该提交中 `packages/strategy-structure/` 下的 `package.json`、`strategy-structure.js` 和 `strategy-structure.d.ts`。三个文件构成零运行时依赖的 npm 包。可用 Node.js 24 直接导入模块，也可从审核系统仓库根目录执行 `npm pack ./packages/strategy-structure`，将生成的压缩包安装到消费项目。无需在公共 npm 仓库发布。
+
+下例假设三个文件放在消费项目的 `vendor/strategy-structure/` 中，`guide` 是解析后的攻略 JSON。
+
+```js
+import {
+  STRATEGY_SCHEMA_VERSION, blockDefinition, indexStructure,
+} from './vendor/strategy-structure/strategy-structure.js'
+
+if (guide.schema_version !== STRATEGY_SCHEMA_VERSION) throw new Error('不支持该攻略版本')
+const { parsedNodes, childrenIndex, issues } = indexStructure(guide.nodes)
+if (issues.length) throw new Error(issues[0].message)
+for (const [id, { kind, parentId }] of parsedNodes) {
+  const { fields } = blockDefinition(kind)
+  console.log(id, parentId, fields.filter(f => f.required), childrenIndex.get(id) ?? [])
+}
+```
+
+`indexStructure` 接收内容块表，检查 ID、唯一副本、直接上级、阶段正文和解法下的方案是否存在。每个上级的子块已按阅读顺序排列。单独处理 ID 可调用 `parseStructuralId` 和 `compareStructuralIds`。编号保留为字符串，阶段小编号与主编号分别比较。
+
+字段声明中，`text` 要求可见文字，`string` 只要求字符串，`title` 和 `content` 分别表示 HTML 标题和正文。`enum` 列出允许值，`asset` 引用资源 ID，`httpUrl` 表示无账号密码的 HTTP(S) 链接。调用方仍需按声明检查字段值，解析 HTML 并核对实际文件。页面呈现角色、导航与路由由攻略站维护。
+
+## 版本与升级
+
+| 版本 | 含义 | 何时变更 |
+| --- | --- | --- |
+| 包的 `package.json` 中的 `version` | 下游使用的接口和规则版本 | 每次发布不同的包都递增。修复实现用补丁版本，兼容新增导出用次版本，不兼容接口或数据变化用主版本 |
+| 攻略的 `schema_version` | 数据格式版本，由 `STRATEGY_SCHEMA_VERSION` 给出 | 仅数据契约变化时递增。每个包当前只接受声明的确切版本，包升级无需自动改写现有攻略 |
+
+字段、枚举或内容块新增也可能让旧站点拒绝新稿件。删改字段、修改 ID 语法或改变阅读顺序同样需要评估已有攻略。凡会让旧读取方拒绝或误读新内容、或让旧稿件失效的变化，都按破坏性变更处理。变更格式前先安排旧稿迁移或过渡期的多版本读取，确认站点可读取后再交付新格式内容。
+
+1. 在审核系统修改结构定义和回归样例，更新包版本。运行 `npm run build` 并检查生成文件的差异。只更新结构包和规范表时可运行 `npm run build:structure`。
+2. 将源码、包、文档和 Actions 产物一起纳入开发 PR。运行 `npm run check` 核对生成结果，独立消费测试会在隔离目录中读取包和[七类内容块示例](examples/strategy.v1.json)。
+3. 晋级后，站点按完整提交 SHA 同步包并核对文件摘要。检查新增内容块的呈现角色和页面字段绑定，运行站点回归与构建。回退时同时恢复旧包、对应的锁文件和页面映射，并确认现有攻略版本仍受支持。

@@ -157,7 +157,6 @@ function translateIssue(issue: IssueLike): string {
   if (message.startsWith('Invalid input: expected one of')) return '取值不在允许范围内。';
   if (message.startsWith('Too big')) return '数值大于允许的最大值。';
 
-  if (last === 'schema_version' && /1\.0\.0/u.test(message)) return '只允许取值 `"1.0.0"`。';
   if (message.startsWith('Invalid literal')) return '取值不符合固定要求。';
   return message || '字段不符合规范。';
 }

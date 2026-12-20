@@ -1,17 +1,21 @@
 # 攻略 JSON 规范
 
-本文定义攻略 JSON 的数据约定，版本为 `1.0.0`。一份 JSON 对应整篇攻略，包含副本信息、首页正文和多个阶段。
+本文定义攻略 JSON 的数据约定。一份 JSON 对应整篇攻略，包含副本信息、首页正文和多个阶段。
 
-字段以本文为唯一来源。[解析规则](document-to-json-parsing-rules.md)说明 Word 内容的归属，[JSON 模板](examples/strategy.v1.json)提供最小完整实例。已实现的能力与剩余工作集中列在[第 7 章](#7-实现范围)。
+内容块定义、结构 ID 和版本由[结构规范包](strategy-structure.md)提供。下方的结构表和正则从同一份 TypeScript 定义生成。[解析规则](document-to-json-parsing-rules.md)说明 Word 内容的归属，[JSON 模板](examples/strategy.v1.json)提供最小完整实例。已实现的能力与剩余工作集中列在[第 7 章](#7-实现范围)。
 
 ## 1. 整体结构
+
+<!-- structure:top -->
 
 | 字段 | 内容 |
 | --- | --- |
 | `schema_version` | 固定为 `"1.0.0"` |
 | `tokens` | 颜色和字号定义，包含 `colors`、`font_sizes` 两个对象 |
 | `assets` | 资源 ID 到包内路径的映射 |
-| `nodes` | 以完整结构 ID 为键的内容块表，包含一个副本块及其阶段块、机制块、说明块、解法块和方案块 |
+| `nodes` | 以完整结构 ID 为键的内容块表，所有类型见第 3 章 |
+
+<!-- /structure:top -->
 
 表格列出各对象的完整字段；未标注“可选”的字段均必填。可选值缺失时省略，空资源表和空令牌表使用 `{}`。名称和 ID 非空；HTML 内容的实质要求见第 4 章，原文空段落继续保留。
 
@@ -31,9 +35,13 @@
 
 以下正则用于 JavaScript / TypeScript，命名捕获组提供归属和用途：
 
+<!-- structure:pattern -->
+
 ```javascript
 const STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)(?:-s(?<solution>0[1-9]|[1-9][0-9]+))?))?)?(?![\s\S])/u;
 ```
+
+<!-- /structure:pattern -->
 
 | 捕获组 | 含义 |
 | --- | --- |
@@ -59,28 +67,40 @@ const STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][
 
 `nodes[副本ID]` 保存整篇攻略的副本信息和首页正文：
 
-| 字段 | 内容 |
-| --- | --- |
-| `name` | 副本名称 |
-| `title` | 完整文档标题，类型为 HTML 字符串 |
-| `short`（可选） | 副本简称 |
-| `type`（可选） | 副本分类 `raid / ultimate / trial` |
-| `description`（可选） | 页面简介 |
-| `banner`（可选） | 封面资源 ID |
-| `videoLink`、`docLink`（可选） | 视频攻略、原文档的 HTTP(S) 链接 |
-| `introduction`、`preparation`（可选） | 前者保存引言和攻略须知，后者保存战前准备，均为 HTML 字符串 |
+<!-- structure:duty -->
+
+| 字段 | 含义 | 取值 |
+| --- | --- | --- |
+| `name` | 副本名称 | 非空白字符串 |
+| `title` | 完整文档标题 | 含文字的 HTML 标题 |
+| `short`（可选） | 副本简称 | 非空白字符串 |
+| `type`（可选） | 副本分类 | `raid` / `ultimate` / `trial` |
+| `description`（可选） | 页面简介 | 字符串 |
+| `banner`（可选） | 封面 | `assets` 中的资源 ID |
+| `videoLink`（可选） | 视频攻略 | 无账号密码的 HTTP(S) 链接 |
+| `docLink`（可选） | 原文档 | 无账号密码的 HTTP(S) 链接 |
+| `introduction`（可选） | 引言和攻略须知 | 含文字或图片的 HTML 正文 |
+| `preparation`（可选） | 战前准备 | 含文字或图片的 HTML 正文 |
+
+<!-- /structure:duty -->
 
 前言和准备位于各阶段之前。宏、参考资料、鸣谢按原文位置放入相应正文、代码区域或链接。
 
-### 阶段、机制与解法内容块
+### 各类内容块与归属
 
-| 内容块 | 示例 ID | 必填字段 | 可选字段 |
-| --- | --- | --- | --- |
-| 阶段块 | `demo-p1` | `title` | — |
-| 机制块 | `demo-p1-m01` | `title` | — |
-| 说明块／正文块 | `demo-p1-m01-desc01`、`demo-p1-content01` | `content: HTML字符串` | `title` |
-| 解法块 | `demo-p1-m01-g01` | — | `title` |
-| 方案块 | `demo-p1-m01-g01-s01` | `content: HTML字符串` | `title` |
+<!-- structure:blocks -->
+
+| 内容块 | 示例 ID | 必填字段 | 可选字段 | 直属子块的阅读顺序 |
+| --- | --- | --- | --- | --- |
+| 副本块 `duty` | `demo` | `name`、`title` | `short`、`type`、`description`、`banner`、`videoLink`、`docLink`、`introduction`、`preparation` | 阶段块 |
+| 阶段块 `phase` | `demo-p1` | `title`（含文字的 HTML 标题） | — | 正文块 → 说明块 → 解法块 → 机制块 |
+| 机制块 `mechanic` | `demo-p1-m01` | `title`（含文字的 HTML 标题） | — | 正文块 → 说明块 → 解法块 |
+| 说明块 `desc` | `demo-p1-m01-desc01` | `content`（含文字或图片的 HTML 正文） | `title`（含文字的 HTML 标题） | — |
+| 正文块 `content` | `demo-p1-content01` | `content`（含文字或图片的 HTML 正文） | `title`（含文字的 HTML 标题） | — |
+| 解法块 `group` | `demo-p1-m01-g01` | — | `title`（含文字的 HTML 标题） | 方案块 |
+| 方案块 `solution` | `demo-p1-m01-g01-s01` | `content`（含文字或图片的 HTML 正文） | `title`（含文字的 HTML 标题） | — |
+
+<!-- /structure:blocks -->
 
 解法块组织同一处的一套或多套方案，具体内容保存在各方案块中。例如 `g01` 是一个解法块，`g01-s01`、`g01-s02` 是直接归属它的两个方案块。各内容块独立存放，归属通过完整 ID 识别，值只保存上表字段。
 
@@ -225,7 +245,7 @@ HTML 的 `href` 接受 HTTP(S)、当前页 `#锚点` 或以单个 `/` 开头的�
 
 ## 6. JSON 模板
 
-[模板](examples/strategy.v1.json)展示完整的副本块、阶段块、机制块、说明块、解法块和方案块归属链，包含 HTML 标题、正文、宏、资源占位及样式引用。文字、图片与 `guide-note` 为示例内容和样式接口，可选字段按实际攻略补充。
+[模板](examples/strategy.v1.json)展示完整的副本块、阶段块、机制块、说明块、正文块、解法块和方案块归属链，包含 HTML 标题、正文、宏、资源占位及样式引用。文字、图片与 `guide-note` 为示例内容和样式接口，可选字段按实际攻略补充。
 
 模板通过资源 ID `example` 引用[PNG 占位图](examples/assets/example.png)。[SVG 示意图](examples/assets/diagram.svg)供替换示例图片时使用，未被模板引用，无需随模板打包。
 

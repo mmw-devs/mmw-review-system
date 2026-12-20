@@ -1,4 +1,4 @@
-import { formatIndex } from '../content/structural-id';
+import { formatIndex } from '../content/strategy-structure';
 import type { Block, Issue, Profile } from './model';
 
 export interface PlanNode {

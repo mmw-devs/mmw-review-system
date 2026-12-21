@@ -1,6 +1,6 @@
 import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
-import { isHttpUrl, LOCAL_ID_RE, type Strategy } from './strategy-schema';
-import { parseStructuralId } from './structural-id';
+import type { Strategy } from './strategy-schema';
+import { blockDefinition, isHttpUrl, LOCAL_ID_RE, parseStructuralId } from './strategy-structure';
 import { isGuideStyleClass, parseGuideTokenClass } from './style-contract';
 
 const inline = new Set('span strong em u s sup sub code br img a'.split(' '));
@@ -89,22 +89,25 @@ export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
   }
 
   for (const [id, node] of Object.entries(nodes)) {
-    const page = parseStructuralId(id)!.phaseId ?? id;
+    const { phaseId, kind } = parseStructuralId(id)!;
+    const page = phaseId ?? id;
     const anchors = pages.get(page) ?? new Set<string>();
     pages.set(page, anchors);
     if (anchors.has(id)) report('E_ANCHOR_DUPLICATE', `HTML 锚点与内容块 ID \`${id}\` 冲突。`, `/nodes/${id}`);
     anchors.add(id);
-    if ('banner' in node && node.banner) image(node.banner, '/nodes/' + id + '/banner');
-    for (const [field, html] of Object.entries(node)) {
-      if (!['title', 'content', 'introduction', 'preparation'].includes(field) || typeof html !== 'string') continue;
+    for (const { name: field, type } of blockDefinition(kind).fields) {
+      const html: unknown = Reflect.get(node, field);
+      if (typeof html !== 'string') continue;
       const source = '/nodes/' + id + '/' + field;
+      if (type === 'asset') image(html, source);
+      if (type !== 'title' && type !== 'content') continue;
       const policy = (message: string) => report('E_HTML_POLICY', message, source);
       const malformed = (message = 'HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。') =>
         report('E_HTML_STRUCTURE', message, source);
       try {
         checkTree(html, ({ tagName, attrs, childNodes, parentNode }) => {
-          if (!inline.has(tagName) && (field === 'title' || !blocks.has(tagName))) {
-            policy(field === 'title'
+          if (!inline.has(tagName) && (type === 'title' || !blocks.has(tagName))) {
+            policy(type === 'title'
               ? `标题只允许行内标签，发现 \`<${tagName}>\`。`
               : `正文不允许使用 \`<${tagName}>\` 标签。`);
           }

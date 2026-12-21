@@ -10,10 +10,11 @@
     "convert:word": "node --import tsx src/word-to-json/cli.ts",
     "sync:styles": "node --import tsx scripts/guide-styles.ts sync",
     "check:styles": "node --import tsx scripts/guide-styles.ts check",
-    "build": "tsc -p tsconfig.build.json && esbuild src/github/content-json-validation.ts --bundle --platform=node --target=node20 --format=cjs --outfile=.github/scripts/content-json-validation.js",
+    "build:structure": "tsc -p tsconfig.structure.json && node --import tsx scripts/strategy-docs.ts",
+    "build": "npm run build:structure && tsc -p tsconfig.build.json && esbuild src/github/content-json-validation.ts --bundle --platform=node --target=node20 --format=cjs --outfile=.github/scripts/content-json-validation.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "check": "npm run typecheck && npm run test && npm run build && git diff --exit-code -- .github/scripts"
+    "check": "npm run typecheck && npm run test && npm run build && git diff --exit-code -- .github/scripts packages/strategy-structure docs/strategy-json-format.md"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

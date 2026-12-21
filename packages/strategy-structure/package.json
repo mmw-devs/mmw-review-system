@@ -1,0 +1,13 @@
+{
+  "name": "@mmw-devs/strategy-structure",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./strategy-structure.d.ts",
+      "default": "./strategy-structure.js"
+    }
+  },
+  "files": ["strategy-structure.js", "strategy-structure.d.ts"],
+  "engines": { "node": ">=24" }
+}

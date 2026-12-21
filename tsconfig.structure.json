@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ES2022",
+    "rootDir": "src/content",
+    "outDir": "packages/strategy-structure",
+    "noEmit": false,
+    "declaration": true,
+    "newLine": "lf"
+  },
+  "include": ["src/content/strategy-structure.ts"]
+}

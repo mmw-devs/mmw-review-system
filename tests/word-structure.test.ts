@@ -59,13 +59,13 @@ test('同一阶段连续机制标题复用阶段，方案步骤和专属提示�
   assert.deepEqual(nodes['demo-p1'], { title: 'P1' });
   assert.equal(nodes['demo-p1-m01']?.title, a);
   assert.equal(nodes['demo-p1-m02']?.title, b);
-  assert.deepEqual(nodes['demo-p1-m02-g01'], {});
-  assert.equal(nodes['demo-p1-m02-g01-s01']?.content?.[0]?.text, '传送');
-  assert.deepEqual(nodes['demo-p1-m02-g01-s02']?.content, steps);
+  assert.deepEqual(nodes['demo-p1-m02-g01']?.title, p('传送阵·解法1（推荐）', 3));
+  assert.equal(nodes['demo-p1-m02-g01']?.content?.[0]?.text, '传送');
+  assert.deepEqual(nodes['demo-p1-m02-g02']?.content, steps);
   assert.equal(issues.length, 4);
 });
 
-test('三级机制下多个四级方案共用一个解法组，下一机制重新编号', () => {
+test('三级机制下多个四级方案生成并列解法，下一机制重新编号', () => {
   const overview = p('机制介绍', 3);
   const a = p('【癫狂交响曲】', 3);
   const b = p('【三星】', 3);
@@ -74,20 +74,20 @@ test('三级机制下多个四级方案共用一个解法组，下一机制重�
   assert.deepEqual(nodes['demo-p1-content01'], { content: [overview] });
   assert.deepEqual(nodes['demo-p1-m01'], { title: a });
   assert.equal(nodes['demo-p1-m01-desc01']?.content?.[0]?.text, '机制通用提示');
-  assert.equal(nodes['demo-p1-m01-g01-s02']?.content?.[0]?.text, '乙');
+  assert.equal(nodes['demo-p1-m01-g02']?.content?.[0]?.text, '乙');
   assert.deepEqual(nodes['demo-p1-m02'], { title: b });
-  assert.equal(nodes['demo-p1-m02-g01-s01']?.content?.[0]?.text, '丙');
+  assert.equal(nodes['demo-p1-m02-g01']?.content?.[0]?.text, '丙');
 });
 
-test('显式解法下共有说明和空段归上级，未分方案的解法只生成一套无标题方案', () => {
+test('显式解法下共有说明和空段归上级，未分方案的解法只生成一个解法块', () => {
   const common = [p('各方案共用'), p('')];
   const body = [p('第一步', 5), p('后一套')];
   const direct = [p('直接说明解法'), p('步骤', 5)];
   const { nodes, issues } = convert(phase, mechanism, p('引言'), p('解法', 3), ...common,
     p('甲（推荐）', 4), p('前一套'), p('乙', 4), ...body, p('解法', 3), ...direct);
   assert.deepEqual(nodes['demo-p1-m01-desc02']?.content, common);
-  assert.deepEqual(nodes['demo-p1-m01-g01-s02']?.content, body);
-  assert.deepEqual(nodes['demo-p1-m01-g02-s01'], { content: direct });
+  assert.deepEqual(nodes['demo-p1-m01-g02']?.content, body);
+  assert.deepEqual(nodes['demo-p1-m01-g03'], { title: p('解法', 3), content: direct });
   assert.deepEqual(issues, []);
 });
 
@@ -97,7 +97,7 @@ test('同级流程图归属不明时阻止交付，不将图文移入相邻方�
   const chart = p('P1流程处理图', 3);
   const nodes = splitDocument([title, phase, mechanism, p('解法1', 3), step, chart,
     { ...p(''), hasImage: true }], 'demo', issues);
-  assert.deepEqual(nodes['demo-p1-m01-g01-s01']?.content, [step]);
+  assert.deepEqual(nodes['demo-p1-m01-g01']?.content, [step]);
   assert.deepEqual(issues.find(i => i.code === 'E_CONTENT_UNASSIGNED')?.source, [chart.source]);
 });
 
@@ -111,10 +111,10 @@ test('相邻标题间只有空段时保留原顺序，不创建空的说明或�
   const { nodes } = convert(phase, beforeMechanism, mechanism, beforeGroup, p('解法', 3),
     beforeOption, p('方案甲', 4), answer, p('地火', 2), direct, p('解法1', 3), second);
   assert.equal(nodes['demo-p1-content01'], undefined);
-  assert.equal(nodes['demo-p1-m01-desc01'], undefined);
+  assert.deepEqual(nodes['demo-p1-m01-desc01']?.content, [p('解法', 3), beforeMechanism, beforeGroup, beforeOption]);
   assert.equal(nodes['demo-p1-m02-desc01'], undefined);
-  assert.deepEqual(nodes['demo-p1-m01-g01-s01']?.content, [beforeMechanism, beforeGroup, beforeOption, answer]);
-  assert.deepEqual(nodes['demo-p1-m02-g01-s01']?.content, [direct, second]);
+  assert.deepEqual(nodes['demo-p1-m01-g01']?.content, [answer]);
+  assert.deepEqual(nodes['demo-p1-m02-g01']?.content, [direct, second]);
 });
 
 test('缺少上级、重复与编号错误定位到对应标题，不覆盖原阶段', () => {

@@ -20,16 +20,15 @@ const nodes = {
   ...base,
   'demo-p1-m01': { title: '<strong>火环</strong>' },
   'demo-p1-m01-desc01': { content: '<aside class="guide-note">通用提示</aside>' },
-  'demo-p1-m01-g01': {},
-  'demo-p1-m01-g01-s01': { content: '<p><img data-asset="example" alt="图"></p>' },
+  'demo-p1-m01-g01': { content: '<p><img data-asset="example" alt="图"></p>' },
 };
 const acceptsNodes = (value: unknown) => strategySchema.safeParse({ ...book, nodes: value }).success;
 
 test('结构 ID 严格区分编号位数、业务层级与副本短 ID', () => {
-  const parsed = parseStructuralId('m_1-p1.10-m02-g01-s100');
-  assert.equal(parsed?.kind, 'solution');
+  const parsed = parseStructuralId('m_1-p1.10-m02-g100');
+  assert.equal(parsed?.kind, 'group');
   assert.equal(parsed?.phaseId, 'm_1-p1.10');
-  assert.equal(parsed?.parentId, 'm_1-p1.10-m02-g01');
+  assert.equal(parsed?.parentId, 'm_1-p1.10-m02');
   assert.equal(parseStructuralId('m_1-p1.10')?.parentId, 'm_1');
   assert.equal(parseStructuralId('m_1')?.parentId, undefined);
   assert.deepEqual([1, 9, 10, 100].map(formatIndex), ['01', '09', '10', '100']);
@@ -44,7 +43,7 @@ test('结构 ID 严格区分编号位数、业务层级与副本短 ID', () => {
 test('阶段及子编号分别比较，长编号不丢精度，说明先于解法', () => {
   const expected = [
     'demo', 'demo-p1', 'demo-p1-content01', 'demo-p1-m01', 'demo-p1-m01-desc100',
-    'demo-p1-m01-g01', 'demo-p1-m01-g01-s02', 'demo-p1-m01-g01-s10', 'demo-p1-m01-g02',
+    'demo-p1-m01-g01', 'demo-p1-m01-g02', 'demo-p1-m01-g10',
     'demo-p1.2', 'demo-p1.10', 'demo-p2', 'demo-p9007199254740992', 'demo-p9007199254740993',
   ];
   assert.deepEqual([...expected].reverse().sort(compareStructuralIds), expected);
@@ -67,10 +66,10 @@ test('节点按键选择严格字段，任意顺序通过，孤立节点、空�
     {}, { demo: base.demo }, base, { ...base, 'demo-p1-m01': { title: '机制' } },
     { ...nodes, other: base.demo }, { ...nodes, 'demo-p2': { title: 'P2' } },
     { ...nodes, 'demo-p1': { title: 'P1', content: '阶段' } },
-    { ...nodes, 'demo-p1-g01': {} }, { ...nodes, 'demo-p1-m01-g01': { content: '解法' } },
-    { ...nodes, 'demo-p1-m01-g01-s01': { title: '方案' } },
+    { ...nodes, 'demo-p1-g01': {} }, { ...nodes, 'demo-p1-m01-g01': { title: '缺正文' } },
+    { ...nodes, 'demo-p1-m01-g01-s01': { content: '旧结构' } },
     { ...nodes, 'demo-p1-m01-desc01': { order: 1, content: '说明' } },
-    { ...nodes, 'demo-p1-m02-g01-s01': { content: '孤立方案' } },
+    { ...nodes, 'demo-p1-m02-g01': { content: '孤立方案' } },
     { ...nodes, ['__proto__']: {} },
   ]) assert.equal(acceptsNodes(value), false);
 });
@@ -81,20 +80,20 @@ test('标题须含文字，空段与显式换行可保留但不能单独充当�
   for (const content of [
     '', '<p></p>', '<br><hr>', '&nbsp;&#x200b;', '<!--内容-->', '<img alt="图">',
   ]) {
-    assert.equal(acceptsNodes({ ...nodes, 'demo-p1-m01-g01-s01': { content } }), false);
+    assert.equal(acceptsNodes({ ...nodes, 'demo-p1-m01-g01': { content } }), false);
     assert.equal(acceptsNodes({ ...base, 'demo-p1-content01': { content } }), false);
   }
 });
 
-test('推荐标记按完整方案标题纯文本判断，仅同组多项推荐冲突', () => {
+test('推荐标记按完整方案标题纯文本判断，仅同一上级下多项推荐冲突', () => {
   const first = { title: '甲（<strong>推</strong>荐）', content: '正文' };
   const second = { title: '乙&#40;推荐&#41;', content: '正文' };
-  const marked = { ...nodes, 'demo-p1-m01-g01-s01': first };
-  assert.ok(acceptsNodes({ ...marked, 'demo-p1-g01': {}, 'demo-p1-g01-s01': second }));
-  assert.ok(acceptsNodes({ ...marked, 'demo-p1-m01-g01-s02': { title: '乙', content: '（推荐）' } }));
-  const result = strategySchema.safeParse({ ...book, nodes: { ...marked, 'demo-p1-m01-g01-s02': second } });
+  const marked = { ...nodes, 'demo-p1-m01-g01': first };
+  assert.ok(acceptsNodes({ ...marked, 'demo-p1-g01': second }));
+  assert.ok(acceptsNodes({ ...marked, 'demo-p1-m01-g02': { title: '乙', content: '（推荐）' } }));
+  const result = strategySchema.safeParse({ ...book, nodes: { ...marked, 'demo-p1-m01-g02': second } });
   assert.ok(!result.success);
-  assert.deepEqual(result.error.issues[0]?.path, ['nodes', 'demo-p1-m01-g01-s02', 'title']);
+  assert.deepEqual(result.error.issues[0]?.path, ['nodes', 'demo-p1-m01-g02', 'title']);
 });
 
 test('契约拒绝额外字段、失效令牌、重复资源路径与非法 ID', () => {
@@ -115,7 +114,7 @@ function validate(content: string, title = 'P1') {
     ...nodes,
     'demo-p1': { title },
     'demo-p1-m01-desc01': { content },
-    'demo-p1-m01-g01-s01': { content: '<figure><img data-asset="example" alt="图" /><figcaption>图注</figcaption></figure>' },
+    'demo-p1-m01-g01': { content: '<figure><img data-asset="example" alt="图" /><figcaption>图注</figcaption></figure>' },
   };
   validateHtml(strategySchema.parse({ ...book, nodes: input }));
 }

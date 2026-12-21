@@ -1,5 +1,5 @@
 import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
-import { parseStructuralId } from '../content/structural-id';
+import { parseStructuralId } from '../content/strategy-structure';
 import { ConversionError, type Block, type Profile } from './model';
 import type { PlanNode } from './structure';
 import type { Inventory } from './inventory';

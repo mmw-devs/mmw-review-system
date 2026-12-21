@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { htmlText, strategySchema, submissionSchema } from '../src/content/strategy-schema';
-import { compareStructuralIds, formatIndex, parseStructuralId } from '../src/content/structural-id';
+import { compareStructuralIds, formatIndex, parseStructuralId } from '../src/content/strategy-structure';
 import { validateHtml } from '../src/word-to-json/validate';
 
 const book = {

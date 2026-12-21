@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { strategySchema, submissionSchema, type Strategy } from '../content/strategy-schema';
+import { STRATEGY_SCHEMA_VERSION } from '../content/strategy-structure';
 import { guideStyles, styleRevision } from '../content/style-contract';
 import { readDocx, MAX_DOCX_BYTES, MAX_EXPANDED_BYTES } from './docx-package';
 import { readWord } from './word-reader';
@@ -143,7 +144,7 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
     Object.assign(mapping.nodes[duty]!, details, coverId ? { banner:coverId } : {});
     const files = [...resources.items.values()];
     const result = strategySchema.safeParse({
-      schema_version:'1.0.0', tokens:styles.tokens, nodes:mapping.nodes,
+      schema_version:STRATEGY_SCHEMA_VERSION, tokens:styles.tokens, nodes:mapping.nodes,
       assets:Object.fromEntries(files.map(item => [item.id, { path:item.path }])),
     });
     if (!result.success) {

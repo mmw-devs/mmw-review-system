@@ -28483,14 +28483,13 @@ function date4(params) {
 }
 
 // src/content/structural-id.ts
-var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)(?:-s(?<solution>0[1-9]|[1-9][0-9]+))?))?)?(?![\s\S])/u;
+var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)))?)?(?![\s\S])/u;
 function parseStructuralId(id) {
   const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
   if (!fields?.duty) return void 0;
-  const { duty, phase, subphase, mechanic, blockKind, block, group, solution } = fields;
+  const { duty, phase, subphase, mechanic, blockKind, block, group } = fields;
   let kind = "duty";
-  if (solution) kind = "solution";
-  else if (group) kind = "group";
+  if (group) kind = "group";
   else if (blockKind === "desc" || blockKind === "content") kind = blockKind;
   else if (mechanic) kind = "mechanic";
   else if (phase) kind = "phase";
@@ -28502,7 +28501,6 @@ function parseStructuralId(id) {
     blockKind,
     block,
     group,
-    solution,
     kind,
     parentId: phase ? id.slice(0, id.lastIndexOf("-")) : void 0,
     phaseId: phase ? `${duty}-p${phase}${subphase ? "." + subphase : ""}` : void 0
@@ -28572,8 +28570,7 @@ var nodeSchemas = {
   mechanic: heading,
   desc: section,
   content: section,
-  group: external_exports.strictObject({ title: title.optional() }),
-  solution: section
+  group: section
 };
 var nodesSchema = external_exports.custom(
   (value) => value !== null && typeof value === "object" && [null, Object.prototype].includes(Object.getPrototypeOf(value)),
@@ -28583,8 +28580,6 @@ var nodesSchema = external_exports.custom(
   const duties = /* @__PURE__ */ new Set();
   const phases = /* @__PURE__ */ new Set();
   const populated = /* @__PURE__ */ new Set();
-  const groups = /* @__PURE__ */ new Set();
-  const withSolutions = /* @__PURE__ */ new Set();
   const recommended = /* @__PURE__ */ new Set();
   function report(message, ...path) {
     ctx.addIssue({ code: "custom", message, path });
@@ -28599,7 +28594,6 @@ var nodesSchema = external_exports.custom(
     duties.add(duty);
     if (parentId && !Object.hasOwn(nodes, parentId)) report("\u7F3A\u5C11\u76F4\u63A5\u4E0A\u7EA7\u5185\u5BB9\u5757", id);
     if (kind === "phase") phases.add(id);
-    if (kind === "group") groups.add(id);
     const check2 = nodeSchemas[kind].safeParse(value);
     if (!check2.success) {
       for (const issue2 of check2.error.issues) report(issue2.message, id, ...issue2.path.map(String));
@@ -28608,11 +28602,10 @@ var nodesSchema = external_exports.custom(
     const node2 = check2.data;
     result[id] = node2;
     if (phaseId && "content" in node2) populated.add(phaseId);
-    if (kind === "solution" && parentId) {
-      withSolutions.add(parentId);
+    if (kind === "group" && parentId) {
       const name = node2.title && htmlText(node2.title);
       if (name && (name.includes("\uFF08\u63A8\u8350\uFF09") || name.includes("(\u63A8\u8350)"))) {
-        if (recommended.has(parentId)) report("\u540C\u4E00\u89E3\u6CD5\u4E0B\u6709\u591A\u4E2A\u63A8\u8350\u65B9\u6848", id, "title");
+        if (recommended.has(parentId)) report("\u540C\u4E00\u9636\u6BB5\u6216\u673A\u5236\u4E0B\u6709\u591A\u4E2A\u63A8\u8350\u89E3\u6CD5", id, "title");
         recommended.add(parentId);
       }
     }
@@ -28620,7 +28613,6 @@ var nodesSchema = external_exports.custom(
   if (duties.size !== 1) report("\u6574\u7BC7\u653B\u7565\u987B\u5C5E\u4E8E\u552F\u4E00\u526F\u672C");
   if (!phases.size) report("\u653B\u7565\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u9636\u6BB5");
   for (const id of phases) if (!populated.has(id)) report("\u9636\u6BB5\u7F3A\u5C11\u6709\u6548\u6B63\u6587", id);
-  for (const id of groups) if (!withSolutions.has(id)) report("\u89E3\u6CD5\u7F3A\u5C11\u6709\u6548\u65B9\u6848", id);
   return result;
 });
 function namedEntries(schema) {

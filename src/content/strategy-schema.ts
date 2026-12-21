@@ -70,8 +70,7 @@ const nodeSchemas = {
   mechanic: heading,
   desc: section,
   content: section,
-  group: z.strictObject({ title: title.optional() }),
-  solution: section,
+  group: section,
 } satisfies Record<NodeKind, z.ZodType>;
 
 export type DutyNode = z.infer<typeof nodeSchemas.duty>;
@@ -87,8 +86,6 @@ const nodesSchema = z.custom<Record<string, unknown>>(
   const duties = new Set<string>();
   const phases = new Set<string>();
   const populated = new Set<string>();
-  const groups = new Set<string>();
-  const withSolutions = new Set<string>();
   const recommended = new Set<string>();
 
   function report(message: string, ...path: string[]) {
@@ -105,7 +102,6 @@ const nodesSchema = z.custom<Record<string, unknown>>(
     duties.add(duty);
     if (parentId && !Object.hasOwn(nodes, parentId)) report('缺少直接上级内容块', id);
     if (kind === 'phase') phases.add(id);
-    if (kind === 'group') groups.add(id);
 
     const check = nodeSchemas[kind].safeParse(value);
     if (!check.success) {
@@ -115,11 +111,10 @@ const nodesSchema = z.custom<Record<string, unknown>>(
     const node = check.data;
     result[id] = node;
     if (phaseId && 'content' in node) populated.add(phaseId);
-    if (kind === 'solution' && parentId) {
-      withSolutions.add(parentId);
+    if (kind === 'group' && parentId) {
       const name = node.title && htmlText(node.title);
       if (name && (name.includes('（推荐）') || name.includes('(推荐)'))) {
-        if (recommended.has(parentId)) report('同一解法下有多个推荐方案', id, 'title');
+        if (recommended.has(parentId)) report('同一阶段或机制下有多个推荐解法', id, 'title');
         recommended.add(parentId);
       }
     }
@@ -127,7 +122,6 @@ const nodesSchema = z.custom<Record<string, unknown>>(
   if (duties.size !== 1) report('整篇攻略须属于唯一副本');
   if (!phases.size) report('攻略至少需要一个阶段');
   for (const id of phases) if (!populated.has(id)) report('阶段缺少有效正文', id);
-  for (const id of groups) if (!withSolutions.has(id)) report('解法缺少有效方案', id);
   return result;
 });
 

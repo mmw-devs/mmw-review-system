@@ -40,8 +40,9 @@ test('隔离目录只用发布包和示例 JSON 解析全部内容块、父级�
     assert.ok(compareStructuralIds('demo-p1.2', 'demo-p1.10') < 0);
     assert.ok(compareStructuralIds('demo-p9007199254740992', 'demo-p9007199254740993') < 0);
     assert.equal(parseStructuralId('demo-p1-s01'), undefined);
-    delete nodes['demo-p1-m01-g01'];
-    assert.ok(indexStructure(nodes).issues.some(issue => issue.id === 'demo-p1-m01-g01-s01'));
+    assert.equal(parseStructuralId('demo-p1-m01-g01-s01'), undefined);
+    delete nodes['demo-p1-m01'];
+    assert.ok(indexStructure(nodes).issues.some(issue => issue.id === 'demo-p1-m01-g01'));
     console.log(JSON.stringify(BLOCK_DEFINITIONS));
   `], { input: JSON.stringify(example), encoding: 'utf8', cwd: dir, windowsHide: true });
   assert.deepEqual(JSON.parse(output), Object.fromEntries(STRUCTURAL_KINDS.map(k => [k, blockDefinition(k)])));

@@ -81,27 +81,19 @@ var BLOCK_DEFINITIONS = {
   },
   desc: { label: "\u8BF4\u660E\u5757", example: "demo-p1-m01-desc01", childKinds: [], fields: section },
   content: { label: "\u6B63\u6587\u5757", example: "demo-p1-content01", childKinds: [], fields: section },
-  group: {
-    label: "\u89E3\u6CD5\u5757",
-    example: "demo-p1-m01-g01",
-    childKinds: ["solution"],
-    fields: [optionalTitle],
-    requiresChild: true
-  },
-  solution: { label: "\u65B9\u6848\u5757", example: "demo-p1-m01-g01-s01", childKinds: [], fields: section }
+  group: { label: "\u89E3\u6CD5\u5757", example: "demo-p1-m01-g01", childKinds: [], fields: section }
 };
 var STRUCTURAL_KINDS = Object.keys(BLOCK_DEFINITIONS);
 function blockDefinition(kind) {
   return BLOCK_DEFINITIONS[kind];
 }
-var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)(?:-s(?<solution>0[1-9]|[1-9][0-9]+))?))?)?(?![\s\S])/u;
+var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)))?)?(?![\s\S])/u;
 function parseStructuralId(id) {
   const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
   if (!fields?.duty) return void 0;
-  const { duty, phase, subphase, mechanic, blockKind, block, group, solution } = fields;
+  const { duty, phase, subphase, mechanic, blockKind, block, group } = fields;
   let kind = "duty";
-  if (solution) kind = "solution";
-  else if (group) kind = "group";
+  if (group) kind = "group";
   else if (blockKind === "desc" || blockKind === "content") kind = blockKind;
   else if (mechanic) kind = "mechanic";
   else if (phase) kind = "phase";
@@ -113,7 +105,6 @@ function parseStructuralId(id) {
     blockKind,
     block,
     group,
-    solution,
     kind,
     parentId: phase ? id.slice(0, id.lastIndexOf("-")) : void 0,
     phaseId: phase ? `${duty}-p${phase}${subphase ? "." + subphase : ""}` : void 0
@@ -129,7 +120,7 @@ function compareStructuralIds(left, right) {
   const a = parseStructuralId(left);
   const b = parseStructuralId(right);
   if (!a || !b) throw new RangeError("\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF");
-  return compare(a.duty, b.duty) || compareNumber(a.phase, b.phase) || compareNumber(a.subphase, b.subphase) || compareNumber(a.mechanic, b.mechanic) || compareNumber(a.group, b.group) || compareNumber(a.solution, b.solution) || compare(a.blockKind, b.blockKind) || compareNumber(a.block, b.block);
+  return compare(a.duty, b.duty) || compareNumber(a.phase, b.phase) || compareNumber(a.subphase, b.subphase) || compareNumber(a.mechanic, b.mechanic) || compareNumber(a.group, b.group) || compare(a.blockKind, b.blockKind) || compareNumber(a.block, b.block);
 }
 function indexStructure(nodes) {
   const parsedNodes = /* @__PURE__ */ new Map();
@@ -167,7 +158,7 @@ function indexStructure(nodes) {
     }
     const definition = blockDefinition(kind);
     if (definition.requiresChild && !childrenIndex.has(id)) {
-      issues.push({ id, message: kind === "duty" ? "\u653B\u7565\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u9636\u6BB5" : "\u89E3\u6CD5\u7F3A\u5C11\u6709\u6548\u65B9\u6848" });
+      issues.push({ id, message: "\u653B\u7565\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u9636\u6BB5" });
     }
     if (definition.requiresContent && !populated.has(id)) issues.push({ id, message: "\u9636\u6BB5\u7F3A\u5C11\u6709\u6548\u6B63\u6587" });
   }
@@ -28701,10 +28692,10 @@ var nodesSchema = external_exports.custom(
     }
     const node2 = check2.data;
     result[id] = node2;
-    if (kind === "solution" && parentId) {
+    if (kind === "group" && parentId) {
       const name = node2.title && htmlText(node2.title);
       if (name && RECOMMEND_SOLUTION_MARKERS.some((marker) => name.includes(marker))) {
-        if (recommended.has(parentId)) report("\u540C\u4E00\u89E3\u6CD5\u4E0B\u6709\u591A\u4E2A\u63A8\u8350\u65B9\u6848", id, "title");
+        if (recommended.has(parentId)) report("\u540C\u4E00\u9636\u6BB5\u6216\u673A\u5236\u4E0B\u6709\u591A\u4E2A\u63A8\u8350\u89E3\u6CD5", id, "title");
         recommended.add(parentId);
       }
     }

@@ -134,18 +134,6 @@ export declare const BLOCK_DEFINITIONS: {
     readonly group: {
         readonly label: "解法块";
         readonly example: "demo-p1-m01-g01";
-        readonly childKinds: readonly ["solution"];
-        readonly fields: readonly [{
-            readonly required: false;
-            readonly name: "title";
-            readonly type: "title";
-            readonly label: "标题";
-        }];
-        readonly requiresChild: true;
-    };
-    readonly solution: {
-        readonly label: "方案块";
-        readonly example: "demo-p1-m01-g01-s01";
         readonly childKinds: readonly [];
         readonly fields: readonly [{
             readonly required: false;
@@ -180,8 +168,7 @@ export declare function parseStructuralId(id: string): {
     blockKind: string | undefined;
     block: string | undefined;
     group: string | undefined;
-    solution: string | undefined;
-    kind: "content" | "phase" | "desc" | "group" | "mechanic" | "solution" | "duty";
+    kind: "content" | "phase" | "desc" | "group" | "mechanic" | "duty";
     parentId: string | undefined;
     phaseId: string | undefined;
 } | undefined;
@@ -198,8 +185,7 @@ export declare function indexStructure(nodes: Readonly<Record<string, unknown>>)
         blockKind: string | undefined;
         block: string | undefined;
         group: string | undefined;
-        solution: string | undefined;
-        kind: "content" | "phase" | "desc" | "group" | "mechanic" | "solution" | "duty";
+        kind: "content" | "phase" | "desc" | "group" | "mechanic" | "duty";
         parentId: string | undefined;
         phaseId: string | undefined;
     }>;

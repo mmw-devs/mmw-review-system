@@ -56,7 +56,7 @@ test('真实压缩包转换到严格四字段 JSON，保留无标题引言、局
   assert.deepEqual(nodes['demo-p1-m01-desc01'], {
     content:'<aside class="guide-note"><table><tbody><tr><td><p>·防护职能注意·</p><p>不能分摊</p></td></tr></tbody></table></aside>',
   });
-  assert.deepEqual(nodes['demo-p1-m01-g01-s01'], { title:'解法1<s>旧</s>',
+  assert.deepEqual(nodes['demo-p1-m01-g01'], { title:'解法1<s>旧</s>',
     content:'<h4>步骤</h4><p></p><h6 data-heading-level="9">分散</h6><p>注意原文</p>' });
   assert.deepEqual(result.issues.map(i => i.code).sort(), ['I_HEADING_LEVEL','I_STRIKE']);
   assert.deepEqual(result.manifest.sources.map(s => s.source), Array.from({ length:14 }, (_, i) =>
@@ -93,7 +93,7 @@ test('单份图片同时用于封面和段中两处，字节去重与出现位�
   ], '示例', false), /不一致/);
 });
 
-test('按已确认的标题续接同一阶段并将流程图归到解法组的上级', async () => {
+test('按已确认的标题续接同一阶段并将流程图归到解法所属阶段或机制', async () => {
   const headingRules = [
     { phase:'3', title:'P3 补充（原文）', role:'continue-phase' },
     { phase:'4', title:'P4 流程处理图', role:'shared-summary' },
@@ -109,7 +109,7 @@ test('按已确认的标题续接同一阶段并将流程图归到解法组的�
   assert.deepEqual(nodes['demo-p3-m01-desc01'], { content:'<p>原文</p>' });
   assert.deepEqual(nodes['demo-p3-m02'], { title:'P3 补充(原文)' });
   assert.deepEqual(nodes['demo-p3-m02-desc01'], { content:'<p>新文</p>' });
-  assert.deepEqual(nodes['demo-p4-g01-s01'], { title:'解法1',content:'<p>具体步骤</p>' });
+  assert.deepEqual(nodes['demo-p4-g01'], { title:'解法1',content:'<p>具体步骤</p>' });
   assert.equal(nodes['demo-p4-content01']?.title, 'P4流程处理图');
   assert.match(json(nodes['demo-p4-content01']), /data-asset/);
   assert.deepEqual(nodes['demo-p5-m01-content01'], { title:'P5 总结', content:'<p>共同内容</p>' });
@@ -133,8 +133,8 @@ test('终端按首次出现顺序列出每组重复图，跨文件名复用不�
   const document = makeDocx(content, parts, relations);
   const result = await good(document);
   assert.equal(result.resources.length, 2);
-  assert.match(json(result.strategy.nodes['demo-p1-g01-s01']), /图注甲/);
-  assert.match(json(result.strategy.nodes['demo-p1-g01-s02']), /图注乙/);
+  assert.match(json(result.strategy.nodes['demo-p1-g01']), /图注甲/);
+  assert.match(json(result.strategy.nodes['demo-p1-g02']), /图注乙/);
   const issues = result.issues.filter(i => i.code === 'I_REUSE');
   assert.deepEqual(issues.map(i => i.source.length), [2,2]);
   assert.match(issues[0]!.message, /第1图.*a\.png.*解法1.*第1张表第1行第1格.*第3图.*c\.png.*解法2.*第2张表/s);

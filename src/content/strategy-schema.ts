@@ -97,10 +97,10 @@ const nodesSchema = z.custom<Record<string, unknown>>(
     }
     const node = check.data;
     result[id] = node;
-    if (kind === 'solution' && parentId) {
+    if (kind === 'group' && parentId) {
       const name = node.title && htmlText(node.title);
       if (name && RECOMMEND_SOLUTION_MARKERS.some(marker => name.includes(marker))) {
-        if (recommended.has(parentId)) report('同一解法下有多个推荐方案', id, 'title');
+        if (recommended.has(parentId)) report('同一阶段或机制下有多个推荐解法', id, 'title');
         recommended.add(parentId);
       }
     }

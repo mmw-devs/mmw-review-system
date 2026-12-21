@@ -81,8 +81,7 @@ function headings(blocks: readonly Block[]): Map<Block, Heading> {
 }
 
 interface Group {
-  id: string;
-  explicit: boolean;
+  heading?: Block;
   beforeFirst: Block[];
   solutionLevel?: number;
 }
@@ -117,7 +116,7 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
     return result;
   }
 
-  function add(parent: string, kind: 'm' | 'content' | 'desc' | 'g' | 's', node: PlanNode) {
+  function add(parent: string, kind: 'm' | 'content' | 'desc' | 'g', node: PlanNode) {
     const key = parent + '-' + kind;
     const index = (counts.get(key) ?? 0) + 1;
     counts.set(key, index);
@@ -140,7 +139,7 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
 
   // “解法”下首段正文的去向要等看到首套方案或组结束后才能确定。
   function closeGroup() {
-    if (group && !group.solutionLevel) add(group.id, 's', { content: group.beforeFirst });
+    if (group && !group.solutionLevel) add(owner, 'g', { title: group.heading, content: group.beforeFirst });
     group = undefined;
     body = undefined;
     unassigned = false;
@@ -198,7 +197,7 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
         add(owner, 'content', { title:block, content:body });
         used.add(ruleKey);
         issues.push({ code:'I_SHARED_SUMMARY', severity:'info', source:[block.source],
-          message:'按已确认的归属将总结放在解法组的上级，供全部方案共用。' });
+          message:'按已确认的归属将总结放在解法所属的阶段或机制，供全部方案共用。' });
         continue;
       }
     }
@@ -257,21 +256,27 @@ export function splitDocument(blocks: readonly Block[], duty: string, issues: Is
       closeGroup();
       checkLevel(block, 3, '解法总标题');
       body = takePending();
-      group = { id: add(owner, 'g', { title: block }), explicit: true, beforeFirst: body };
+      group = { heading: block, beforeFirst: body };
     } else if (group?.solutionLevel && level <= group.solutionLevel && /流程处理图|流程图/u.test(text)) {
       error('E_CONTENT_UNASSIGNED', '请确认流程图适用于整个机制还是最后一套方案，并调整标题层级。', block);
       unassigned = true;
-    } else if (option.test(text) || (group?.explicit && level === 4 && (group.solutionLevel ?? 4) === 4)) {
-      group ??= { id: add(owner, 'g', {}), explicit: false, beforeFirst: takePending() };
-      checkLevel(block, 4, '具体方案', group.explicit ? undefined : '按方案标识合并到无标题解法组');
+    } else if (option.test(text) || (group?.heading && level === 4 && (group.solutionLevel ?? 4) === 4)) {
+      group ??= { beforeFirst: takePending() };
+      checkLevel(block, 4, '具体方案', group.heading ? undefined : '按标题识别为独立解法');
       body = [];
-      if (!group.solutionLevel && group.beforeFirst.length) {
-        if (group.beforeFirst.every(blank)) body = group.beforeFirst;
-        else add(owner, 'desc', { content: group.beforeFirst });
+      if (!group.solutionLevel) {
+        if (group.heading) {
+          // 总标题属于所有解法，不能放进某一个可切换的解法中。
+          if (group.beforeFirst.every(blank)) {
+            add(owner, 'desc', { content: [group.heading, ...group.beforeFirst] });
+          } else {
+            add(owner, 'desc', { title: group.heading, content: group.beforeFirst });
+          }
+        } else body = group.beforeFirst;
       }
       group.solutionLevel = level;
       unassigned = false;
-      add(group.id, 's', { title: block, content: body });
+      add(owner, 'g', { title: block, content: body });
     } else if (level === 2 || heading.mechanism) {
       closeGroup();
       checkLevel(block, 2, '机制', level === 3 ? '依据相邻机制或下属方案标题' : undefined);

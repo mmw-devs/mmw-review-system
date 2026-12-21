@@ -32,8 +32,7 @@
     "demo-p1-m01-desc01": {
       "content": "<p>填写机制说明。<span class=\"guide-color-fire\">火环示例</span></p><aside class=\"guide-note\"><p>所有方案共用的注意事项。</p></aside><figure><img data-asset=\"example\" alt=\"占位图\" /><figcaption>填写此图的说明。</figcaption></figure>"
     },
-    "demo-p1-m01-g01": {},
-    "demo-p1-m01-g01-s01": {
+    "demo-p1-m01-g01": {
       "content": "<p>填写具体解法。</p><aside class=\"guide-note\"><p>方案内的注意事项。</p></aside>"
     }
   }

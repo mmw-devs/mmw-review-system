@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   blockDefinition, STRUCTURAL_KINDS, STRUCTURAL_ID_RE, STRATEGY_SCHEMA_VERSION, TOP_LEVEL_FIELDS,
-  type FieldDefinition,
+  type FieldDefinition, type NodeKind,
 } from '../src/content/strategy-structure';
 
 const code = (value: string) => '`' + value + '`';
@@ -14,13 +14,31 @@ function describe(field: FieldDefinition) {
   return field.type === 'enum' ? field.values.map(code).join(' / ') : types[field.type];
 }
 
+function blockTree(kinds: readonly NodeKind[], indent = ''): string[] {
+  return kinds.flatMap((kind, index) => {
+    const { label, childKinds } = blockDefinition(kind);
+    const last = index === kinds.length - 1;
+    return [
+      indent + (last ? '└── ' : '├── ') + label + ' ' + kind,
+      ...blockTree(childKinds, indent + (last ? '    ' : '│   ')),
+    ];
+  });
+}
+
+const purpose: Record<NodeKind, string> = {
+  duty: '保存副本信息、攻略标题和首页正文',
+  phase: '组织一个阶段内的机制',
+  mechanic: '归集同一机制的原理和解法',
+  principle: '解释触发条件、状态、判定过程和效果',
+  solution: '描述一套处理方法，包括站位、分工和操作步骤',
+};
+
 const duty = blockDefinition('duty');
 const blocks = STRUCTURAL_KINDS.map(kind => {
-  const { label, example, fields, childKinds } = blockDefinition(kind);
+  const { label, example, fields } = blockDefinition(kind);
   const names = (required: boolean) => fields.filter(f => f.required === required)
     .map(f => code(f.name) + (kind === 'duty' ? '' : '（' + describe(f) + '）')).join('、') || '—';
-  const children = childKinds.map(k => blockDefinition(k).label).join(' → ') || '—';
-  return `| ${label} ${code(kind)} | ${code(example)} | ${names(true)} | ${names(false)} | ${children} |`;
+  return `| ${label} ${code(kind)} | ${purpose[kind]} | ${code(example)} | ${names(true)} | ${names(false)} |`;
 });
 
 const top = {
@@ -36,8 +54,9 @@ const sections = {
     '| 字段 | 含义 | 取值 |', '| --- | --- | --- |',
     ...duty.fields.map(f => `| ${code(f.name)}${f.required ? '' : '（可选）'} | ${f.label} | ${describe(f)} |`),
   ].join('\n'),
+  tree: ['```结构说明', 'nodes', ...blockTree(['duty']), '```'].join('\n'),
   blocks: [
-    '| 内容块 | 示例 ID | 必填字段 | 可选字段 | 直属子块的阅读顺序 |',
+    '| 内容块 | 用途 | 示例 ID | 必填字段 | 可选字段 |',
     '| --- | --- | --- | --- | --- |', ...blocks,
   ].join('\n'),
 };

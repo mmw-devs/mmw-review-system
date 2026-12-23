@@ -27,7 +27,7 @@ module.exports = __toCommonJS(content_json_validation_exports);
 var import_node_path = require("node:path");
 
 // src/content/strategy-structure.ts
-var STRATEGY_SCHEMA_VERSION = "1.0.0";
+var STRATEGY_SCHEMA_VERSION = "1.1.0";
 var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
 var FONT_SIZE_UNIT = "px";
@@ -69,32 +69,32 @@ var BLOCK_DEFINITIONS = {
   phase: {
     label: "\u9636\u6BB5\u5757",
     example: "demo-p1",
-    childKinds: ["content", "desc", "group", "mechanic"],
+    childKinds: ["mechanic"],
     fields: [heading],
-    requiresContent: true
+    requiresChild: true
   },
   mechanic: {
     label: "\u673A\u5236\u5757",
     example: "demo-p1-m01",
-    childKinds: ["content", "desc", "group"],
-    fields: [heading]
+    childKinds: ["principle", "solution"],
+    fields: [heading],
+    requiresChild: true
   },
-  desc: { label: "\u8BF4\u660E\u5757", example: "demo-p1-m01-desc01", childKinds: [], fields: section },
-  content: { label: "\u6B63\u6587\u5757", example: "demo-p1-content01", childKinds: [], fields: section },
-  group: { label: "\u89E3\u6CD5\u5757", example: "demo-p1-m01-g01", childKinds: [], fields: section }
+  principle: { label: "\u539F\u7406\u5757", example: "demo-p1-m01-pr01", childKinds: [], fields: section },
+  solution: { label: "\u89E3\u6CD5\u5757", example: "demo-p1-m01-s01", childKinds: [], fields: section }
 };
 var STRUCTURAL_KINDS = Object.keys(BLOCK_DEFINITIONS);
 function blockDefinition(kind) {
   return BLOCK_DEFINITIONS[kind];
 }
-var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)))?)?(?![\s\S])/u;
+var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+)(?:-pr(?<principle>0[1-9]|[1-9][0-9]+)|-s(?<solution>0[1-9]|[1-9][0-9]+))?)?)?(?![\s\S])/u;
 function parseStructuralId(id) {
   const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
   if (!fields?.duty) return void 0;
-  const { duty, phase, subphase, mechanic, blockKind, block, group } = fields;
+  const { duty, phase, subphase, mechanic, principle, solution } = fields;
   let kind = "duty";
-  if (group) kind = "group";
-  else if (blockKind === "desc" || blockKind === "content") kind = blockKind;
+  if (solution) kind = "solution";
+  else if (principle) kind = "principle";
   else if (mechanic) kind = "mechanic";
   else if (phase) kind = "phase";
   return {
@@ -102,9 +102,8 @@ function parseStructuralId(id) {
     phase,
     subphase,
     mechanic,
-    blockKind,
-    block,
-    group,
+    principle,
+    solution,
     kind,
     parentId: phase ? id.slice(0, id.lastIndexOf("-")) : void 0,
     phaseId: phase ? `${duty}-p${phase}${subphase ? "." + subphase : ""}` : void 0
@@ -120,22 +119,21 @@ function compareStructuralIds(left, right) {
   const a = parseStructuralId(left);
   const b = parseStructuralId(right);
   if (!a || !b) throw new RangeError("\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF");
-  return compare(a.duty, b.duty) || compareNumber(a.phase, b.phase) || compareNumber(a.subphase, b.subphase) || compareNumber(a.mechanic, b.mechanic) || compareNumber(a.group, b.group) || compare(a.blockKind, b.blockKind) || compareNumber(a.block, b.block);
+  return compare(a.duty, b.duty) || compareNumber(a.phase, b.phase) || compareNumber(a.subphase, b.subphase) || compareNumber(a.mechanic, b.mechanic) || compareNumber(a.solution, b.solution) || compareNumber(a.principle, b.principle);
 }
 function indexStructure(nodes) {
   const parsedNodes = /* @__PURE__ */ new Map();
   const childrenIndex = /* @__PURE__ */ new Map();
   const issues = [];
-  const populated = /* @__PURE__ */ new Set();
   let roots = 0;
-  for (const [id, node2] of Object.entries(nodes)) {
+  for (const id of Object.keys(nodes)) {
     const parsed = parseStructuralId(id);
     if (!parsed) {
       issues.push({ id, message: "\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF" });
       continue;
     }
     parsedNodes.set(id, parsed);
-    const { parentId, phaseId, kind } = parsed;
+    const { parentId } = parsed;
     if (parentId) {
       const siblings = childrenIndex.get(parentId) ?? [];
       siblings.push(id);
@@ -143,9 +141,6 @@ function indexStructure(nodes) {
     } else {
       roots++;
     }
-    if (phaseId && node2 && typeof node2 === "object" && blockDefinition(kind).fields.some(
-      (field) => field.type === "content" && Object.hasOwn(node2, field.name)
-    )) populated.add(phaseId);
   }
   if (roots !== 1) issues.push({ message: "\u6574\u7BC7\u653B\u7565\u987B\u5C5E\u4E8E\u552F\u4E00\u526F\u672C" });
   for (const [id, { kind, parentId }] of parsedNodes) {
@@ -158,9 +153,9 @@ function indexStructure(nodes) {
     }
     const definition = blockDefinition(kind);
     if (definition.requiresChild && !childrenIndex.has(id)) {
-      issues.push({ id, message: "\u653B\u7565\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u9636\u6BB5" });
+      const allowed = definition.childKinds.map((child) => blockDefinition(child).label).join("\u6216");
+      issues.push({ id, message: definition.label + "\u81F3\u5C11\u9700\u8981\u4E00\u4E2A" + allowed });
     }
-    if (definition.requiresContent && !populated.has(id)) issues.push({ id, message: "\u9636\u6BB5\u7F3A\u5C11\u6709\u6548\u6B63\u6587" });
   }
   for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds);
   return { parsedNodes, childrenIndex, issues };
@@ -28692,10 +28687,10 @@ var nodesSchema = external_exports.custom(
     }
     const node2 = check2.data;
     result[id] = node2;
-    if (kind === "group" && parentId) {
+    if (kind === "solution" && parentId) {
       const name = node2.title && htmlText(node2.title);
       if (name && RECOMMEND_SOLUTION_MARKERS.some((marker) => name.includes(marker))) {
-        if (recommended.has(parentId)) report("\u540C\u4E00\u9636\u6BB5\u6216\u673A\u5236\u4E0B\u6709\u591A\u4E2A\u63A8\u8350\u89E3\u6CD5", id, "title");
+        if (recommended.has(parentId)) report("\u540C\u4E00\u673A\u5236\u4E0B\u6709\u591A\u4E2A\u63A8\u8350\u89E3\u6CD5", id, "title");
         recommended.add(parentId);
       }
     }
@@ -28839,9 +28834,9 @@ function checkTree(html, visit2) {
     throw new MalformedHtml("HTML \u7ED3\u6784\u4E0D\u5B8C\u6574\u6216\u88AB\u6D4F\u89C8\u5668\u81EA\u52A8\u4FEE\u590D\uFF0C\u8BF7\u68C0\u67E5\u539F\u6587\u5D4C\u5957\u3002");
   }
   const root = parseFragment(html, { sourceCodeLocationInfo: true, onParseError: malformed });
-  const stack = [{ children: root.childNodes, start: 0, end: html.length }];
+  const stack = [{ children: root.childNodes, start: 0, end: html.length, inNote: false }];
   while (stack.length) {
-    const { children, start, end } = stack.pop();
+    const { children, start, end, inNote } = stack.pop();
     let cursor = start;
     for (const child of children) {
       const loc = child.sourceCodeLocation;
@@ -28849,11 +28844,16 @@ function checkTree(html, visit2) {
       cursor = loc.endOffset;
       if ("value" in child) continue;
       if (!("tagName" in child)) malformed();
-      visit2(child);
+      visit2(child, inNote);
       if (child.tagName === "br" || child.tagName === "img") continue;
       const { startTag, endTag } = child.sourceCodeLocation;
       if (!startTag || !endTag) malformed();
-      stack.push({ children: child.childNodes, start: startTag.endOffset, end: endTag.startOffset });
+      stack.push({
+        children: child.childNodes,
+        start: startTag.endOffset,
+        end: endTag.startOffset,
+        inNote: inNote || child.tagName === "aside"
+      });
     }
     if (cursor !== end) malformed();
   }
@@ -28906,7 +28906,7 @@ function collectHtmlIssues(strategy) {
       const policy = (message) => report("E_HTML_POLICY", message, source);
       const malformed = (message = "HTML \u7ED3\u6784\u4E0D\u5B8C\u6574\u6216\u88AB\u6D4F\u89C8\u5668\u81EA\u52A8\u4FEE\u590D\uFF0C\u8BF7\u68C0\u67E5\u539F\u6587\u5D4C\u5957\u3002") => report("E_HTML_STRUCTURE", message, source);
       try {
-        checkTree(html, ({ tagName, attrs, childNodes, parentNode }) => {
+        checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === "title" || !blocks.has(tagName))) {
             policy(type === "title" ? `\u6807\u9898\u53EA\u5141\u8BB8\u884C\u5185\u6807\u7B7E\uFF0C\u53D1\u73B0 \`<${tagName}>\`\u3002` : `\u6B63\u6587\u4E0D\u5141\u8BB8\u4F7F\u7528 \`<${tagName}>\` \u6807\u7B7E\u3002`);
           }
@@ -28927,10 +28927,16 @@ function collectHtmlIssues(strategy) {
               policy(`\`<${tagName}>\` \u53EA\u80FD\u76F4\u63A5\u5305\u542B ${expected}\uFF0C\u53D1\u73B0 ${found}\u3002`);
             }
           }
+          if (tagName === "aside" && inNote) policy("\u63D0\u793A\u4E0D\u80FD\u5D4C\u5957\u5728\u53E6\u4E00\u6761\u63D0\u793A\u5185\u3002");
           const allowed = attributes.get(tagName);
+          let hasNoteStyle = false;
           for (const { name, value } of attrs) {
             if (name === "class") {
-              for (const cls of value.split(/[ \t\r\n\f]+/u)) if (cls) style(cls, source);
+              for (const cls of value.split(/[ \t\r\n\f]+/u)) {
+                if (!cls) continue;
+                if (cls === "guide-note") hasNoteStyle = true;
+                style(cls, source);
+              }
             } else if (name === "id") {
               if (!LOCAL_ID_RE.test(value)) {
                 policy(`\u951A\u70B9 \`id="${value}"\` \u683C\u5F0F\u9519\u8BEF\uFF0C\u53EA\u80FD\u4F7F\u7528\u5C0F\u5199\u5B57\u6BCD\u3001\u6570\u5B57\uFF0C\u5E76\u53EF\u7528 \`-\` \u6216 \`_\` \u8FDE\u63A5\u3002`);
@@ -28951,6 +28957,9 @@ function collectHtmlIssues(strategy) {
                 policy(`\`<${tagName}>\` \u7684 \`${name}\` \u987B\u4E3A 1 \u5230 ${max} \u7684\u6574\u6570\uFF0C\u5F53\u524D\u4E3A \`"${value}"\`\u3002`);
               }
             }
+          }
+          if (tagName === "aside" !== hasNoteStyle) {
+            policy('\u63D0\u793A\u987B\u4F7F\u7528 <aside class="guide-note">\uFF0Cguide-note \u53EA\u7528\u4E8E aside\u3002');
           }
           if (tagName === "img") {
             if (!attrs.some((a) => a.name === "alt")) policy("`<img>` \u7F3A\u5C11 `alt` \u5C5E\u6027\u3002");

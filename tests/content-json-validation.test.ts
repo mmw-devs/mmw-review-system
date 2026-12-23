@@ -5,7 +5,7 @@ import { validateContentPr } from '../src/github/content-json-validation';
 import type { PullRequestFile } from '../src/github/types';
 
 const validStrategy = {
-  schema_version: '1.0.0',
+  schema_version: '1.1.0',
   tokens: {
     colors: { fire: { value: '#ff0000' } },
     font_sizes: { large: { value: 18.5, unit: 'px' } },
@@ -15,7 +15,7 @@ const validStrategy = {
     demo: { name: '副本', title: '攻略', introduction: '<p>须知</p>' },
     'demo-p1': { title: 'P1' },
     'demo-p1-m01': { title: '机制' },
-    'demo-p1-m01-g01': { content: '<p><img data-asset="example" alt="图"></p>' },
+    'demo-p1-m01-s01': { content: '<p><img data-asset="example" alt="图"></p>' },
   },
 };
 
@@ -42,10 +42,10 @@ test('攻略 JSON 校验返回语法、结构和全部 HTML 问题，并给出�
 
   const badHtml = structuredClone(validStrategy) as any;
   badHtml.assets.missing = { path: 'assets/img/missing.png' };
-  badHtml.nodes['demo-p1-m01-g01'].content =
+  badHtml.nodes['demo-p1-m01-s01'].content =
     '<p class="unknown missing">正文</p><p class="guide-color-absent">x</p><p><img data-asset="absent" alt=""></p>';
   const html = validateStrategyJsonText(JSON.stringify(badHtml));
-  const contentPath = '/nodes/demo-p1-m01-g01/content';
+  const contentPath = '/nodes/demo-p1-m01-s01/content';
   assert.equal(html.issues.filter(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.path === contentPath).length, 2);
   assert.ok(html.issues.some(issue => issue.code === 'E_STYLE_UNKNOWN' && issue.message.includes('`missing`')));
   assert.ok(html.issues.some(issue => issue.code === 'E_TOKEN_MISSING' && issue.path === contentPath && issue.message.includes('absent')));
@@ -61,8 +61,8 @@ test('攻略 JSON 校验返回语法、结构和全部 HTML 问题，并给出�
 
 test('样式契约接受固定类、已定义令牌类和图片尺寸类', () => {
   const strategy = structuredClone(validStrategy);
-  strategy.nodes['demo-p1-m01-g01'].content =
-    '<p class="guide-note guide-color-fire guide-background-fire guide-border-fire guide-font-size-large">正文</p>' +
+  strategy.nodes['demo-p1-m01-s01'].content =
+    '<aside class="guide-note guide-color-fire guide-background-fire guide-border-fire guide-font-size-large"><p>正文</p></aside>' +
     '<p><img class="guide-image-1-1000000000" data-asset="example" alt="图"></p>';
   assert.deepEqual(validateStrategyJsonText(JSON.stringify(strategy)).issues, []);
 });
@@ -189,8 +189,8 @@ function fixture(options: {
 test('内容 PR 校验失败时创建带位置和原因的机器人评论，写入摘要并返回 failure', async () => {
   const bad = structuredClone(validStrategy) as any;
   bad.assets.example.path = 'assets/img/missing.png';
-  bad.nodes['demo-p1-m01-g01'].content =
-    '<p class="guide-note unknown">正文</p><p class="guide-color-absent">x</p><p id="demo-p1">锚点</p><p><img data-asset="example" alt="图"></p>';
+  bad.nodes['demo-p1-m01-s01'].content =
+    '<aside class="guide-note unknown">正文</aside><p class="guide-color-absent">x</p><p id="demo-p1">锚点</p><p><img data-asset="example" alt="图"></p>';
   const f = fixture({ strategy: bad });
   const result = await f.run();
   assert.equal(result.state, 'failure');
@@ -236,7 +236,7 @@ test('内容 PR 校验通过时移除旧的机器人评论，不创建新评论'
 
 test('存在旧报告时更新原评论而不是重复创建', async () => {
   const bad = structuredClone(validStrategy) as any;
-  bad.nodes['demo-p1-m01-g01'].content = '<p class="unknown">正文</p>';
+  bad.nodes['demo-p1-m01-s01'].content = '<p class="unknown">正文</p>';
   const old = {
     id: 55,
     user: { type: 'Bot', login: 'github-actions[bot]' },
@@ -253,7 +253,7 @@ test('存在旧报告时更新原评论而不是重复创建', async () => {
 
 test('内容目录不要求 guide.css，样式类按攻略站样式库契约校验', async () => {
   const bad = structuredClone(validStrategy) as any;
-  bad.nodes['demo-p1-m01-g01'].content =
+  bad.nodes['demo-p1-m01-s01'].content =
     '<p class="guide-figure guide-unknown">正文</p><p><img data-asset="example" alt="图"></p>';
   const f = fixture({ strategy: bad });
   const result = await f.run();
@@ -325,7 +325,7 @@ test('事件提交已过期、fork、非内容基线或关闭 PR 时不写报告
 
 test('校验期间 PR 推送新提交时放弃写入报告', async () => {
   const bad = structuredClone(validStrategy) as any;
-  bad.nodes['demo-p1-m01-g01'].content = '<p class="unknown">正文</p>';
+  bad.nodes['demo-p1-m01-s01'].content = '<p class="unknown">正文</p>';
   const f = fixture({
     strategy: bad,
     prRead: (read, pr) => (read === 1 ? pr : { ...pr, head: { ...pr.head, sha: 'b'.repeat(40) } }),

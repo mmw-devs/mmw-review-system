@@ -8,7 +8,8 @@
 
 检查范围是这次 PR 改动到的攻略目录：从改动文件一路向上找到包含 `strategy.json` 的目录。对每个目录检查：
 
-- `strategy.json` 的 JSON 语法、结构（`schema_version`、`tokens`、`assets`、`nodes` 等）以及错误字段的位置。
+- `strategy.json` 的 JSON 语法、版本、字段及[各类内容块与归属](strategy-json-format.md#各类内容块与归属)。检查结构 ID、直接上级和必需的下级是否完整。
+- 正文中的[高亮提示](strategy-json-format.md#44-常见正文怎样表达)是否使用 `<aside class="guide-note">`，是否出现提示嵌套或在其他标签上使用 `guide-note`。
 - 正文、标题、引言、准备中使用到的样式类是否符合攻略站样式库契约，图片尺寸类是否按固定格式书写。
 - 样式类引用的颜色、字号令牌是否存在。
 - HTML 标签、属性、嵌套结构、链接地址、同页锚点是否合法。

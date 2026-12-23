@@ -1,4 +1,4 @@
-export declare const STRATEGY_SCHEMA_VERSION = "1.0.0";
+export declare const STRATEGY_SCHEMA_VERSION = "1.1.0";
 export declare const LOCAL_ID_RE: RegExp;
 export declare const ASSET_PATH_RE: RegExp;
 export declare const FONT_SIZE_UNIT = "px";
@@ -79,29 +79,30 @@ export declare const BLOCK_DEFINITIONS: {
     readonly phase: {
         readonly label: "阶段块";
         readonly example: "demo-p1";
-        readonly childKinds: readonly ["content", "desc", "group", "mechanic"];
+        readonly childKinds: readonly ["mechanic"];
         readonly fields: readonly [{
             readonly name: "title";
             readonly type: "title";
             readonly required: true;
             readonly label: "标题";
         }];
-        readonly requiresContent: true;
+        readonly requiresChild: true;
     };
     readonly mechanic: {
         readonly label: "机制块";
         readonly example: "demo-p1-m01";
-        readonly childKinds: readonly ["content", "desc", "group"];
+        readonly childKinds: readonly ["principle", "solution"];
         readonly fields: readonly [{
             readonly name: "title";
             readonly type: "title";
             readonly required: true;
             readonly label: "标题";
         }];
+        readonly requiresChild: true;
     };
-    readonly desc: {
-        readonly label: "说明块";
-        readonly example: "demo-p1-m01-desc01";
+    readonly principle: {
+        readonly label: "原理块";
+        readonly example: "demo-p1-m01-pr01";
         readonly childKinds: readonly [];
         readonly fields: readonly [{
             readonly required: false;
@@ -115,25 +116,9 @@ export declare const BLOCK_DEFINITIONS: {
             readonly label: "正文";
         }];
     };
-    readonly content: {
-        readonly label: "正文块";
-        readonly example: "demo-p1-content01";
-        readonly childKinds: readonly [];
-        readonly fields: readonly [{
-            readonly required: false;
-            readonly name: "title";
-            readonly type: "title";
-            readonly label: "标题";
-        }, {
-            readonly name: "content";
-            readonly type: "content";
-            readonly required: true;
-            readonly label: "正文";
-        }];
-    };
-    readonly group: {
+    readonly solution: {
         readonly label: "解法块";
-        readonly example: "demo-p1-m01-g01";
+        readonly example: "demo-p1-m01-s01";
         readonly childKinds: readonly [];
         readonly fields: readonly [{
             readonly required: false;
@@ -156,7 +141,6 @@ export interface BlockDefinition {
     childKinds: readonly NodeKind[];
     fields: readonly FieldDefinition[];
     requiresChild?: boolean;
-    requiresContent?: boolean;
 }
 export declare function blockDefinition(kind: NodeKind): BlockDefinition;
 export declare const STRUCTURAL_ID_RE: RegExp;
@@ -165,10 +149,9 @@ export declare function parseStructuralId(id: string): {
     phase: string | undefined;
     subphase: string | undefined;
     mechanic: string | undefined;
-    blockKind: string | undefined;
-    block: string | undefined;
-    group: string | undefined;
-    kind: "content" | "phase" | "desc" | "group" | "mechanic" | "duty";
+    principle: string | undefined;
+    solution: string | undefined;
+    kind: "phase" | "mechanic" | "principle" | "solution" | "duty";
     parentId: string | undefined;
     phaseId: string | undefined;
 } | undefined;
@@ -182,10 +165,9 @@ export declare function indexStructure(nodes: Readonly<Record<string, unknown>>)
         phase: string | undefined;
         subphase: string | undefined;
         mechanic: string | undefined;
-        blockKind: string | undefined;
-        block: string | undefined;
-        group: string | undefined;
-        kind: "content" | "phase" | "desc" | "group" | "mechanic" | "duty";
+        principle: string | undefined;
+        solution: string | undefined;
+        kind: "phase" | "mechanic" | "principle" | "solution" | "duty";
         parentId: string | undefined;
         phaseId: string | undefined;
     }>;

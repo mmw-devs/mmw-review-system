@@ -47,22 +47,53 @@ test('真实压缩包转换到严格四字段 JSON，保留无标题引言、局
     rel('styles','styles.xml') + rel('hyperlink','https://example.org/a?x=1&amp;y=2','TargetMode="External"'));
   const result = await good(doc);
   const { nodes } = result.strategy;
+  assert.equal(result.strategy.schema_version, '1.1.0');
   assert.deepEqual(Object.keys(result.strategy), ['schema_version','tokens','assets','nodes']);
   assert.deepEqual(nodes.demo, {
     name:submission.name, title:'测试攻略',
     introduction:'<p>A &amp; &lt;B&gt;</p><h1>攻略须知</h1><p><a href="https://example.org/a?x=1&amp;y=2">P2</a></p>',
     preparation:'<h1>战前准备</h1><pre><code> /p  \t\n\n末尾 </code></pre>',
   });
-  assert.deepEqual(nodes['demo-p1-m01-desc01'], {
+  assert.deepEqual(nodes['demo-p1-m01-pr01'], {
     content:'<aside class="guide-note"><table><tbody><tr><td><p>·防护职能注意·</p><p>不能分摊</p></td></tr></tbody></table></aside>',
   });
-  assert.deepEqual(nodes['demo-p1-m01-g01'], { title:'解法1<s>旧</s>',
+  assert.deepEqual(nodes['demo-p1-m01-s01'], { title:'解法1<s>旧</s>',
     content:'<h4>步骤</h4><p></p><h6 data-heading-level="9">分散</h6><p>注意原文</p>' });
   assert.deepEqual(result.issues.map(i => i.code).sort(), ['I_HEADING_LEVEL','I_STRIKE']);
   assert.deepEqual(result.manifest.sources.map(s => s.source), Array.from({ length:14 }, (_, i) =>
     'word/document.xml/body/' + (i === 8 ? 'tbl' : 'p') + '[' + (i + 1) + ']'));
   assert.deepEqual(await good(doc), result);
   assert.notEqual((await good(doc, { profile:{ ...profile, headings:{ extra:1 } } })).manifest.fingerprint, result.manifest.fingerprint);
+});
+
+test('提示在所属原理或解法内高亮，不跨解法、不套用到后续步骤或嵌套提示表', async () => {
+  const doc = makeDocx(title + phase + p('火环', 2) + p('原理', 3) +
+    p('注意第一轮的范围。') + p('注意事项', 4) + p('不要重叠。') + p('第二轮例外。') +
+    p('解法', 3) + p('各组分工一致。') + p('甲', 4) + p('·防护职能注意·', 4) +
+    p('向北引导。') + p('第二步', 5) + p('归位。') + p('乙', 4) +
+    p('【治疗职能注意】：') + p('提前抬血。') + table(p('进攻职能注意') + p('靠近中线。')) + p('分散。'));
+  const { strategy: { nodes }, manifest } = await good(doc);
+  assert.deepEqual(Object.keys(nodes), ['demo', 'demo-p1', 'demo-p1-m01', 'demo-p1-m01-pr01',
+    'demo-p1-m01-pr02', 'demo-p1-m01-s01', 'demo-p1-m01-s02']);
+  assert.deepEqual(nodes['demo-p1-m01-pr01'], { title: '原理',
+    content: '<p>注意第一轮的范围。</p><aside class="guide-note"><h4>注意事项</h4><p>不要重叠。</p><p>第二轮例外。</p></aside>' });
+  assert.deepEqual(nodes['demo-p1-m01-pr02'], { title: '解法', content: '<p>各组分工一致。</p>' });
+  assert.deepEqual(nodes['demo-p1-m01-s01'], { title: '甲',
+    content: '<aside class="guide-note"><h4>·防护职能注意·</h4><p>向北引导。</p></aside><h5>第二步</h5><p>归位。</p>' });
+  assert.deepEqual(nodes['demo-p1-m01-s02'], { title: '乙',
+    content: '<aside class="guide-note"><p>【治疗职能注意】：</p><p>提前抬血。</p></aside>' +
+      '<aside class="guide-note"><table><tbody><tr><td><p>进攻职能注意</p><p>靠近中线。</p></td></tr></tbody></table></aside><p>分散。</p>' });
+  assert.equal(manifest.sources.length, 20);
+});
+
+test('解法总标题前后空段原序保留，带编号和附加文字的职能提示不切分解法', async () => {
+  const doc = makeDocx(title + phase + p('火环', 2) + p('') + p('解法', 3) + p(' ') +
+    p('甲', 4) + p('一、治疗职能注意', 4) + p('抬血。') + p('防护职能注意：开减伤', 4) + p('归位。'));
+  const { strategy: { nodes } } = await good(doc);
+  assert.deepEqual(nodes['demo-p1-m01-pr01'], { content: '<p></p><h3>解法</h3><p> </p>' });
+  assert.deepEqual(nodes['demo-p1-m01-s01'], { title: '甲',
+    content: '<aside class="guide-note"><h4>一、治疗职能注意</h4><p>抬血。</p></aside><h4>防护职能注意：开减伤</h4><p>归位。</p>' });
+  assert.equal(nodes['demo-p1-m01-s02'], undefined);
 });
 
 test('单份图片同时用于封面和段中两处，字节去重与出现位置分开核验', async t => {
@@ -79,8 +110,13 @@ test('单份图片同时用于封面和段中两处，字节去重与出现位�
   assert.match(reuse[0]!.message, /首次 封面.*复用 第1图.*复用 第2图/s);
   assert.deepEqual(asset.bytes, png);
   assert.deepEqual(result.strategy.nodes.demo, { name:'测试副本', title:'测试攻略', banner:asset.id });
+  assert.deepEqual(result.strategy.nodes['demo-p1-m01'], { title:'阶段通用' });
+  assert.deepEqual(result.manifest.derived, [
+    { source: 'word/document.xml/body/p[2]', pointer: '/nodes/demo-p1-m01/title' },
+  ]);
+  assert.deepEqual(result.issues.find(i => i.code === 'I_IMPLICIT_MECHANIC')?.source, ['word/document.xml/body/p[3]']);
   const img = '<img data-asset="' + asset.id + '" alt="位置&amp;图" class="guide-image-9525-9525">';
-  assert.deepEqual(result.strategy.nodes['demo-p1-content01'], { content:'<p>前' + img + '中' + img + '后</p>' });
+  assert.deepEqual(result.strategy.nodes['demo-p1-m01-pr01'], { content:'<p>前' + img + '中' + img + '后</p>' });
   const dir = mkdtempSync(join(tmpdir(), 'mmw-images-'));
   t.after(() => rmSync(dir, { recursive:true, force:true }));
   const out = join(dir, 'candidate');
@@ -93,7 +129,7 @@ test('单份图片同时用于封面和段中两处，字节去重与出现位�
   ], '示例', false), /不一致/);
 });
 
-test('按已确认的标题续接同一阶段并将流程图归到解法所属阶段或机制', async () => {
+test('按已确认的标题续接同一阶段并将流程图归到解法所属机制的原理', async () => {
   const headingRules = [
     { phase:'3', title:'P3 补充（原文）', role:'continue-phase' },
     { phase:'4', title:'P4 流程处理图', role:'shared-summary' },
@@ -106,13 +142,13 @@ test('按已确认的标题续接同一阶段并将流程图归到解法所属�
   const result = await good(document, { profile:{ ...profile, headingRules } });
   const { nodes } = result.strategy;
   assert.deepEqual(nodes['demo-p3'], { title:'P3' });
-  assert.deepEqual(nodes['demo-p3-m01-desc01'], { content:'<p>原文</p>' });
+  assert.deepEqual(nodes['demo-p3-m01-pr01'], { content:'<p>原文</p>' });
   assert.deepEqual(nodes['demo-p3-m02'], { title:'P3 补充(原文)' });
-  assert.deepEqual(nodes['demo-p3-m02-desc01'], { content:'<p>新文</p>' });
-  assert.deepEqual(nodes['demo-p4-g01'], { title:'解法1',content:'<p>具体步骤</p>' });
-  assert.equal(nodes['demo-p4-content01']?.title, 'P4流程处理图');
-  assert.match(json(nodes['demo-p4-content01']), /data-asset/);
-  assert.deepEqual(nodes['demo-p5-m01-content01'], { title:'P5 总结', content:'<p>共同内容</p>' });
+  assert.deepEqual(nodes['demo-p3-m02-pr01'], { content:'<p>新文</p>' });
+  assert.deepEqual(nodes['demo-p4-m01-s01'], { title:'解法1',content:'<p>具体步骤</p>' });
+  assert.equal(nodes['demo-p4-m01-pr01']?.title, 'P4流程处理图');
+  assert.match(json(nodes['demo-p4-m01-pr01']), /data-asset/);
+  assert.deepEqual(nodes['demo-p5-m01-pr01'], { title:'P5 总结', content:'<p>共同内容</p>' });
   const stale = await convertWord({ document, submission, profile:{ ...profile, headingRules:[
     ...headingRules, { phase:'6', title:'已删除标题', role:'shared-summary' },
   ] } });
@@ -133,8 +169,8 @@ test('终端按首次出现顺序列出每组重复图，跨文件名复用不�
   const document = makeDocx(content, parts, relations);
   const result = await good(document);
   assert.equal(result.resources.length, 2);
-  assert.match(json(result.strategy.nodes['demo-p1-g01']), /图注甲/);
-  assert.match(json(result.strategy.nodes['demo-p1-g02']), /图注乙/);
+  assert.match(json(result.strategy.nodes['demo-p1-m01-s01']), /图注甲/);
+  assert.match(json(result.strategy.nodes['demo-p1-m01-s02']), /图注乙/);
   const issues = result.issues.filter(i => i.code === 'I_REUSE');
   assert.deepEqual(issues.map(i => i.source.length), [2,2]);
   assert.match(issues[0]!.message, /第1图.*a\.png.*解法1.*第1张表第1行第1格.*第3图.*c\.png.*解法2.*第2张表/s);
@@ -173,7 +209,7 @@ test('兼容分支只读一次，正文不带入批注，页眉有实质内容�
   const result = await good(makeDocx(body, {
     'word/comments.xml':'<w:comments xmlns:w="' + W + '"><w:comment>' + p('讨论') + '</w:comment></w:comments>',
   }, rel('comments','comments.xml')));
-  assert.deepEqual(result.strategy.nodes['demo-p1-content01'], { content:'<p>正文</p>' });
+  assert.deepEqual(result.strategy.nodes['demo-p1-m01-pr01'], { content:'<p>正文</p>' });
   assert.equal(result.issues[0]?.code, 'I_ALTERNATE');
   const document = makeDocx(body, { 'word/h.xml':'<w:hdr xmlns:w="' + W + '">' + p('需确认的页眉') + '</w:hdr>' }, rel('header','h.xml'));
   const rejected = await convertWord({ document, submission, profile });
@@ -206,7 +242,7 @@ test('表格合并保留首格、续格来源及内部标题', async () => {
     cell(p('解法1', 3), '<w:vMerge w:val="restart"/>') + cell(p('甲'), '<w:gridSpan w:val="2"/>') + '</w:tr><w:tr>' +
     cell('<w:p/>', '<w:vMerge/>') + cell(p('乙')) + cell(p('丙')) + '</w:tr></w:tbl>');
   const result = await good(doc);
-  assert.deepEqual(result.strategy.nodes['demo-p1-content01'], {
+  assert.deepEqual(result.strategy.nodes['demo-p1-m01-pr01'], {
     content:'<table><tbody><tr><td rowspan="2"><h3>解法1</h3></td><td colspan="2"><p>甲</p></td></tr>' +
       '<tr><td><p>乙</p></td><td><p>丙</p></td></tr></tbody></table>',
   });
@@ -241,7 +277,7 @@ test('跨页书签必须有目标路由，同页仍使用局部锚点', async ()
   const result = await good(doc, { profile:{ ...profile, routes:{ 'demo-p1':'/guide/one' } } });
   const anchor = '#bookmark-' + digest('终点');
   assert.deepEqual(result.strategy.nodes.demo, { title:'测试攻略', name:'测试副本', introduction:'<p><a href="/guide/one' + anchor + '">跳转</a></p>' });
-  assert.match(json(result.strategy.nodes['demo-p1-content01']), /#bookmark-/);
+  assert.match(json(result.strategy.nodes['demo-p1-m01-pr01']), /#bookmark-/);
 });
 
 test('错误只返回诊断，未处理修订、隐藏、嵌入、缺图与无效元信息均阻塞', async () => {

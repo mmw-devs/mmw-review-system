@@ -186,9 +186,6 @@ export function readWord(doc: Docx, profile: Profile, styles: Styles, resources:
       + (format.classes.length ? ' class="' + format.classes.join(' ') + '"' : '');
     let html = '<' + tag + attrs + '>' + (format.code ? '<code>' + inline + '</code>' : inline) + '</' + tag + '>';
     if (format.quote) html = '<blockquote>' + html + '</blockquote>';
-    if (owner === source && /^[·\s【]*(防护|治疗|进攻)职能注意[】·\s：:]*$/.test(text)) {
-      html = '<aside class="guide-note">' + html + '</aside>';
-    }
     return { kind:'paragraph', source, text, level, list, inline, html, isTitle:format.title,
       hasImage:current.images.length > before };
   }

@@ -58,7 +58,7 @@ npm ci
 npm run check
 ```
 
-`npm run build` 生成攻略结构规范包、[攻略 JSON 规范](docs/strategy-json-format.md)中的结构表和 ID 正则，以及 `.github/scripts/` 中的 Actions 入口。内容 JSON 校验入口会连同依赖打包为 `.github/scripts/content-json-validation.js`。请把生成文件与源码一起提交。`npm run check` 会在重新构建后用 Git 检查这些文件是否一致。
+`npm run build` 生成攻略结构规范包、[攻略 JSON 规范](docs/strategy-json-format.md)中的归属树、字段表和 ID 正则，以及 `.github/scripts/` 中的 Actions 入口。内容 JSON 校验入口会连同依赖打包为 `.github/scripts/content-json-validation.js`。请把生成文件与源码一起提交。`npm run check` 会在重新构建后用 Git 检查这些文件是否一致。
 
 离线测试覆盖投稿策略、标题与描述校验、故障处理、分支清理、Word 解析、原文完整性和候选包交付。真实账号权限和线上投稿仍需在 GitHub 验证。
 
@@ -66,7 +66,7 @@ npm run check
 
 ### 本地转换 Word 攻略
 
-准备完整的 Word 攻略和 UTF-8 编码的 `submission.json`。最小元信息为 `{"duty":"demo","name":"示例副本"}`。副本短 ID 使用小写字母、数字和分隔用的下划线。文档标题从 Word 读取，阶段使用带 P 编号的标题，例如一级标题「P1」。
+准备完整的 Word 攻略和 UTF-8 编码的 `submission.json`。最小元信息为 `{"duty":"demo","name":"示例副本"}`。副本短 ID 使用小写字母、数字和分隔用的下划线。文档标题从 Word 读取。建议用一级标题标记阶段（如「P1」），二级标题标记机制，再在机制下写原理和解法。高亮提示放在相关段落或步骤旁。
 
 ```text
 npm run convert:word -- --input guide.docx --metadata submission.json --out result
@@ -88,7 +88,7 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 | `routes` | `{"demo-p1":"/demo/p1"}` 为跨页书签提供目标页路径 |
 | `attachments` | `{"cover":"images/cover.png"}` 供元信息中的 `"banner":"cover"` 引用，相对路径基于配置文件目录 |
 
-`continue-phase` 将同一阶段内再次出现的指定阶段标题作为新的机制标题，保留前一部分内容并继续编号。`shared-summary` 结束当前解法，把总结标题和图文放入所属阶段或机制的独立正文块。配置仅用于已确认的标题，匹配时忽略空白并统一全半角。未匹配的配置、其他重复的独立阶段和归属不明的流程图仍会报错。
+`continue-phase` 将同一阶段内再次出现的指定阶段标题作为新的机制标题，保留前一部分内容并继续编号。`shared-summary` 结束当前解法，把共用的总结标题和图文放入同一机制的独立原理块。配置仅用于已确认的标题，匹配时忽略空白并统一全半角。未匹配的配置、其他重复的独立阶段和归属不明的流程图仍会报错。
 
 遇到字节完全相同的图片，终端逐组列出 `I_REUSE` 提醒和每处位置，包含 Word 包内文件名、所在章节及表格位置。图号按正文出现顺序从 1 开始，包含表格内图片，封面单列。每组只保存一份图片文件，各处图文、替代文字和显示尺寸分别保留。可用提醒中的资源 ID 在 `conversion.json` 中查找图片文件与全部来源路径。重复图片不阻塞转换。
 
@@ -106,7 +106,7 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 
 - [系统设计](docs/system-design.md)说明转换、人工审核与攻略站发布的职责。
 - [文档解析规则](docs/document-to-json-parsing-rules.md)说明 Word 标题、正文和图片如何归入攻略。
-- [攻略 JSON 规范](docs/strategy-json-format.md)定义字段和引用规则，可对照[完整示例](docs/examples/strategy.v1.json)阅读。
+- [攻略 JSON 规范](docs/strategy-json-format.md)定义字段和引用规则，可对照[完整示例](docs/examples/strategy.v1.1.json)阅读。已有内容升级时请先核对[结构和引用的迁移要求](docs/strategy-structure.md#版本与升级)。
 - [Issue、PR 与审核规范](docs/board-card-spec.md)：分支、路径、团队、标题、描述、Issue 必填项、审核与合并、看板字段与状态
 - [投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)：检查怎么运行、凭证、竞态边界、CI 与 GitHub 的职责
 - [内容 PR 的 JSON 规范校验](docs/content-json-validation.md)：校验范围、评论与提交状态、提交代理如何按报告修正格式

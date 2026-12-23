@@ -35,7 +35,7 @@ test('分卷按阶段组合，同名书签、来源和相同位置的图片在�
   assert.deepEqual(result.resources[0]?.sources.map(s => s.split('/')[0]), ['p3.docx','p4.docx']);
   assert.match(result.issues.find(i => i.code === 'I_REUSE')!.message,/p3\.docx.*p4\.docx/s);
   assert.deepEqual(result.issues.find(i => i.code === 'I_REUSE')!.imageNumbers, [1, 2]);
-  const links = ['demo-p1-content01','demo-p2-content01'].map(id =>
+  const links = ['demo-p1-m01-pr01','demo-p2-m01-pr01'].map(id =>
     /bookmark-[a-f0-9]+/.exec(JSON.stringify(result.strategy.nodes[id]))?.[0]);
   assert.ok(links[0] && links[1] && links[0] !== links[1]);
   const reordered = await convertWord({ volumes:new Map([...volumes].reverse()), submission, profile });
@@ -67,7 +67,7 @@ test('保留 Word 外链中的井号路由及已编码的参数', async () => {
     '<Relationship Id="url" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.org/" TargetMode="External"/>');
   const result = await convertWord({ document, submission, profile });
   assert.equal(result.status,'candidate');
-  assert.deepEqual(result.strategy.nodes['demo-p1-content01'],{content:'<p><a href="https://example.org/#/plan/a%20b?x=1&amp;y=2">攻略</a></p>'});
+  assert.deepEqual(result.strategy.nodes['demo-p1-m01-pr01'],{content:'<p><a href="https://example.org/#/plan/a%20b?x=1&amp;y=2">攻略</a></p>'});
 });
 
 test('本地 CLI 交付候选包和转换清单', t => {

@@ -5,7 +5,7 @@ import { compareStructuralIds, formatIndex, parseStructuralId } from '../src/con
 import { validateHtml } from '../src/word-to-json/validate';
 
 const book = {
-  schema_version: '1.0.0',
+  schema_version: '1.1.0',
   tokens: {
     colors: { fire: { value: '#ff0000' } },
     font_sizes: { large: { value: 18.5, unit: 'px' } },
@@ -19,14 +19,16 @@ const base = {
 const nodes = {
   ...base,
   'demo-p1-m01': { title: '<strong>火环</strong>' },
-  'demo-p1-m01-desc01': { content: '<aside class="guide-note">通用提示</aside>' },
-  'demo-p1-m01-g01': { content: '<p><img data-asset="example" alt="图"></p>' },
+  'demo-p1-m01-pr01': { content: '<aside class="guide-note">通用提示</aside>' },
+  'demo-p1-m01-s01': { content: '<p><img data-asset="example" alt="图"></p>' },
 };
 const acceptsNodes = (value: unknown) => strategySchema.safeParse({ ...book, nodes: value }).success;
 
 test('结构 ID 严格区分编号位数、业务层级与副本短 ID', () => {
-  const parsed = parseStructuralId('m_1-p1.10-m02-g100');
-  assert.equal(parsed?.kind, 'group');
+  const parsed = parseStructuralId('m_1-p1.10-m02-s100');
+  assert.equal(parsed?.solution, '100');
+  assert.equal(parseStructuralId('m_1-p1.10-m02-pr01')?.principle, '01');
+  assert.equal(parsed?.kind, 'solution');
   assert.equal(parsed?.phaseId, 'm_1-p1.10');
   assert.equal(parsed?.parentId, 'm_1-p1.10-m02');
   assert.equal(parseStructuralId('m_1-p1.10')?.parentId, 'm_1');
@@ -35,15 +37,18 @@ test('结构 ID 严格区分编号位数、业务层级与副本短 ID', () => {
   for (const n of [0, -1, 1.2, NaN, Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => formatIndex(n));
   for (const id of [
     '', 'demo__1', 'Demo', 'demo-p0', 'demo-p01', 'demo-p1.0', 'demo-p1.01',
-    'demo-p1-m1', 'demo-p1-m001', 'demo-p1-desc00', 'demo-p1-s01', 'demo-p1-g01\n',
+    'demo-p1-m1', 'demo-p1-m001', 'demo-p1-m01-pr00', 'demo-p1-s01', 'demo-p1-m01-s01\n',
+    'demo-p1-pr01', 'demo-p1-m01-s00', 'demo-p1-m01-pr1', 'demo-p1-m01-s001',
+    'demo-p1-desc01', 'demo-p1-g01', 'demo-p1-m01-desc01', 'demo-p1-m01-content01', 'demo-p1-m01-g01',
+    'demo-p1-m01-s01-pr01', 'demo-p1-m01-pr01-s01',
     'demo-p1-m01-note01', 'demo-p1-desc01-g01', 'demo-p1-g01-s01-content01',
   ]) assert.equal(parseStructuralId(id), undefined, id);
 });
 
-test('阶段及子编号分别比较，长编号不丢精度，说明先于解法', () => {
+test('阶段及子编号分别比较，长编号不丢精度，原理先于解法', () => {
   const expected = [
-    'demo', 'demo-p1', 'demo-p1-content01', 'demo-p1-m01', 'demo-p1-m01-desc100',
-    'demo-p1-m01-g01', 'demo-p1-m01-g02', 'demo-p1-m01-g10',
+    'demo', 'demo-p1', 'demo-p1-m01', 'demo-p1-m01-pr02', 'demo-p1-m01-pr100',
+    'demo-p1-m01-s01', 'demo-p1-m01-s02', 'demo-p1-m01-s10',
     'demo-p1.2', 'demo-p1.10', 'demo-p2', 'demo-p9007199254740992', 'demo-p9007199254740993',
   ];
   assert.deepEqual([...expected].reverse().sort(compareStructuralIds), expected);
@@ -61,15 +66,21 @@ test('投稿只接收元信息，拒绝越界附件名、带凭据的 URL 与正
 
 test('节点按键选择严格字段，任意顺序通过，孤立节点、空阶段与空解法失败', () => {
   assert.ok(acceptsNodes(Object.fromEntries(Object.entries(nodes).reverse())));
-  assert.ok(acceptsNodes({ ...base, 'demo-p1-content01': { content: '阶段正文' } }));
+  const mechanism = { ...base, 'demo-p1-m01': { title: '机制' } };
+  assert.ok(acceptsNodes({ ...mechanism, 'demo-p1-m01-pr01': { content: '仅原理' } }));
+  assert.ok(acceptsNodes({ ...mechanism, 'demo-p1-m01-s01': { content: '仅解法' } }));
   for (const value of [
     {}, { demo: base.demo }, base, { ...base, 'demo-p1-m01': { title: '机制' } },
     { ...nodes, other: base.demo }, { ...nodes, 'demo-p2': { title: 'P2' } },
     { ...nodes, 'demo-p1': { title: 'P1', content: '阶段' } },
-    { ...nodes, 'demo-p1-g01': {} }, { ...nodes, 'demo-p1-m01-g01': { title: '缺正文' } },
+    { ...nodes, 'demo-p1-content01': { content: '阶段直属' } },
+    { ...nodes, 'demo-p1-pr01': { content: '阶段直属' } }, { ...nodes, 'demo-p1-s01': { content: '阶段直属' } },
+    { ...nodes, 'demo-p1-m02': { title: '同阶段的空机制' } },
+    { ...nodes, 'demo-p1-m01-pr01': { title: '缺正文' } }, { ...nodes, 'demo-p1-m01-s01': { title: '缺正文' } },
     { ...nodes, 'demo-p1-m01-g01-s01': { content: '旧结构' } },
-    { ...nodes, 'demo-p1-m01-desc01': { order: 1, content: '说明' } },
-    { ...nodes, 'demo-p1-m02-g01': { content: '孤立方案' } },
+    { ...nodes, 'demo-p1-m01-s01-s01': { content: '解法嵌套' } },
+    { ...nodes, 'demo-p1-m01-pr01': { order: 1, content: '说明' } },
+    { ...nodes, 'demo-p1-m02-s01': { content: '孤立方案' } },
     { ...nodes, ['__proto__']: {} },
   ]) assert.equal(acceptsNodes(value), false);
 });
@@ -80,25 +91,25 @@ test('标题须含文字，空段与显式换行可保留但不能单独充当�
   for (const content of [
     '', '<p></p>', '<br><hr>', '&nbsp;&#x200b;', '<!--内容-->', '<img alt="图">',
   ]) {
-    assert.equal(acceptsNodes({ ...nodes, 'demo-p1-m01-g01': { content } }), false);
-    assert.equal(acceptsNodes({ ...base, 'demo-p1-content01': { content } }), false);
+    assert.equal(acceptsNodes({ ...nodes, 'demo-p1-m01-s01': { content } }), false);
+    assert.equal(acceptsNodes({ ...nodes, 'demo-p1-m01-pr01': { content } }), false);
   }
 });
 
 test('推荐标记按完整方案标题纯文本判断，仅同一上级下多项推荐冲突', () => {
   const first = { title: '甲（<strong>推</strong>荐）', content: '正文' };
   const second = { title: '乙&#40;推荐&#41;', content: '正文' };
-  const marked = { ...nodes, 'demo-p1-m01-g01': first };
-  assert.ok(acceptsNodes({ ...marked, 'demo-p1-g01': second }));
-  assert.ok(acceptsNodes({ ...marked, 'demo-p1-m01-g02': { title: '乙', content: '（推荐）' } }));
-  const result = strategySchema.safeParse({ ...book, nodes: { ...marked, 'demo-p1-m01-g02': second } });
+  const marked = { ...nodes, 'demo-p1-m01-s01': first };
+  assert.ok(acceptsNodes({ ...marked, 'demo-p1-m02': { title: '机制二' }, 'demo-p1-m02-s01': second }));
+  assert.ok(acceptsNodes({ ...marked, 'demo-p1-m01-s02': { title: '乙', content: '（推荐）' } }));
+  const result = strategySchema.safeParse({ ...book, nodes: { ...marked, 'demo-p1-m01-s02': second } });
   assert.ok(!result.success);
-  assert.deepEqual(result.error.issues[0]?.path, ['nodes', 'demo-p1-m01-g02', 'title']);
+  assert.deepEqual(result.error.issues[0]?.path, ['nodes', 'demo-p1-m01-s02', 'title']);
 });
 
 test('契约拒绝额外字段、失效令牌、重复资源路径与非法 ID', () => {
   for (const invalid of [
-    { schema_version: '2' }, { order: [] },
+    { schema_version: '1.0.0' }, { schema_version: '2' }, { order: [] },
     { tokens: { ...book.tokens, colors: { fire: { value: '#fff' } } } },
     { tokens: { ...book.tokens, font_sizes: { size: { value: Infinity, unit: 'px' } } } },
     { tokens: { ...book.tokens, font_sizes: { size: { value: 0, unit: 'px' } } } },
@@ -113,8 +124,8 @@ function validate(content: string, title = 'P1') {
   const input = {
     ...nodes,
     'demo-p1': { title },
-    'demo-p1-m01-desc01': { content },
-    'demo-p1-m01-g01': { content: '<figure><img data-asset="example" alt="图" /><figcaption>图注</figcaption></figure>' },
+    'demo-p1-m01-pr01': { content },
+    'demo-p1-m01-s01': { content: '<figure><img data-asset="example" alt="图" /><figcaption>图注</figcaption></figure>' },
   };
   validateHtml(strategySchema.parse({ ...book, nodes: input }));
 }
@@ -140,6 +151,9 @@ test('HTML 解析拒绝浏览器自动修复、越界属性、未知样式和不
     ['<img data-asset="example" alt="" onerror="x">', 'E_HTML_POLICY'],
     ['<img data-asset="example" alt="" src="https://example.org">', 'E_HTML_POLICY'],
     ['<h6 data-heading-level="10">标题</h6>', 'E_HTML_POLICY'],
+    ['<aside>缺少提示样式</aside>', 'E_HTML_POLICY'],
+    ['<p class="guide-note">提示样式误用</p>', 'E_HTML_POLICY'],
+    ['<aside class="guide-note"><ul><li><aside class="guide-note">嵌套</aside></li></ul></aside>', 'E_HTML_POLICY'],
     ['<p style="display:none">正文</p>', 'E_HTML_POLICY'],
     ['<p class="missing">正文</p>', 'E_STYLE_UNKNOWN'],
     ['<p class="guide-color-missing">正文</p>', 'E_TOKEN_MISSING'],
@@ -147,11 +161,11 @@ test('HTML 解析拒绝浏览器自动修复、越界属性、未知样式和不
     ['<a href="https://name:password@example.org">链接</a>', 'E_LINK_INVALID'],
     ['<a href="//example.org">链接</a>', 'E_LINK_INVALID'],
     ['<a href="/&#92;example.org">链接</a>', 'E_LINK_INVALID'],
-  ] as const) assert.throws(() => validate(html), { code, source: '/nodes/demo-p1-m01-desc01/content' }, html);
+  ] as const) assert.throws(() => validate(html), { code, source: '/nodes/demo-p1-m01-pr01/content' }, html);
 });
 
 test('同页可向后引用，首页与阶段锚点独立，拒绝同页冲突和跨页伪锚点', () => {
-  validate('<a href="#target">目标</a><p id="target">文本</p><a href="#demo-p1-m01-g01">解法</a>');
+  validate('<a href="#target">目标</a><p id="target">文本</p><a href="#demo-p1-m01-s01">解法</a>');
   assert.throws(() => validate('<a href="#demo">首页</a>'), { code: 'E_ANCHOR_MISSING' });
   assert.throws(() => validate('<p id="demo-p1">阶段</p>'), { code: 'E_ANCHOR_DUPLICATE' });
   assert.throws(() => validate('<p id="a">正文</p>', '<span id="a">阶段</span>'), { code: 'E_ANCHOR_DUPLICATE' });
@@ -169,7 +183,8 @@ test('封面与正文图片共用资源表，缺失或未引用的资源均报�
   const input = {
     ...base,
     demo: { ...base.demo, banner: 'example' },
-    'demo-p1-content01': { content: '无图正文' },
+    'demo-p1-m01': { title: '机制' },
+    'demo-p1-m01-pr01': { content: '无图正文' },
   };
   const strategy = strategySchema.parse({ ...book, nodes: input });
   validateHtml(strategy);

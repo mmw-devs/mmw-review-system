@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.1.0",
+  "tokens": {
+    "colors": {
+      "fire": {
+        "value": "#ff3030"
+      }
+    },
+    "font_sizes": {}
+  },
+  "assets": {
+    "example": {
+      "path": "assets/example.png"
+    }
+  },
+  "nodes": {
+    "demo": {
+      "name": "示例副本",
+      "title": "示例副本攻略",
+      "introduction": "<p>填写引言。</p><h1>攻略须知</h1><p>填写攻略须知。</p>",
+      "preparation": "<pre><code>/p    A\n/p B     C\n/p    D</code></pre>"
+    },
+    "demo-p1": {
+      "title": "P1"
+    },
+    "demo-p1-m01": {
+      "title": "火环"
+    },
+    "demo-p1-m01-pr01": {
+      "content": "<p>读条结束时，场地外圈出现<span class=\"guide-color-fire\">火环</span>。</p><aside class=\"guide-note\"><p>火环会连续判定两次。</p></aside><figure><img data-asset=\"example\" alt=\"占位图\" /><figcaption>火环范围示意图</figcaption></figure>"
+    },
+    "demo-p1-m01-s01": {
+      "title": "中央集合",
+      "content": "<p>读条时全员向场地中央集合。</p><aside class=\"guide-note\"><p>等第二次判定结束后再离开中央。</p></aside><p>各小队返回起始位置。</p>"
+    }
+  }
+}

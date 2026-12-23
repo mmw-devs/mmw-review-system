@@ -53,7 +53,7 @@ test('solid 覆盖背景色，clear 保留背景色，两格颜色可分别追�
   const ids = Object.keys(tokens.colors);
   assert.deepEqual(Object.values(tokens.colors), [{ value: '#99CC00' }, { value: '#FFF5EB' }]);
   const html = ids.map(id => `<td class="guide-background-${id}"><p>等级</p></td>`).join('');
-  assert.deepEqual(nodes['test-p1-content01'], { content: `<table><tbody><tr>${html}</tr></tbody></table>` });
+  assert.deepEqual(nodes['test-p1-m01-pr01'], { content: `<table><tbody><tr>${html}</tr></tbody></table>` });
 });
 
 test('未解析的前景色、主题色和图案底纹不允许静默退化为纯背景色', async () => {

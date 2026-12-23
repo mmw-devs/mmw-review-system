@@ -4,7 +4,7 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import example from '../docs/examples/strategy.v1.json';
+import example from '../docs/examples/strategy.v1.1.json';
 import { strategySchema } from '../src/content/strategy-schema';
 import {
   blockDefinition, STRUCTURAL_KINDS, TOP_LEVEL_FIELDS, STRATEGY_SCHEMA_VERSION,
@@ -34,15 +34,19 @@ test('隔离目录只用发布包和示例 JSON 解析全部内容块、父级�
       for (const field of fields) if (field.required) assert.ok(Object.hasOwn(nodes[id], field.name));
       for (const name of Object.keys(nodes[id])) assert.ok(fields.some(f => f.name === name));
     }
-    assert.deepEqual(childrenIndex.get('demo-p1'), ['demo-p1-content01', 'demo-p1-m01']);
-    assert.deepEqual(childrenIndex.get('demo-p1-m01'), ['demo-p1-m01-desc01', 'demo-p1-m01-g01']);
+    assert.deepEqual(childrenIndex.get('demo-p1'), ['demo-p1-m01']);
+    assert.deepEqual(childrenIndex.get('demo-p1-m01'), ['demo-p1-m01-pr01', 'demo-p1-m01-s01']);
     assert.equal(parseStructuralId('demo-p1.10')?.parentId, 'demo');
     assert.ok(compareStructuralIds('demo-p1.2', 'demo-p1.10') < 0);
     assert.ok(compareStructuralIds('demo-p9007199254740992', 'demo-p9007199254740993') < 0);
     assert.equal(parseStructuralId('demo-p1-s01'), undefined);
+    assert.equal(parseStructuralId('demo-p1-pr01'), undefined);
+    assert.deepEqual(STRUCTURAL_KINDS, ['duty', 'phase', 'mechanic', 'principle', 'solution']);
     assert.equal(parseStructuralId('demo-p1-m01-g01-s01'), undefined);
+    assert.equal(parseStructuralId('demo-p1-m01-desc01'), undefined);
+    assert.equal(parseStructuralId('demo-p1-m01-s01-s01'), undefined);
     delete nodes['demo-p1-m01'];
-    assert.ok(indexStructure(nodes).issues.some(issue => issue.id === 'demo-p1-m01-g01'));
+    assert.ok(indexStructure(nodes).issues.some(issue => issue.id === 'demo-p1-m01-s01'));
     console.log(JSON.stringify(BLOCK_DEFINITIONS));
   `], { input: JSON.stringify(example), encoding: 'utf8', cwd: dir, windowsHide: true });
   assert.deepEqual(JSON.parse(output), Object.fromEntries(STRUCTURAL_KINDS.map(k => [k, blockDefinition(k)])));

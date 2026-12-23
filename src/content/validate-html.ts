@@ -25,14 +25,14 @@ class MalformedHtml extends Error {}
 
 // 解析器可在没有语法错误时自动补标签或移动内容。每个原文区间须由
 // 同一父级下、按原序排列的子项连续覆盖，且仅允许空元素省略结束标签。
-function checkTree(html: string, visit: (node: Html.Element) => void) {
+function checkTree(html: string, visit: (node: Html.Element, inNote: boolean) => void) {
   function malformed(): never {
     throw new MalformedHtml('HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。');
   }
   const root = parseFragment(html, { sourceCodeLocationInfo: true, onParseError: malformed });
-  const stack = [{ children: root.childNodes, start: 0, end: html.length }];
+  const stack = [{ children: root.childNodes, start: 0, end: html.length, inNote: false }];
   while (stack.length) {
-    const { children, start, end } = stack.pop()!;
+    const { children, start, end, inNote } = stack.pop()!;
     let cursor = start;
     for (const child of children) {
       const loc = child.sourceCodeLocation;
@@ -40,11 +40,14 @@ function checkTree(html: string, visit: (node: Html.Element) => void) {
       cursor = loc.endOffset;
       if ('value' in child) continue;
       if (!('tagName' in child)) malformed();
-      visit(child);
+      visit(child, inNote);
       if (child.tagName === 'br' || child.tagName === 'img') continue;
       const { startTag, endTag } = child.sourceCodeLocation!;
       if (!startTag || !endTag) malformed();
-      stack.push({ children: child.childNodes, start: startTag.endOffset, end: endTag.startOffset });
+      stack.push({
+        children: child.childNodes, start: startTag.endOffset, end: endTag.startOffset,
+        inNote: inNote || child.tagName === 'aside',
+      });
     }
     if (cursor !== end) malformed();
   }
@@ -105,7 +108,7 @@ export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
       const malformed = (message = 'HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。') =>
         report('E_HTML_STRUCTURE', message, source);
       try {
-        checkTree(html, ({ tagName, attrs, childNodes, parentNode }) => {
+        checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === 'title' || !blocks.has(tagName))) {
             policy(type === 'title'
               ? `标题只允许行内标签，发现 \`<${tagName}>\`。`
@@ -131,10 +134,16 @@ export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
               policy(`\`<${tagName}>\` 只能直接包含 ${expected}，发现 ${found}。`);
             }
           }
+          if (tagName === 'aside' && inNote) policy('提示不能嵌套在另一条提示内。');
           const allowed = attributes.get(tagName);
+          let hasNoteStyle = false;
           for (const { name, value } of attrs) {
             if (name === 'class') {
-              for (const cls of value.split(/[ \t\r\n\f]+/u)) if (cls) style(cls, source);
+              for (const cls of value.split(/[ \t\r\n\f]+/u)) {
+                if (!cls) continue;
+                if (cls === 'guide-note') hasNoteStyle = true;
+                style(cls, source);
+              }
             } else if (name === 'id') {
               if (!LOCAL_ID_RE.test(value)) {
                 policy(`锚点 \`id="${value}"\` 格式错误，只能使用小写字母、数字，并可用 \`-\` 或 \`_\` 连接。`);
@@ -155,6 +164,9 @@ export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
                 policy(`\`<${tagName}>\` 的 \`${name}\` 须为 1 到 ${max} 的整数，当前为 \`"${value}"\`。`);
               }
             }
+          }
+          if ((tagName === 'aside') !== hasNoteStyle) {
+            policy('提示须使用 <aside class="guide-note">，guide-note 只用于 aside。');
           }
           if (tagName === 'img') {
             if (!attrs.some(a => a.name === 'alt')) policy('`<img>` 缺少 `alt` 属性。');

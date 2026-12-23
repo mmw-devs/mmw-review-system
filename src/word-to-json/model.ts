@@ -35,6 +35,11 @@ export interface Block {
   list?: { id: string; depth: number; value: number; tag: 'ol' | 'ul' };
 }
 
+// 识别业务标题与正文中的提示时共用同一套编号规则，输出仍保留原文。
+export function headingLabel(text: string) {
+  return text.trim().replace(/^(?:\d+(?:\.\d+)*|[一二三四五六七八九十]+)[.、．]\s*/u, '');
+}
+
 export const profileSchema = z.strictObject({
   title: z.enum(['style', 'first-text']).default('style'),
   headingRules: z.array(z.strictObject({

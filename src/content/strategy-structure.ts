@@ -1,5 +1,5 @@
 // 独立发布给攻略站。这里的约束只描述攻略数据，不依赖转换器、校验库或页面组件。
-export const STRATEGY_SCHEMA_VERSION = '1.0.0';
+export const STRATEGY_SCHEMA_VERSION = '1.1.0';
 export const LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 export const ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
 export const FONT_SIZE_UNIT = 'px';
@@ -51,15 +51,13 @@ export const BLOCK_DEFINITIONS = {
     ],
   },
   phase: {
-    label: '阶段块', example: 'demo-p1', childKinds: ['content', 'desc', 'group', 'mechanic'],
-    fields: [heading], requiresContent: true,
+    label: '阶段块', example: 'demo-p1', childKinds: ['mechanic'], fields: [heading], requiresChild: true,
   },
   mechanic: {
-    label: '机制块', example: 'demo-p1-m01', childKinds: ['content', 'desc', 'group'], fields: [heading],
+    label: '机制块', example: 'demo-p1-m01', childKinds: ['principle', 'solution'], fields: [heading], requiresChild: true,
   },
-  desc: { label: '说明块', example: 'demo-p1-m01-desc01', childKinds: [], fields: section },
-  content: { label: '正文块', example: 'demo-p1-content01', childKinds: [], fields: section },
-  group: { label: '解法块', example: 'demo-p1-m01-g01', childKinds: [], fields: section },
+  principle: { label: '原理块', example: 'demo-p1-m01-pr01', childKinds: [], fields: section },
+  solution: { label: '解法块', example: 'demo-p1-m01-s01', childKinds: [], fields: section },
 } as const;
 
 export type NodeKind = keyof typeof BLOCK_DEFINITIONS;
@@ -70,7 +68,6 @@ export interface BlockDefinition {
   childKinds: readonly NodeKind[];
   fields: readonly FieldDefinition[];
   requiresChild?: boolean;
-  requiresContent?: boolean;
 }
 
 export function blockDefinition(kind: NodeKind): BlockDefinition {
@@ -78,21 +75,21 @@ export function blockDefinition(kind: NodeKind): BlockDefinition {
 }
 
 // 捕获的编号保留为字符串，避免较长编号和阶段小编号失真。
-export const STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)))?)?(?![\s\S])/u;
+export const STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+)(?:-pr(?<principle>0[1-9]|[1-9][0-9]+)|-s(?<solution>0[1-9]|[1-9][0-9]+))?)?)?(?![\s\S])/u;
 
 export function parseStructuralId(id: string) {
   const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
   if (!fields?.duty) return undefined;
 
-  const { duty, phase, subphase, mechanic, blockKind, block, group } = fields;
+  const { duty, phase, subphase, mechanic, principle, solution } = fields;
   let kind: NodeKind = 'duty';
-  if (group) kind = 'group';
-  else if (blockKind === 'desc' || blockKind === 'content') kind = blockKind;
+  if (solution) kind = 'solution';
+  else if (principle) kind = 'principle';
   else if (mechanic) kind = 'mechanic';
   else if (phase) kind = 'phase';
 
   return {
-    duty, phase, subphase, mechanic, blockKind, block, group, kind,
+    duty, phase, subphase, mechanic, principle, solution, kind,
     parentId: phase ? id.slice(0, id.lastIndexOf('-')) : undefined,
     phaseId: phase ? `${duty}-p${phase}${subphase ? '.' + subphase : ''}` : undefined,
   };
@@ -120,9 +117,9 @@ export function compareStructuralIds(left: string, right: string): number {
     || compareNumber(a.phase, b.phase)
     || compareNumber(a.subphase, b.subphase)
     || compareNumber(a.mechanic, b.mechanic)
-    || compareNumber(a.group, b.group)
-    || compare(a.blockKind, b.blockKind)
-    || compareNumber(a.block, b.block);
+    // 机制和原理都没有解法编号，先排在所有解法前面。
+    || compareNumber(a.solution, b.solution)
+    || compareNumber(a.principle, b.principle);
 }
 
 export type ParsedId = NonNullable<ReturnType<typeof parseStructuralId>>;
@@ -132,16 +129,15 @@ export function indexStructure(nodes: Readonly<Record<string, unknown>>) {
   const parsedNodes = new Map<string, ParsedId>();
   const childrenIndex = new Map<string, string[]>();
   const issues: { id?: string; message: string }[] = [];
-  const populated = new Set<string>();
   let roots = 0;
-  for (const [id, node] of Object.entries(nodes)) {
+  for (const id of Object.keys(nodes)) {
     const parsed = parseStructuralId(id);
     if (!parsed) {
       issues.push({ id, message: '结构 ID 格式错误' });
       continue;
     }
     parsedNodes.set(id, parsed);
-    const { parentId, phaseId, kind } = parsed;
+    const { parentId } = parsed;
     if (parentId) {
       const siblings = childrenIndex.get(parentId) ?? [];
       siblings.push(id);
@@ -149,9 +145,6 @@ export function indexStructure(nodes: Readonly<Record<string, unknown>>) {
     } else {
       roots++;
     }
-    if (phaseId && node && typeof node === 'object' && blockDefinition(kind).fields.some(
-      field => field.type === 'content' && Object.hasOwn(node, field.name),
-    )) populated.add(phaseId);
   }
   if (roots !== 1) issues.push({ message: '整篇攻略须属于唯一副本' });
   for (const [id, { kind, parentId }] of parsedNodes) {
@@ -164,9 +157,9 @@ export function indexStructure(nodes: Readonly<Record<string, unknown>>) {
     }
     const definition = blockDefinition(kind);
     if (definition.requiresChild && !childrenIndex.has(id)) {
-      issues.push({ id, message: '攻略至少需要一个阶段' });
+      const allowed = definition.childKinds.map(child => blockDefinition(child).label).join('或');
+      issues.push({ id, message: definition.label + '至少需要一个' + allowed });
     }
-    if (definition.requiresContent && !populated.has(id)) issues.push({ id, message: '阶段缺少有效正文' });
   }
   for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds);
   return { parsedNodes, childrenIndex, issues };

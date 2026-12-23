@@ -1,10 +1,11 @@
 import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { parseStructuralId } from '../content/strategy-structure';
 import { ConversionError, type Block, type Profile } from './model';
-import type { PlanNode } from './structure';
+import { IMPLICIT_MECHANIC_TITLE, type PlanNode } from './structure';
 import type { Inventory } from './inventory';
 import type { readWord } from './word-reader';
-import { renderBlocks, verifyLists } from './lists';
+import { verifyLists } from './lists';
+import { renderBody } from './notes';
 import { escapeHtml } from './xml';
 
 function loss(source: string): never {
@@ -72,9 +73,11 @@ export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof
       if (value === undefined) continue;
       const pointer = '/nodes/' + id + '/' + field;
       if (typeof value === 'string') {
-        const first = plan[id + '-m01']?.title;
-        if (!first || typeof first === 'string' || !first.text.includes(value)) loss(pointer);
-        derived.push({ source:first.source, pointer });
+        // 补全的首个机制追溯到阶段标题，从同阶段连续机制提取的阶段标题追溯到首个机制。
+        const implicit = id === page + '-m01' && value === IMPLICIT_MECHANIC_TITLE;
+        const origin = plan[implicit ? page : id + '-m01']?.title;
+        if (!origin || typeof origin === 'string' || (!implicit && !origin.text.includes(value))) loss(pointer);
+        derived.push({ source:origin.source, pointer });
         node[field] = escapeHtml(value);
         continue;
       }
@@ -88,7 +91,7 @@ export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof
         targets.set(source, { page, pointer, index });
         return record;
       });
-      const html = Array.isArray(value) ? renderBlocks(blocks) : value.inline;
+      const html = Array.isArray(value) ? renderBody(blocks) : value.inline;
       verifyFragment(html, records, blocks[0]?.source ?? pointer, field === 'title');
       fragments.push({ node, page, field, html });
     }

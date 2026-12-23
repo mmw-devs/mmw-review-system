@@ -1,5 +1,6 @@
 import type { Element } from '@xmldom/xmldom';
 import { renderBlocks } from './lists';
+import { isNoticeTitle, wrapNotice } from './notes';
 import { ConversionError, type Block } from './model';
 import type { Styles } from './styles';
 import { W, attr, child, children, numberInRange, val } from './xml';
@@ -122,8 +123,8 @@ export function readTable(e: Element, source: string, styles: Styles,
   const first = rows[0]!.cells;
   if (rows.length === 1 && first.length === 1) {
     const heading = first[0]!.blocks.find(block => block.text.trim() || block.hasImage);
-    if (heading?.kind === 'paragraph' && /^[·•【]?\s*(?:防护|治疗|进攻)职能注意\s*[·•】:：]?$/u.test(heading.text.trim())) {
-      html = '<aside class="guide-note">' + html + '</aside>';
+    if (heading && isNoticeTitle(heading) && !html.includes('<aside')) {
+      html = wrapNotice(html);
     }
   }
   return { source, kind: 'table', html, inline: '', text, hasImage };

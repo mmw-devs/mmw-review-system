@@ -4,7 +4,7 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import example from '../docs/examples/strategy.v1.1.json';
+import example from '../docs/examples/strategy.v1.2.json';
 import { strategySchema } from '../src/content/strategy-schema';
 import {
   blockDefinition, STRUCTURAL_KINDS, TOP_LEVEL_FIELDS, STRATEGY_SCHEMA_VERSION,
@@ -13,7 +13,7 @@ import {
 test('隔离目录只用发布包和示例 JSON 解析全部内容块、父级与阅读顺序', t => {
   const dir = mkdtempSync(join(tmpdir(), 'mmw-structure-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  for (const file of ['package.json', 'strategy-structure.js', 'strategy-structure.d.ts']) {
+  for (const file of ['package.json', 'strategy-structure.js', 'strategy-structure.d.ts', 'inline-syntax.js', 'inline-syntax.d.ts']) {
     copyFileSync(join(__dirname, '../packages/strategy-structure', file), join(dir, file));
   }
   const output = execFileSync(process.execPath, ['--input-type=module', '-e', `
@@ -23,6 +23,8 @@ test('隔离目录只用发布包和示例 JSON 解析全部内容块、父级�
       BLOCK_DEFINITIONS, STRUCTURAL_KINDS, STRATEGY_SCHEMA_VERSION,
       parseStructuralId, indexStructure, compareStructuralIds,
     } from '@mmw-devs/strategy-structure';
+    import { parseInlineText } from '@mmw-devs/strategy-structure/inline-syntax';
+    assert.deepEqual(parseInlineText('{waymark:B}', () => undefined), [{ type: 'waymark', key: 'B' }]);
     const guide = JSON.parse(readFileSync(0, 'utf8'));
     assert.equal(guide.schema_version, STRATEGY_SCHEMA_VERSION);
     const nodes = Object.fromEntries(Object.entries(guide.nodes).reverse());

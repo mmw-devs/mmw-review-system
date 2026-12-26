@@ -9,6 +9,7 @@
 检查范围是这次 PR 改动到的攻略目录：从改动文件一路向上找到包含 `strategy.json` 的目录。对每个目录检查：
 
 - `strategy.json` 的 JSON 语法、版本、字段及[各类内容块与归属](strategy-json-format.md#各类内容块与归属)。检查结构 ID、直接上级和必需的下级是否完整。
+- `1.2.0` 正文中的[攻略标记](strategy-json-format.md#47-攻略特化语法)是否完整，参数是否有效，对应的公共素材能否使用。`1.1.0` 中的花括号按原文保留。
 - 正文中的[高亮提示](strategy-json-format.md#44-常见正文怎样表达)是否使用 `<aside class="guide-note">`，是否出现提示嵌套或在其他标签上使用 `guide-note`。
 - 正文、标题、引言、准备中使用到的样式类是否符合攻略站样式库契约，图片尺寸类是否按固定格式书写。
 - 样式类引用的颜色、字号令牌是否存在。
@@ -16,6 +17,12 @@
 - 图片引用的资源 ID 是否已在 `assets` 中登记，登记的资源是否至少被引用一次，以及资源表登记的文件是否真的在本次提交中。
 
 工作流还会检查上述目录及其子目录中是否留有 CSS 文件。即使在攻略目录外，向 `content/` 新增或移入 CSS 文件也会报错。检查以最新提交的文件树为准，可以正常删除旧版 `guide.css`。普通说明文件（例如 `content/README.md`）不会触发 JSON 校验。
+
+## 核对公共素材
+
+内容校验与攻略站使用同版 `@mmw-devs/xivstrat-reference`。校验脚本在构建时打包素材索引，投稿人无需提交公共图标。引用缺失、类别不符、记录已退役或缺少必要名称会导致校验失败。有效记录只有占位图时，Actions 输出警告，保留引用并由站点显示名称，这项警告不阻塞提交。
+
+例如 `{job:tank}` 的键表示职能，须按原意核对是否应写成 `{role:tank}`。`{role:tank:H1}` 的角标与分工是否相符则由内容审核判断。攻略站的独立可选时间轴不在本工作流的校验范围内。
 
 ## 更新攻略站样式清单
 
@@ -53,4 +60,4 @@ PR 已经关闭、不是从本仓库分支提交、触发事件对应的提交�
 
 ## 本地开发
 
-校验实现位于 `src/content/strategy-validation.ts`、`src/content/validate-html.ts`、`src/content/style-contract.ts` 和 `src/github/content-json-validation.ts`。`npm run build` 会先用 TypeScript 编译 `src/github/` 的其他入口，再用 esbuild 把新入口及其内容校验依赖打包成 `.github/scripts/content-json-validation.js`。生成文件必须与源码一起提交；`npm run check` 会检查构建后工作区是否仍然干净。
+校验实现位于 `src/content/strategy-validation.ts`、`src/content/validate-html.ts`、`src/content/inline-syntax.ts`、`src/content/style-contract.ts` 和 `src/github/content-json-validation.ts`。`npm run build` 会先用 TypeScript 编译 `src/github/` 的其他入口，再用 esbuild 把新入口及其内容校验依赖打包成 `.github/scripts/content-json-validation.js`。生成文件必须与源码一起提交；`npm run check` 会检查构建后工作区是否仍然干净。

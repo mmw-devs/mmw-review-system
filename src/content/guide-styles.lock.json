@@ -1,5 +1,5 @@
 {
-  "revision": "4db7ad9d39250650d9f0e4e59597d2ce276167f2",
+  "revision": "d6dd7e51542db67782cb4f5d3e4438ecc9457d8d",
   "contract": {
     "version": 1,
     "staticClasses": [
@@ -14,6 +14,9 @@
       "guide-figure-max-w-120",
       "guide-figure-max-w-150",
       "guide-figure-plain",
+      "guide-figure-w-60",
+      "guide-figure-w-75",
+      "guide-figure-w-90",
       "guide-left",
       "guide-link",
       "guide-note",

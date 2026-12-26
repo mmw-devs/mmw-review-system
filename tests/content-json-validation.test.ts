@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { validateStrategyJsonText } from '../src/content/strategy-validation';
 import { validateContentPr } from '../src/github/content-json-validation';
 import type { PullRequestFile } from '../src/github/types';
+import example from '../docs/examples/strategy.v1.2.json';
 
 const validStrategy = {
   schema_version: '1.1.0',
@@ -185,6 +186,56 @@ function fixture(options: {
     run: () => validateContentPr({ github, context, core }),
   };
 }
+
+test('1.2 模板按真实索引校验，旧版正文、标题、属性、宏及代码中的花括号保持字面', () => {
+  assert.deepEqual(validateStrategyJsonText(JSON.stringify(example)).issues, []);
+  const guide = structuredClone(example);
+  guide.nodes.demo.title = '{job:missing}';
+  guide.nodes.demo.introduction = '<p><code><strong>{role:missing}</strong></code></p><pre>{</pre>' +
+    '<a href="https://example.org/{job:missing}">&lbrace;job:pld&rbrace; {{job:missing}}</a>';
+  guide.nodes.demo.preparation = '<p>&#X7B;skill:31399&#125; &amp;#123;job:missing&amp;#125;</p>';
+  guide.nodes['demo-p1-m01-pr01'].content = '<img data-asset="example" alt="{unknown}">';
+  assert.deepEqual(validateStrategyJsonText(JSON.stringify(guide)).issues, []);
+  guide.nodes.demo.introduction = '单个 } 和 {buff:215057:2} {status:unknown}';
+  guide.schema_version = '1.1.0';
+  assert.deepEqual(validateStrategyJsonText(JSON.stringify(guide)).issues, []);
+  guide.schema_version = '1.2.0-draft.1';
+  assert.equal(validateStrategyJsonText(JSON.stringify(guide)).issues[0]?.path, '/schema_version');
+});
+
+test('1.2 按字段收集语法、素材与 HTML 错误，禁止跨标签拼接和二次解码', () => {
+  const guide = structuredClone(example);
+  guide.nodes.demo.introduction = '<p>{job:tank} 和 {status:missing}，&#123;waymark:E&#125;</p>';
+  guide.nodes.demo.preparation = '<p>&amp;#123;waymark:E&amp;#125;</p><code>{</code>';
+  guide.nodes['demo-p1-m01-s01'].content = '<p class="bad"><strong>{job:</strong>pld}</p>';
+  guide.nodes['demo-p1-m01-pr01'].content += '<p>{role:tank:&#8203;}</p>';
+  const { issues } = validateStrategyJsonText(JSON.stringify(guide));
+  assert.equal(issues.filter(i => i.path === '/nodes/demo/introduction').length, 3);
+  assert.ok(issues.some(i => i.message.includes('buff:missing')));
+  assert.ok(issues.some(i => i.message.includes('{waymark:E}')));
+  assert.ok(!issues.some(i => i.path.endsWith('/preparation')));
+  assert.ok(issues.some(i => i.path.endsWith('-pr01/content') && i.code === 'E_INLINE_SYNTAX'));
+  assert.ok(issues.some(i => i.path.endsWith('-s01/content') && i.message.includes('{job:')));
+  assert.ok(issues.some(i => i.code === 'E_STYLE_UNKNOWN'));
+});
+
+test('公共素材占位只警告，非法标记仍阻止内容 PR 并给出原文和字段', async () => {
+  const guide = structuredClone(validStrategy);
+  guide.schema_version = '1.2.0';
+  guide.nodes.demo.introduction = '{status:214152}';
+  const pass = fixture({ strategy: guide });
+  assert.equal((await pass.run()).state, 'success');
+  assert.ok(pass.warnings.some(m => m.includes('/nodes/demo/introduction') && m.includes('214152')));
+  assert.equal(pass.created.length, 0);
+  guide.nodes.demo.introduction = '{damage:magical:1~0} {job:missing}';
+  const fail = fixture({ strategy: guide });
+  const result = await fail.run();
+  assert.equal(result.state, 'failure');
+  assert.equal(result.issueCount, 2);
+  for (const expected of ['/nodes/demo/introduction', '{damage:magical:1~0}', '{job:missing}']) {
+    assert.ok(fail.created[0].body.includes(expected));
+  }
+});
 
 test('内容 PR 校验失败时创建带位置和原因的机器人评论，写入摘要并返回 failure', async () => {
   const bad = structuredClone(validStrategy) as any;

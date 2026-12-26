@@ -1,6 +1,8 @@
 import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
+import { getAsset } from '@mmw-devs/xivstrat-reference';
+import { parseInlineText } from './inline-syntax';
 import type { Strategy } from './strategy-schema';
-import { blockDefinition, isHttpUrl, LOCAL_ID_RE, parseStructuralId } from './strategy-structure';
+import { blockDefinition, isHttpUrl, LOCAL_ID_RE, parseStructuralId, STRATEGY_SCHEMA_VERSION } from './strategy-structure';
 import { isGuideStyleClass, parseGuideTokenClass } from './style-contract';
 
 const inline = new Set('span strong em u s sup sub code br img a'.split(' '));
@@ -25,20 +27,27 @@ class MalformedHtml extends Error {}
 
 // 解析器可在没有语法错误时自动补标签或移动内容。每个原文区间须由
 // 同一父级下、按原序排列的子项连续覆盖，且仅允许空元素省略结束标签。
-function checkTree(html: string, visit: (node: Html.Element, inNote: boolean) => void) {
+function checkTree(
+  html: string,
+  visit: (node: Html.Element, inNote: boolean) => void,
+  visitText?: (text: string) => void,
+) {
   function malformed(): never {
     throw new MalformedHtml('HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。');
   }
   const root = parseFragment(html, { sourceCodeLocationInfo: true, onParseError: malformed });
-  const stack = [{ children: root.childNodes, start: 0, end: html.length, inNote: false }];
+  const stack = [{ children: root.childNodes, start: 0, end: html.length, inNote: false, verbatim: false }];
   while (stack.length) {
-    const { children, start, end, inNote } = stack.pop()!;
+    const { children, start, end, inNote, verbatim } = stack.pop()!;
     let cursor = start;
     for (const child of children) {
       const loc = child.sourceCodeLocation;
       if (!loc || loc.startOffset !== cursor) malformed();
       cursor = loc.endOffset;
-      if ('value' in child) continue;
+      if ('value' in child) {
+        if (!verbatim) visitText?.(child.value);
+        continue;
+      }
       if (!('tagName' in child)) malformed();
       visit(child, inNote);
       if (child.tagName === 'br' || child.tagName === 'img') continue;
@@ -47,6 +56,7 @@ function checkTree(html: string, visit: (node: Html.Element, inNote: boolean) =>
       stack.push({
         children: child.childNodes, start: startTag.endOffset, end: endTag.startOffset,
         inNote: inNote || child.tagName === 'aside',
+        verbatim: verbatim || child.tagName === 'pre' || child.tagName === 'code',
       });
     }
     if (cursor !== end) malformed();
@@ -57,8 +67,8 @@ function validSitePath(href: string): boolean {
   return href.startsWith('/') && !href.startsWith('//') && !/[\s\\\x00-\x1f\x7f]/u.test(href);
 }
 
-/** 按攻略站导出的清单核对所有正文和标题的样式引用。 */
-export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
+/** 在同一棵 HTML 树上检查结构、样式、资源和适用版本的正文标记。 */
+export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidationIssue) => void): HtmlValidationIssue[] {
   const { nodes, assets, tokens } = strategy;
   const issues: HtmlValidationIssue[] = [];
   const unused = new Set(Object.keys(assets));
@@ -107,6 +117,12 @@ export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
       const policy = (message: string) => report('E_HTML_POLICY', message, source);
       const malformed = (message = 'HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。') =>
         report('E_HTML_STRUCTURE', message, source);
+      const checkInline = type === 'content' && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
+      function validateText(text: string) {
+        parseInlineText(text, getAsset,
+          message => warn?.({ code: 'W_INLINE_PLACEHOLDER', message, source }),
+          error => report('E_INLINE_SYNTAX', error.message, source));
+      }
       try {
         checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === 'title' || !blocks.has(tagName))) {
@@ -181,7 +197,7 @@ export function collectHtmlIssues(strategy: Strategy): HtmlValidationIssue[] {
                 source);
             }
           }
-        });
+        }, checkInline ? validateText : undefined);
       } catch (error) {
         if (error instanceof MalformedHtml) malformed(error.message);
         else throw error;

@@ -1,5 +1,4 @@
 import { posix } from 'node:path';
-import { STRATEGY_SCHEMA_VERSION } from '../content/strategy-structure';
 import { validateStrategyJsonText, type StrategyIssue } from '../content/strategy-validation';
 import type { Comment, Context, Core, GithubClient, PullRequest, PullRequestFile } from './types';
 
@@ -54,6 +53,12 @@ function pointerSegment(value: string): string {
 function issueLine(issue: ValidationIssue): string {
   if (issue.line !== undefined && issue.column !== undefined && !issue.path) return `- ${issue.message}`;
   const location = issue.path ? `\`${issue.path}\`` : '整个文件';
+  if (issue.code === 'E_INLINE_SYNTAX') {
+    // 标记来自投稿正文，避免它在报告里被解释成 Markdown 或提及其他账号。
+    const message = clip(issue.message.replace(/[\r\n]+/gu, ' '), 600);
+    const fence = '`'.repeat(1 + Math.max(0, ...Array.from(message.matchAll(/`+/gu), m => m[0].length)));
+    return `- ${location}：${fence} ${message} ${fence}`;
+  }
   return `- ${location}：${issue.message}`;
 }
 
@@ -66,7 +71,7 @@ function buildReport(
   const header = [
     '## content-json-validation 检查未通过',
     '',
-    `共发现 ${total} 处不符合攻略 JSON 规范（\`${STRATEGY_SCHEMA_VERSION}\`）的地方。请按位置和原因修正格式、字段、样式类或资源引用。`,
+    `共发现 ${total} 处不符合攻略 JSON 规范的地方。请按文件声明的版本核对格式、字段、行内标记、样式类和资源引用。`,
     '',
   ].join('\n');
   const parts: string[] = [header];
@@ -295,6 +300,9 @@ export async function validateContentPr({
       }
       const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
       const validation = validateStrategyJsonText(strategyText);
+      for (const warning of validation.warnings ?? []) {
+        core.warning(`${strategyPath} ${warning.path}：${warning.message}`);
+      }
       for (const issue of validation.issues) addIssue({ ...issue, file: strategyPath });
 
       if (validation.strategy) {

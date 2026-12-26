@@ -12,7 +12,7 @@
 
 JSON 是两个转换阶段之间的数据契约，字段、HTML 和样式引用见[攻略 JSON 规范](strategy-json-format.md)。内容与引用资源、来源样式参数绑定同一份固定内容版本，CSS 规则不随内容交付。
 
-[攻略特化语法](strategy-json-format.md#攻略特化语法设计)由本仓库的 JSON 规范统一定义。按这一设计，审核系统校验投稿中的标记和引用，攻略站渲染器负责解析和展示。两端依据 `@mmw-devs/xivstrat-reference` 提供的素材索引识别公共游戏素材。攻略专属的示意图仍随攻略包交付。
+[攻略特化语法](strategy-json-format.md#47-攻略特化语法)由本仓库的 JSON 规范统一定义。审核系统校验投稿中的标记和引用，攻略站渲染器负责解析和展示。两端依据 `@mmw-devs/xivstrat-reference` 提供的素材索引识别公共游戏素材。攻略专属的示意图仍随攻略包交付。
 
 ## 1. 文档转 JSON
 

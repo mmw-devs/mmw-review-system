@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  blockDefinition, STRUCTURAL_KINDS, STRUCTURAL_ID_RE, STRATEGY_SCHEMA_VERSION, TOP_LEVEL_FIELDS,
+  blockDefinition, STRUCTURAL_KINDS, STRUCTURAL_ID_RE, STRATEGY_SCHEMA_VERSION, LEGACY_STRATEGY_SCHEMA_VERSION, TOP_LEVEL_FIELDS,
   type FieldDefinition, type NodeKind,
 } from '../src/content/strategy-structure';
 
@@ -42,7 +42,7 @@ const blocks = STRUCTURAL_KINDS.map(kind => {
 });
 
 const top = {
-  schema_version: '固定为 ' + code(JSON.stringify(STRATEGY_SCHEMA_VERSION)),
+  schema_version: '当前为 ' + code(JSON.stringify(STRATEGY_SCHEMA_VERSION)) + '，兼容 ' + code(JSON.stringify(LEGACY_STRATEGY_SCHEMA_VERSION)),
   tokens: '颜色和字号定义，包含 `colors`、`font_sizes` 两个对象',
   assets: '资源 ID 到包内路径的映射',
   nodes: '以完整结构 ID 为键的内容块表，所有类型见第 3 章',

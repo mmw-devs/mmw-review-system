@@ -26,141 +26,6 @@ __export(content_json_validation_exports, {
 module.exports = __toCommonJS(content_json_validation_exports);
 var import_node_path = require("node:path");
 
-// src/content/strategy-structure.ts
-var STRATEGY_SCHEMA_VERSION = "1.1.0";
-var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
-var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
-var FONT_SIZE_UNIT = "px";
-var COLOR_RE = /^#[0-9a-fA-F]{6}$/u;
-var RECOMMEND_SOLUTION_MARKERS = ["\uFF08\u63A8\u8350\uFF09", "(\u63A8\u8350)"];
-function hasVisibleText(value) {
-  return /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(value);
-}
-function isHttpUrl(value) {
-  if (typeof value !== "string" || !/^https?:\/\/[^/?#]/i.test(value) || /[\s\\\x00-\x1f\x7f]/u.test(value)) return false;
-  const url2 = URL.parse(value);
-  return !!url2 && !url2.username && !url2.password;
-}
-var heading = { name: "title", type: "title", required: true, label: "\u6807\u9898" };
-var optionalTitle = { ...heading, required: false };
-var section = [
-  optionalTitle,
-  { name: "content", type: "content", required: true, label: "\u6B63\u6587" }
-];
-var BLOCK_DEFINITIONS = {
-  duty: {
-    label: "\u526F\u672C\u5757",
-    example: "demo",
-    childKinds: ["phase"],
-    requiresChild: true,
-    fields: [
-      { name: "name", type: "text", required: true, label: "\u526F\u672C\u540D\u79F0" },
-      { ...heading, label: "\u5B8C\u6574\u6587\u6863\u6807\u9898" },
-      { name: "short", type: "text", required: false, label: "\u526F\u672C\u7B80\u79F0" },
-      { name: "type", type: "enum", required: false, label: "\u526F\u672C\u5206\u7C7B", values: ["raid", "ultimate", "trial"] },
-      { name: "description", type: "string", required: false, label: "\u9875\u9762\u7B80\u4ECB" },
-      { name: "banner", type: "asset", required: false, label: "\u5C01\u9762" },
-      { name: "videoLink", type: "httpUrl", required: false, label: "\u89C6\u9891\u653B\u7565" },
-      { name: "docLink", type: "httpUrl", required: false, label: "\u539F\u6587\u6863" },
-      { name: "introduction", type: "content", required: false, label: "\u5F15\u8A00\u548C\u653B\u7565\u987B\u77E5" },
-      { name: "preparation", type: "content", required: false, label: "\u6218\u524D\u51C6\u5907" }
-    ]
-  },
-  phase: {
-    label: "\u9636\u6BB5\u5757",
-    example: "demo-p1",
-    childKinds: ["mechanic"],
-    fields: [heading],
-    requiresChild: true
-  },
-  mechanic: {
-    label: "\u673A\u5236\u5757",
-    example: "demo-p1-m01",
-    childKinds: ["principle", "solution"],
-    fields: [heading],
-    requiresChild: true
-  },
-  principle: { label: "\u539F\u7406\u5757", example: "demo-p1-m01-pr01", childKinds: [], fields: section },
-  solution: { label: "\u89E3\u6CD5\u5757", example: "demo-p1-m01-s01", childKinds: [], fields: section }
-};
-var STRUCTURAL_KINDS = Object.keys(BLOCK_DEFINITIONS);
-function blockDefinition(kind) {
-  return BLOCK_DEFINITIONS[kind];
-}
-var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+)(?:-pr(?<principle>0[1-9]|[1-9][0-9]+)|-s(?<solution>0[1-9]|[1-9][0-9]+))?)?)?(?![\s\S])/u;
-function parseStructuralId(id) {
-  const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
-  if (!fields?.duty) return void 0;
-  const { duty, phase, subphase, mechanic, principle, solution } = fields;
-  let kind = "duty";
-  if (solution) kind = "solution";
-  else if (principle) kind = "principle";
-  else if (mechanic) kind = "mechanic";
-  else if (phase) kind = "phase";
-  return {
-    duty,
-    phase,
-    subphase,
-    mechanic,
-    principle,
-    solution,
-    kind,
-    parentId: phase ? id.slice(0, id.lastIndexOf("-")) : void 0,
-    phaseId: phase ? `${duty}-p${phase}${subphase ? "." + subphase : ""}` : void 0
-  };
-}
-function compare(a = "", b = "") {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-function compareNumber(a = "", b = "") {
-  return a.length - b.length || compare(a, b);
-}
-function compareStructuralIds(left, right) {
-  const a = parseStructuralId(left);
-  const b = parseStructuralId(right);
-  if (!a || !b) throw new RangeError("\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF");
-  return compare(a.duty, b.duty) || compareNumber(a.phase, b.phase) || compareNumber(a.subphase, b.subphase) || compareNumber(a.mechanic, b.mechanic) || compareNumber(a.solution, b.solution) || compareNumber(a.principle, b.principle);
-}
-function indexStructure(nodes) {
-  const parsedNodes = /* @__PURE__ */ new Map();
-  const childrenIndex = /* @__PURE__ */ new Map();
-  const issues = [];
-  let roots = 0;
-  for (const id of Object.keys(nodes)) {
-    const parsed = parseStructuralId(id);
-    if (!parsed) {
-      issues.push({ id, message: "\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF" });
-      continue;
-    }
-    parsedNodes.set(id, parsed);
-    const { parentId } = parsed;
-    if (parentId) {
-      const siblings = childrenIndex.get(parentId) ?? [];
-      siblings.push(id);
-      childrenIndex.set(parentId, siblings);
-    } else {
-      roots++;
-    }
-  }
-  if (roots !== 1) issues.push({ message: "\u6574\u7BC7\u653B\u7565\u987B\u5C5E\u4E8E\u552F\u4E00\u526F\u672C" });
-  for (const [id, { kind, parentId }] of parsedNodes) {
-    if (parentId) {
-      const parent = parsedNodes.get(parentId);
-      if (!parent) issues.push({ id, message: "\u7F3A\u5C11\u76F4\u63A5\u4E0A\u7EA7\u5185\u5BB9\u5757 " + parentId });
-      else if (!blockDefinition(parent.kind).childKinds.includes(kind)) {
-        issues.push({ id, message: `${kind} \u4E0D\u80FD\u76F4\u63A5\u653E\u5728 ${parent.kind} \u5185` });
-      }
-    }
-    const definition = blockDefinition(kind);
-    if (definition.requiresChild && !childrenIndex.has(id)) {
-      const allowed = definition.childKinds.map((child) => blockDefinition(child).label).join("\u6216");
-      issues.push({ id, message: definition.label + "\u81F3\u5C11\u9700\u8981\u4E00\u4E2A" + allowed });
-    }
-  }
-  for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds);
-  return { parsedNodes, childrenIndex, issues };
-}
-
 // node_modules/parse5/dist/common/unicode.js
 var UNDEFINED_CODE_POINTS = /* @__PURE__ */ new Set([
   65534,
@@ -28617,6 +28482,143 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
+// src/content/strategy-structure.ts
+var LEGACY_STRATEGY_SCHEMA_VERSION = "1.1.0";
+var STRATEGY_SCHEMA_VERSION = "1.2.0";
+var STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, STRATEGY_SCHEMA_VERSION];
+var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
+var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
+var FONT_SIZE_UNIT = "px";
+var COLOR_RE = /^#[0-9a-fA-F]{6}$/u;
+var RECOMMEND_SOLUTION_MARKERS = ["\uFF08\u63A8\u8350\uFF09", "(\u63A8\u8350)"];
+function hasVisibleText(value) {
+  return /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(value);
+}
+function isHttpUrl(value) {
+  if (typeof value !== "string" || !/^https?:\/\/[^/?#]/i.test(value) || /[\s\\\x00-\x1f\x7f]/u.test(value)) return false;
+  const url2 = URL.parse(value);
+  return !!url2 && !url2.username && !url2.password;
+}
+var heading = { name: "title", type: "title", required: true, label: "\u6807\u9898" };
+var optionalTitle = { ...heading, required: false };
+var section = [
+  optionalTitle,
+  { name: "content", type: "content", required: true, label: "\u6B63\u6587" }
+];
+var BLOCK_DEFINITIONS = {
+  duty: {
+    label: "\u526F\u672C\u5757",
+    example: "demo",
+    childKinds: ["phase"],
+    requiresChild: true,
+    fields: [
+      { name: "name", type: "text", required: true, label: "\u526F\u672C\u540D\u79F0" },
+      { ...heading, label: "\u5B8C\u6574\u6587\u6863\u6807\u9898" },
+      { name: "short", type: "text", required: false, label: "\u526F\u672C\u7B80\u79F0" },
+      { name: "type", type: "enum", required: false, label: "\u526F\u672C\u5206\u7C7B", values: ["raid", "ultimate", "trial"] },
+      { name: "description", type: "string", required: false, label: "\u9875\u9762\u7B80\u4ECB" },
+      { name: "banner", type: "asset", required: false, label: "\u5C01\u9762" },
+      { name: "videoLink", type: "httpUrl", required: false, label: "\u89C6\u9891\u653B\u7565" },
+      { name: "docLink", type: "httpUrl", required: false, label: "\u539F\u6587\u6863" },
+      { name: "introduction", type: "content", required: false, label: "\u5F15\u8A00\u548C\u653B\u7565\u987B\u77E5" },
+      { name: "preparation", type: "content", required: false, label: "\u6218\u524D\u51C6\u5907" }
+    ]
+  },
+  phase: {
+    label: "\u9636\u6BB5\u5757",
+    example: "demo-p1",
+    childKinds: ["mechanic"],
+    fields: [heading],
+    requiresChild: true
+  },
+  mechanic: {
+    label: "\u673A\u5236\u5757",
+    example: "demo-p1-m01",
+    childKinds: ["principle", "solution"],
+    fields: [heading],
+    requiresChild: true
+  },
+  principle: { label: "\u539F\u7406\u5757", example: "demo-p1-m01-pr01", childKinds: [], fields: section },
+  solution: { label: "\u89E3\u6CD5\u5757", example: "demo-p1-m01-s01", childKinds: [], fields: section }
+};
+var STRUCTURAL_KINDS = Object.keys(BLOCK_DEFINITIONS);
+function blockDefinition(kind) {
+  return BLOCK_DEFINITIONS[kind];
+}
+var STRUCTURAL_ID_RE = /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+)(?:-pr(?<principle>0[1-9]|[1-9][0-9]+)|-s(?<solution>0[1-9]|[1-9][0-9]+))?)?)?(?![\s\S])/u;
+function parseStructuralId(id) {
+  const fields = STRUCTURAL_ID_RE.exec(id)?.groups;
+  if (!fields?.duty) return void 0;
+  const { duty, phase, subphase, mechanic, principle, solution } = fields;
+  let kind = "duty";
+  if (solution) kind = "solution";
+  else if (principle) kind = "principle";
+  else if (mechanic) kind = "mechanic";
+  else if (phase) kind = "phase";
+  return {
+    duty,
+    phase,
+    subphase,
+    mechanic,
+    principle,
+    solution,
+    kind,
+    parentId: phase ? id.slice(0, id.lastIndexOf("-")) : void 0,
+    phaseId: phase ? `${duty}-p${phase}${subphase ? "." + subphase : ""}` : void 0
+  };
+}
+function compare(a = "", b = "") {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+function compareNumber(a = "", b = "") {
+  return a.length - b.length || compare(a, b);
+}
+function compareStructuralIds(left, right) {
+  const a = parseStructuralId(left);
+  const b = parseStructuralId(right);
+  if (!a || !b) throw new RangeError("\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF");
+  return compare(a.duty, b.duty) || compareNumber(a.phase, b.phase) || compareNumber(a.subphase, b.subphase) || compareNumber(a.mechanic, b.mechanic) || compareNumber(a.solution, b.solution) || compareNumber(a.principle, b.principle);
+}
+function indexStructure(nodes) {
+  const parsedNodes = /* @__PURE__ */ new Map();
+  const childrenIndex = /* @__PURE__ */ new Map();
+  const issues = [];
+  let roots = 0;
+  for (const id of Object.keys(nodes)) {
+    const parsed = parseStructuralId(id);
+    if (!parsed) {
+      issues.push({ id, message: "\u7ED3\u6784 ID \u683C\u5F0F\u9519\u8BEF" });
+      continue;
+    }
+    parsedNodes.set(id, parsed);
+    const { parentId } = parsed;
+    if (parentId) {
+      const siblings = childrenIndex.get(parentId) ?? [];
+      siblings.push(id);
+      childrenIndex.set(parentId, siblings);
+    } else {
+      roots++;
+    }
+  }
+  if (roots !== 1) issues.push({ message: "\u6574\u7BC7\u653B\u7565\u987B\u5C5E\u4E8E\u552F\u4E00\u526F\u672C" });
+  for (const [id, { kind, parentId }] of parsedNodes) {
+    if (parentId) {
+      const parent = parsedNodes.get(parentId);
+      if (!parent) issues.push({ id, message: "\u7F3A\u5C11\u76F4\u63A5\u4E0A\u7EA7\u5185\u5BB9\u5757 " + parentId });
+      else if (!blockDefinition(parent.kind).childKinds.includes(kind)) {
+        issues.push({ id, message: `${kind} \u4E0D\u80FD\u76F4\u63A5\u653E\u5728 ${parent.kind} \u5185` });
+      }
+    }
+    const definition = blockDefinition(kind);
+    if (definition.requiresChild && !childrenIndex.has(id)) {
+      const allowed = definition.childKinds.map((child) => blockDefinition(child).label).join("\u6216");
+      issues.push({ id, message: definition.label + "\u81F3\u5C11\u9700\u8981\u4E00\u4E2A" + allowed });
+    }
+  }
+  for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds);
+  return { parsedNodes, childrenIndex, issues };
+}
+
 // src/content/strategy-schema.ts
 var localId = external_exports.string().regex(LOCAL_ID_RE);
 var nonBlank = external_exports.string().refine(hasVisibleText, "\u987B\u6709\u5B9E\u8D28\u6587\u5B57");
@@ -28712,7 +28714,7 @@ var assets = namedEntries(external_exports.strictObject({
   "\u540C\u4E00\u8DEF\u5F84\u7684\u8D44\u6E90\u5E94\u590D\u7528\u4E00\u4E2A ID"
 );
 var strategySchema = external_exports.strictObject({
-  schema_version: external_exports.literal(STRATEGY_SCHEMA_VERSION),
+  schema_version: external_exports.enum(STRATEGY_SCHEMA_VERSIONS),
   tokens: external_exports.strictObject({
     colors: namedEntries(external_exports.strictObject({ value: external_exports.string().regex(COLOR_RE) })),
     font_sizes: namedEntries(external_exports.strictObject({ value: external_exports.number().positive(), unit: external_exports.literal(FONT_SIZE_UNIT) }))
@@ -28721,9 +28723,2204 @@ var strategySchema = external_exports.strictObject({
   nodes: nodesSchema
 });
 
+// node_modules/@mmw-devs/xivstrat-reference/dist/kinds.js
+var ASSET_KINDS = ["role", "job", "buff", "action", "entity"];
+function isAssetKind(value) {
+  return typeof value === "string" && ASSET_KINDS.includes(value);
+}
+
+// node_modules/@mmw-devs/xivstrat-reference/dist/types.js
+var ASSET_KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
+// node_modules/@mmw-devs/xivstrat-reference/dist/core.js
+function buildIndex(records, kind) {
+  const index = /* @__PURE__ */ new Map();
+  for (const record2 of records) {
+    if (record2.icons.length === 0)
+      throw new Error(`${kind}/${record2.key} \u6CA1\u6709\u914D\u7F6E\u56FE\u6807`);
+    if (index.has(record2.key))
+      throw new Error(`${kind}/${record2.key} \u7684\u5185\u5BB9\u952E\u91CD\u590D`);
+    const icons = Object.freeze([...record2.icons]);
+    index.set(record2.key, Object.freeze({
+      ...record2,
+      icons,
+      kind,
+      icon: icons[0]
+    }));
+  }
+  return index;
+}
+function parseAssetRef(identifier) {
+  if (typeof identifier !== "string")
+    return void 0;
+  const colon = identifier.indexOf(":");
+  if (colon <= 0 || colon === identifier.length - 1)
+    return void 0;
+  const kind = identifier.slice(0, colon);
+  if (!isAssetKind(kind))
+    return void 0;
+  const key = identifier.slice(colon + 1);
+  if (!ASSET_KEY_PATTERN.test(key) || /\s/u.test(identifier))
+    return void 0;
+  return { kind, key };
+}
+function getAssetByIdentifierFromCatalog(catalog2, identifier) {
+  const ref = parseAssetRef(identifier);
+  return ref ? catalog2.getAsset(ref.kind, ref.key) : void 0;
+}
+function createCatalog(rawRecordsByKind2) {
+  const indexes = /* @__PURE__ */ new Map();
+  const assetLists = /* @__PURE__ */ new Map();
+  const allList = [];
+  const gameIdLists = /* @__PURE__ */ new Map();
+  for (const kind of ASSET_KINDS) {
+    const records = rawRecordsByKind2[kind] ?? [];
+    const index = buildIndex(records, kind);
+    indexes.set(kind, index);
+    const all = Object.freeze(records.map((record2) => index.get(record2.key)));
+    allList.push(...all);
+    assetLists.set(kind, Object.freeze(all.filter((asset) => asset.status === "active")));
+    const byGameId = /* @__PURE__ */ new Map();
+    for (const asset of all) {
+      if (asset.gameId === void 0)
+        continue;
+      const bucket = byGameId.get(asset.gameId) ?? [];
+      bucket.push(asset);
+      byGameId.set(asset.gameId, bucket);
+    }
+    gameIdLists.set(kind, new Map([...byGameId].map(([gameId, assets2]) => [gameId, Object.freeze(assets2)])));
+  }
+  const getAsset2 = (kind, key) => {
+    const value = String(key);
+    if (value === "")
+      return void 0;
+    return indexes.get(kind)?.get(value);
+  };
+  const getAssetByGameId2 = (kind, gameId) => {
+    const value = String(gameId);
+    if (value === "")
+      return [];
+    return gameIdLists.get(kind)?.get(value) ?? [];
+  };
+  const listAssets2 = (kind) => assetLists.get(kind) ?? [];
+  const allAssets2 = Object.freeze(allList);
+  const listAllAssets2 = () => Object.freeze(ASSET_KINDS.flatMap((kind) => assetLists.get(kind) ?? []));
+  const catalog2 = {
+    rawRecordsByKind: rawRecordsByKind2,
+    allAssets: allAssets2,
+    getAsset: getAsset2,
+    getAssetByGameId: getAssetByGameId2,
+    getAssetByIdentifier: (identifier) => getAssetByIdentifierFromCatalog(catalog2, identifier),
+    getRole: (key) => getAsset2("role", key),
+    getJob: (key) => getAsset2("job", key),
+    getBuff: (key) => getAsset2("buff", key),
+    getAction: (key) => getAsset2("action", key),
+    getEntity: (key) => getAsset2("entity", key),
+    listAssets: listAssets2,
+    listAllAssets: listAllAssets2
+  };
+  return catalog2;
+}
+
+// node_modules/@mmw-devs/xivstrat-reference/dist/migrate.js
+var MIGRATION_FORMAT_VERSION = 1;
+var MIGRATION_CHANGE_TYPES = [
+  "rename",
+  "replace",
+  "merge",
+  "split",
+  "retire",
+  "semantic-change"
+];
+function entryShapeErrors(entry, label) {
+  const errors = [];
+  if (!parseAssetRef(entry.from))
+    errors.push(`${label}: from \u4E0D\u662F\u89C4\u8303\u5F15\u7528\uFF1A${String(entry.from)}`);
+  if (!Array.isArray(entry.to)) {
+    errors.push(`${label}: to \u5FC5\u987B\u662F\u6570\u7EC4`);
+  } else {
+    for (const target of entry.to) {
+      if (!parseAssetRef(target))
+        errors.push(`${label}: to \u542B\u975E\u89C4\u8303\u5F15\u7528\uFF1A${String(target)}`);
+    }
+    const unique = new Set(entry.to);
+    if (unique.size !== entry.to.length)
+      errors.push(`${label}: to \u542B\u91CD\u590D\u76EE\u6807`);
+  }
+  if (!MIGRATION_CHANGE_TYPES.includes(entry.changeType)) {
+    errors.push(`${label}: \u672A\u77E5 changeType\uFF1A${String(entry.changeType)}`);
+  }
+  if (typeof entry.note !== "string" || entry.note.trim() === "") {
+    errors.push(`${label}: note \u4E0D\u80FD\u4E3A\u7A7A\uFF0C\u5FC5\u987B\u8BF4\u660E\u8FC1\u79FB\u4F9D\u636E`);
+  }
+  if (typeof entry.autoRewritable !== "boolean")
+    errors.push(`${label}: autoRewritable \u5FC5\u987B\u662F\u5E03\u5C14\u503C`);
+  const to = Array.isArray(entry.to) ? entry.to : [];
+  if (entry.changeType === "split" && to.length < 2) {
+    errors.push(`${label}: split \u5FC5\u987B\u5217\u51FA\u81F3\u5C11\u4E24\u4E2A\u76EE\u6807\uFF0C\u4E14\u4E0D\u80FD\u81EA\u52A8\u6539\u5199`);
+  }
+  if (entry.changeType === "retire" && to.length !== 0) {
+    errors.push(`${label}: retire \u7684 to \u5FC5\u987B\u4E3A\u7A7A\u6570\u7EC4`);
+  }
+  if ((entry.changeType === "rename" || entry.changeType === "replace" || entry.changeType === "merge" || entry.changeType === "semantic-change") && to.length !== 1) {
+    errors.push(`${label}: ${entry.changeType} \u5FC5\u987B\u4E14\u53EA\u80FD\u6709\u4E00\u4E2A\u76EE\u6807`);
+  }
+  if (entry.changeType === "semantic-change" && to.length === 1 && entry.to[0] !== entry.from) {
+    errors.push(`${label}: semantic-change \u7684\u76EE\u6807\u5FC5\u987B\u662F\u540C\u4E00\u4E2A\u5F15\u7528`);
+  }
+  if (entry.autoRewritable) {
+    if (entry.changeType === "split" || entry.changeType === "retire" || entry.changeType === "semantic-change") {
+      errors.push(`${label}: ${entry.changeType} \u4E0D\u80FD\u6807\u8BB0\u4E3A autoRewritable`);
+    }
+    if (to.length !== 1)
+      errors.push(`${label}: \u81EA\u52A8\u6539\u5199\u7684\u6761\u76EE\u5FC5\u987B\u53EA\u6709\u4E00\u4E2A\u76EE\u6807`);
+    if (to.length === 1 && to[0] === entry.from)
+      errors.push(`${label}: \u81EA\u52A8\u6539\u5199\u7684\u76EE\u6807\u4E0D\u80FD\u662F\u81EA\u8EAB`);
+  }
+  return errors;
+}
+function validateManifestShape(manifest) {
+  const issues = [];
+  const add = (message) => {
+    issues.push({ code: "invalid-manifest", message, fromVersion: manifest.fromVersion ?? void 0, toVersion: manifest.toVersion });
+  };
+  if (manifest.formatVersion !== MIGRATION_FORMAT_VERSION)
+    add(`formatVersion \u5FC5\u987B\u662F ${MIGRATION_FORMAT_VERSION}`);
+  if (typeof manifest.toVersion !== "string" || manifest.toVersion.trim() === "")
+    add("toVersion \u4E0D\u80FD\u4E3A\u7A7A");
+  if (manifest.fromVersion !== null && (typeof manifest.fromVersion !== "string" || manifest.fromVersion.trim() === "")) {
+    add("fromVersion \u5FC5\u987B\u662F\u7248\u672C\u5B57\u7B26\u4E32\u6216 null");
+  }
+  if (manifest.fromVersion !== null && manifest.fromVersion === manifest.toVersion) {
+    add(`fromVersion \u4E0E toVersion \u4E0D\u80FD\u76F8\u540C\uFF1A${manifest.toVersion}`);
+  }
+  if (!Array.isArray(manifest.entries)) {
+    add("entries \u5FC5\u987B\u662F\u6570\u7EC4");
+    return issues;
+  }
+  const seenFrom = /* @__PURE__ */ new Set();
+  for (const [index, entry] of manifest.entries.entries()) {
+    const label = `${manifest.fromVersion ?? "(\u521D\u59CB)"} \u2192 ${manifest.toVersion} \u7B2C ${index + 1} \u6761\uFF08${String(entry?.from)}\uFF09`;
+    for (const message of entryShapeErrors(entry, label))
+      add(message);
+    if (seenFrom.has(entry.from))
+      add(`${label}: from \u91CD\u590D\uFF0C\u4E0A\u4E00\u7248\u672C\u7684\u4E00\u4E2A\u5F15\u7528\u53EA\u80FD\u6709\u4E00\u6761\u8FC1\u79FB\u8BB0\u5F55`);
+    seenFrom.add(entry.from);
+  }
+  return issues;
+}
+function validateMigrationManifests(manifests) {
+  const issues = [];
+  for (const manifest of manifests)
+    issues.push(...validateManifestShape(manifest));
+  const byFrom = /* @__PURE__ */ new Map();
+  for (const manifest of manifests) {
+    const previous = byFrom.get(manifest.fromVersion);
+    if (previous) {
+      issues.push({
+        code: "broken-chain",
+        message: `\u7248\u672C ${String(manifest.fromVersion)} \u6709\u591A\u6761\u5916\u51FA\u8FC1\u79FB\u6E05\u5355\uFF1A${previous.toVersion} \u4E0E ${manifest.toVersion}`,
+        fromVersion: manifest.fromVersion ?? void 0,
+        toVersion: manifest.toVersion
+      });
+    } else {
+      byFrom.set(manifest.fromVersion, manifest);
+    }
+  }
+  const chain = [];
+  const first = byFrom.get(null);
+  if (manifests.length > 0 && !first) {
+    issues.push({
+      code: "broken-chain",
+      message: "\u8FC1\u79FB\u6E05\u5355\u7F3A\u5C11 fromVersion \u4E3A null \u7684\u7B2C\u4E00\u7248\u6E05\u5355\uFF0C\u7248\u672C\u94FE\u4E0D\u5B8C\u6574"
+    });
+    return { issues, chain };
+  }
+  const visited = /* @__PURE__ */ new Set();
+  let current = first;
+  while (current) {
+    if (visited.has(current.toVersion)) {
+      issues.push({
+        code: "cycle",
+        message: `\u7248\u672C\u94FE\u51FA\u73B0\u73AF\uFF1A${current.toVersion}`,
+        fromVersion: current.fromVersion ?? void 0,
+        toVersion: current.toVersion
+      });
+      break;
+    }
+    chain.push(current);
+    visited.add(current.toVersion);
+    const next = byFrom.get(current.toVersion);
+    if (!next)
+      break;
+    current = next;
+  }
+  if (first && visited.size !== manifests.length) {
+    const reachable = new Set(chain);
+    for (const manifest of manifests) {
+      if (reachable.has(manifest))
+        continue;
+      issues.push({
+        code: "broken-chain",
+        message: `\u8FC1\u79FB\u6E05\u5355 ${String(manifest.fromVersion)} \u2192 ${manifest.toVersion} \u6CA1\u6709\u63A5\u5728\u7248\u672C\u94FE\u4E0A\uFF08\u65AD\u94FE\u6216\u5B58\u5728\u73AF\uFF09`,
+        fromVersion: manifest.fromVersion ?? void 0,
+        toVersion: manifest.toVersion
+      });
+    }
+  }
+  if (manifests.length > 0 && chain.length > 0) {
+    const last = chain[chain.length - 1];
+    if (!last)
+      throw new Error("unreachable");
+    const known = new Set(chain.map((item) => item.toVersion));
+    for (const version2 of known) {
+      if (chain.some((item) => item.fromVersion === version2))
+        continue;
+    }
+  }
+  return { issues, chain };
+}
+function isPlainObject2(value) {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+function createMigrator(manifests, currentVersion2) {
+  const validationIssues = validateMigrationManifests(manifests);
+  const issueList = [...validationIssues.issues];
+  let chain = validationIssues.chain;
+  if (chain.length > 0) {
+    const last = chain[chain.length - 1];
+    if (last && last.toVersion !== currentVersion2) {
+      issueList.push({
+        code: "invalid-manifest",
+        message: `\u5F53\u524D\u7248\u672C ${currentVersion2} \u4E0E\u8FC1\u79FB\u94FE\u6700\u540E\u4E00\u4E2A\u7248\u672C ${last.toVersion} \u4E0D\u4E00\u81F4`,
+        toVersion: currentVersion2
+      });
+    }
+  } else if (currentVersion2 !== "" && manifests.length === 0) {
+    issueList.push({
+      code: "broken-chain",
+      message: "\u6CA1\u6709\u4EFB\u4F55\u8FC1\u79FB\u6E05\u5355\uFF0C\u65E0\u6CD5\u786E\u8BA4\u5F53\u524D\u7248\u672C\u94FE",
+      toVersion: currentVersion2
+    });
+  }
+  const manifestsByFrom = /* @__PURE__ */ new Map();
+  for (const manifest of chain) {
+    if (manifest.fromVersion !== null)
+      manifestsByFrom.set(manifest.fromVersion, manifest);
+  }
+  const manifestByTo = /* @__PURE__ */ new Map();
+  for (const manifest of chain)
+    manifestByTo.set(manifest.toVersion, manifest);
+  const entriesByManifest = /* @__PURE__ */ new Map();
+  for (const manifest of chain) {
+    const map2 = /* @__PURE__ */ new Map();
+    for (const entry of manifest.entries)
+      map2.set(entry.from, entry);
+    entriesByManifest.set(manifest, map2);
+  }
+  function pathFor(fromVersion, toVersion) {
+    const pathIssues = [];
+    if (fromVersion === toVersion)
+      return { path: [], issues: pathIssues };
+    if (issueList.length > 0) {
+      return { path: [], issues: [...issueList] };
+    }
+    if (!manifestByTo.has(fromVersion) && !manifestsByFrom.has(fromVersion)) {
+      pathIssues.push({
+        code: "unknown-version",
+        message: `\u672A\u77E5\u7684\u8D77\u59CB\u7248\u672C\uFF1A${fromVersion}`,
+        fromVersion,
+        toVersion
+      });
+      return { path: [], issues: pathIssues };
+    }
+    if (!manifestByTo.has(toVersion)) {
+      pathIssues.push({
+        code: "unknown-version",
+        message: `\u672A\u77E5\u7684\u76EE\u6807\u7248\u672C\uFF1A${toVersion}`,
+        fromVersion,
+        toVersion
+      });
+      return { path: [], issues: pathIssues };
+    }
+    if (fromVersion === currentVersion2) {
+      pathIssues.push({
+        code: "no-path",
+        message: `\u6CA1\u6709\u4ECE ${fromVersion} \u5230 ${toVersion} \u7684\u8FC1\u79FB\u8DEF\u5F84\uFF08\u4E0D\u80FD\u56DE\u9000\u7248\u672C\uFF09`,
+        fromVersion,
+        toVersion
+      });
+      return { path: [], issues: pathIssues };
+    }
+    const result = [];
+    const visited = /* @__PURE__ */ new Set();
+    let cursor = fromVersion;
+    while (cursor !== toVersion) {
+      if (visited.has(cursor)) {
+        pathIssues.push({ code: "cycle", message: `\u7248\u672C\u8FC1\u79FB\u51FA\u73B0\u73AF\uFF1A${cursor}`, fromVersion, toVersion });
+        return { path: [], issues: pathIssues };
+      }
+      visited.add(cursor);
+      const manifest = manifestsByFrom.get(cursor);
+      if (!manifest) {
+        pathIssues.push({
+          code: "no-path",
+          message: `\u6CA1\u6709\u4ECE ${fromVersion} \u5230 ${toVersion} \u7684\u8FC1\u79FB\u8DEF\u5F84\uFF08\u5728 ${cursor} \u65AD\u5F00\uFF09`,
+          fromVersion,
+          toVersion
+        });
+        return { path: [], issues: pathIssues };
+      }
+      result.push(manifest);
+      cursor = manifest.toVersion;
+    }
+    return { path: result, issues: pathIssues };
+  }
+  function migrateOne(ref, fromVersion, toVersion, path) {
+    if (!parseAssetRef(ref)) {
+      return {
+        ref,
+        changes: [],
+        issues: [{ code: "invalid-ref", message: `\u4E0D\u662F\u89C4\u8303\u7D20\u6750\u5F15\u7528\uFF0C\u4FDD\u6301\u539F\u6837\uFF1A${ref}`, ref, fromVersion, toVersion }]
+      };
+    }
+    if (path.length === 0)
+      return { ref, changes: [], issues: [] };
+    let cursor = ref;
+    const changes = [];
+    for (const manifest of path) {
+      const entry = entriesByManifest.get(manifest)?.get(cursor);
+      if (!entry)
+        continue;
+      const stepFrom = manifest.fromVersion ?? "(\u521D\u59CB)";
+      if (entry.changeType === "semantic-change" && entry.to.length === 1 && entry.to[0] === cursor) {
+        continue;
+      }
+      if (!entry.autoRewritable || entry.to.length !== 1) {
+        const targets = entry.to.length > 0 ? entry.to.join("\u3001") : "\uFF08\u9000\u5F79\uFF0C\u65E0\u66FF\u4EE3\uFF09";
+        return {
+          ref,
+          changes: [],
+          issues: [
+            {
+              code: "manual-required",
+              message: `${cursor} \u5728 ${manifest.fromVersion ?? "(\u521D\u59CB)"} \u2192 ${manifest.toVersion} \u9700\u8981\u624B\u5DE5\u5904\u7406\uFF08${entry.changeType}\uFF09\uFF1A\u76EE\u6807 ${targets}\uFF1B${entry.note}`,
+              ref: cursor,
+              fromVersion: stepFrom,
+              toVersion: manifest.toVersion
+            }
+          ]
+        };
+      }
+      const next = entry.to[0];
+      if (next === void 0)
+        throw new Error("unreachable");
+      changes.push({
+        from: cursor,
+        to: next,
+        fromVersion: stepFrom,
+        toVersion: manifest.toVersion,
+        changeType: entry.changeType,
+        note: entry.note,
+        originalRef: ref,
+        finalRef: next
+      });
+      cursor = next;
+    }
+    if (changes.length === 0)
+      return { ref, changes: [], issues: [] };
+    for (let i = 0; i < changes.length; i += 1) {
+      const change = changes[i];
+      if (change)
+        changes[i] = { ...change, finalRef: cursor };
+    }
+    return { ref: cursor, changes, issues: [] };
+  }
+  function migrateRefs2(refs, options) {
+    const toVersion = options.toVersion ?? currentVersion2;
+    if (options.fromVersion === toVersion) {
+      return { refs: [...refs], changes: [], issues: [] };
+    }
+    const { path, issues } = pathFor(options.fromVersion, toVersion);
+    if (issues.length > 0)
+      return { refs: [...refs], changes: [], issues };
+    const output2 = [];
+    const changes = [];
+    const allIssues = [];
+    for (const ref of refs) {
+      const result = migrateOne(ref, options.fromVersion, toVersion, path);
+      output2.push(result.ref);
+      changes.push(...result.changes);
+      allIssues.push(...result.issues);
+    }
+    return { refs: output2, changes, issues: allIssues };
+  }
+  function migrateJson2(value, options) {
+    const toVersion = options.toVersion ?? currentVersion2;
+    if (options.fromVersion === toVersion) {
+      return { value, changes: [], issues: [] };
+    }
+    const { path, issues } = pathFor(options.fromVersion, toVersion);
+    if (issues.length > 0)
+      return { value, changes: [], issues };
+    const changes = [];
+    const allIssues = [];
+    const walk = (node2, jsonPath, isRoot) => {
+      if (typeof node2 === "string") {
+        if (!parseAssetRef(node2))
+          return node2;
+        const result = migrateOne(node2, options.fromVersion, toVersion, path);
+        if (result.changes.length > 0) {
+          for (const change of result.changes) {
+            changes.push({ ...change, path: jsonPath });
+          }
+        }
+        for (const issue2 of result.issues) {
+          allIssues.push({ ...issue2, ...isRoot ? {} : { path: jsonPath } });
+        }
+        return result.ref;
+      }
+      if (Array.isArray(node2)) {
+        let changed = false;
+        const next = node2.map((item, index) => {
+          const child = walk(item, `${jsonPath}[${index}]`, false);
+          if (child !== item)
+            changed = true;
+          return child;
+        });
+        return changed ? next : node2;
+      }
+      if (isPlainObject2(node2)) {
+        let changed = false;
+        const next = {};
+        for (const [key, item] of Object.entries(node2)) {
+          const childPath = /^[A-Za-z_$][A-Za-z0-9_$]*$/u.test(key) ? `${jsonPath}.${key}` : `${jsonPath}[${JSON.stringify(key)}]`;
+          const child = walk(item, childPath, false);
+          if (child !== item)
+            changed = true;
+          next[key] = child;
+        }
+        return changed ? next : node2;
+      }
+      return node2;
+    };
+    const migrated = walk(value, "$", true);
+    return { value: migrated, changes, issues: allIssues };
+  }
+  return {
+    currentVersion: currentVersion2,
+    manifests: chain,
+    validationIssues: issueList,
+    migrateRefs: migrateRefs2,
+    migrateJson: migrateJson2,
+    versions: chain.map((manifest) => manifest.toVersion)
+  };
+}
+
+// node_modules/@mmw-devs/xivstrat-reference/dist/generated/catalog.js
+var rawRecordsByKind = {
+  "role": [
+    {
+      "key": "all",
+      "name": "\u5168\u5458",
+      "icons": [
+        "pixi/role/all.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "any",
+      "name": "\u4EFB\u4E00\u89D2\u8272",
+      "icons": [
+        "pixi/role/any.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "boss",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061712.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "dps-healer",
+      "name": "D/H",
+      "icons": [
+        "pixi/role/dps.png",
+        "pixi/role/healer.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "dps-tank",
+      "name": "D/T",
+      "icons": [
+        "pixi/role/dps.png",
+        "pixi/role/tank.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "dps",
+      "name": "D",
+      "icons": [
+        "pixi/role/dps.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "enemy-level1",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061707.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "healer-dps",
+      "name": "H/D",
+      "icons": [
+        "pixi/role/healer.png",
+        "pixi/role/dps.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "healer-tank",
+      "name": "H/T",
+      "icons": [
+        "pixi/role/healer.png",
+        "pixi/role/tank.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "healer",
+      "name": "H",
+      "icons": [
+        "pixi/role/healer.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "magic",
+      "name": "\u6CD5\u7CFB",
+      "icons": [
+        "pixi/role/magic.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "melee",
+      "name": "\u8FD1\u6218",
+      "icons": [
+        "pixi/role/melee.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "ranged-magic",
+      "name": "\u8FDC\u7A0B",
+      "icons": [
+        "pixi/role/ranged_magic.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "ranged",
+      "name": "\u8FDC\u654F",
+      "icons": [
+        "pixi/role/ranged.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "tank-dps",
+      "name": "T/D",
+      "icons": [
+        "pixi/role/tank.png",
+        "pixi/role/dps.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "tank-healer",
+      "name": "T/H",
+      "icons": [
+        "pixi/role/tank.png",
+        "pixi/role/healer.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    },
+    {
+      "key": "tank",
+      "name": "T",
+      "icons": [
+        "pixi/role/tank.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u4E0E src/pixi/role.ts"
+      }
+    }
+  ],
+  "job": [
+    {
+      "key": "ast",
+      "gameId": "AST",
+      "name": "\u5360\u661F",
+      "icons": [
+        "pixi/job/AST.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "blm",
+      "gameId": "BLM",
+      "name": "\u9ED1\u9B54",
+      "icons": [
+        "pixi/job/BLM.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "brd",
+      "gameId": "BRD",
+      "name": "\u8BD7\u4EBA",
+      "icons": [
+        "pixi/job/BRD.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "dnc",
+      "gameId": "DNC",
+      "name": "\u821E\u8005",
+      "icons": [
+        "pixi/job/DNC.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "dps",
+      "name": "D",
+      "icons": [
+        "pixi/job/DPS.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "drg",
+      "gameId": "DRG",
+      "name": "\u9F99\u9A91",
+      "icons": [
+        "pixi/job/DRG.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "drk",
+      "gameId": "DRK",
+      "name": "\u6697\u9A91",
+      "icons": [
+        "pixi/job/DRK.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "gnb",
+      "gameId": "GNB",
+      "name": "\u7EDD\u67AA",
+      "icons": [
+        "pixi/job/GNB.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "healer",
+      "name": "H",
+      "icons": [
+        "pixi/job/HEALER.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "magic",
+      "name": "\u6CD5\u7CFB",
+      "icons": [
+        "pixi/job/MAGIC.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "mch",
+      "gameId": "MCH",
+      "name": "\u673A\u5DE5",
+      "icons": [
+        "pixi/job/MCH.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "melee",
+      "name": "\u8FD1\u6218",
+      "icons": [
+        "pixi/job/MELEE.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "mnk",
+      "gameId": "MNK",
+      "name": "\u6B66\u50E7",
+      "icons": [
+        "pixi/job/MNK.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "nin",
+      "gameId": "NIN",
+      "name": "\u5FCD\u8005",
+      "icons": [
+        "pixi/job/NIN.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "pct",
+      "gameId": "PCT",
+      "name": "\u753B\u5BB6",
+      "icons": [
+        "pixi/job/PCT.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "pld",
+      "gameId": "PLD",
+      "name": "\u9A91\u58EB",
+      "icons": [
+        "pixi/job/PLD.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "ranged",
+      "name": "\u8FDC\u654F",
+      "icons": [
+        "pixi/job/RANGED.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "rdm",
+      "gameId": "RDM",
+      "name": "\u8D64\u9B54",
+      "icons": [
+        "pixi/job/RDM.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "rpr",
+      "gameId": "RPR",
+      "name": "\u9490\u9570",
+      "icons": [
+        "pixi/job/RPR.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "sam",
+      "gameId": "SAM",
+      "name": "\u6B66\u58EB",
+      "icons": [
+        "pixi/job/SAM.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "sch",
+      "gameId": "SCH",
+      "name": "\u5B66\u8005",
+      "icons": [
+        "pixi/job/SCH.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "sge",
+      "gameId": "SGE",
+      "name": "\u8D24\u8005",
+      "icons": [
+        "pixi/job/SGE.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "smn",
+      "gameId": "SMN",
+      "name": "\u53EC\u5524",
+      "icons": [
+        "pixi/job/SMN.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "tank",
+      "name": "T",
+      "icons": [
+        "pixi/job/TANK.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "vpr",
+      "gameId": "VPR",
+      "name": "\u8770\u86C7",
+      "icons": [
+        "pixi/job/VPR.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "war",
+      "gameId": "WAR",
+      "name": "\u6218\u58EB",
+      "icons": [
+        "pixi/job/WAR.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    },
+    {
+      "key": "whm",
+      "gameId": "WHM",
+      "name": "\u767D\u9B54",
+      "icons": [
+        "pixi/job/WHM.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/JobIcon.astro"
+      }
+    }
+  ],
+  "buff": [
+    {
+      "key": "214152",
+      "gameId": "214152",
+      "name": "\u6BD2\u5C5E\u6027\u8010\u6027\u964D\u4F4E",
+      "description": "\u53D7\u5230\u6BD2\u5C5E\u6027\u653B\u51FB\u7684\u4F24\u5BB3\u589E\u52A0",
+      "icons": [
+        "https://asset.xivstrat.cn/ui/icon/214000/214152_hr1.tex?format=png"
+      ],
+      "nameVariant": "yellow",
+      "notes": "\u56FE\u6807\u5F85\u66F4\u65B0\uFF0C\u65E7\u9879\u76EE\u6B64\u5904\u590D\u5236\u7684\u9B54\u6CD5\u6613\u4F24\u56FE\u6807",
+      "status": "active",
+      "iconStatus": "placeholder",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214224",
+      "gameId": "214224",
+      "name": "\u514D\u9664\u65B9\u5411\u8981\u6C42",
+      "description": "\u5177\u6709\u65B9\u5411\u8981\u6C42\u7684\u6280\u80FD\u51FB\u4E2D\u65F6\u9ED8\u8BA4\u65B9\u5411\u6B63\u786E",
+      "icons": [
+        "buff/214224.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214260",
+      "gameId": "214260",
+      "name": "\u8346\u68D8\u751F\u6B7B\u6218 I",
+      "description": "\u8EAB\u4F53\u88AB\u8346\u68D8\u8FDE\u63A5\uFF0C\u4F53\u529B\u9010\u6E10\u6D41\u5931",
+      "icons": [
+        "buff/07/m7s/214260.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214261",
+      "gameId": "214261",
+      "name": "\u8346\u68D8\u751F\u6B7B\u6218 II",
+      "description": "\u8EAB\u4F53\u88AB\u8346\u68D8\u8FDE\u63A5\uFF0C\u4F53\u529B\u9010\u6E10\u6D41\u5931",
+      "icons": [
+        "buff/07/m7s/214261.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214262",
+      "gameId": "214262",
+      "name": "\u8346\u68D8\u751F\u6B7B\u6218 III",
+      "description": "\u8EAB\u4F53\u88AB\u8346\u68D8\u8FDE\u63A5\uFF0C\u4F53\u529B\u52A0\u5267\u6D41\u5931",
+      "icons": [
+        "buff/07/m7s/214262.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214263",
+      "gameId": "214263",
+      "name": "\u8346\u68D8\u751F\u6B7B\u6218 IV",
+      "description": "\u8EAB\u4F53\u88AB\u8346\u68D8\u8FDE\u63A5\uFF0C\u4F53\u529B\u4E25\u91CD\u6D41\u5931",
+      "icons": [
+        "buff/07/m7s/214263.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214264",
+      "gameId": "214264",
+      "name": "\u98CE\u4E4B\u6212\u5F8B",
+      "description": "\u8EAB\u4F53\u88AB\u98CE\u5C5E\u6027\u4EE5\u592A\u7F20\u7ED5\uFF0C\u65E0\u6CD5\u5BF9\u540C\u5C5E\u6027\u7684\u72FC\u9996\u9020\u6210\u4F24\u5BB3",
+      "icons": [
+        "buff/07/m8s1/214264.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214265",
+      "gameId": "214265",
+      "name": "\u571F\u4E4B\u6212\u5F8B",
+      "description": "\u8EAB\u4F53\u88AB\u571F\u5C5E\u6027\u4EE5\u592A\u7F20\u7ED5\uFF0C\u65E0\u6CD5\u5BF9\u540C\u5C5E\u6027\u7684\u72FC\u9996\u9020\u6210\u4F24\u5BB3",
+      "icons": [
+        "buff/07/m8s1/214265.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214266",
+      "gameId": "214266",
+      "name": "\u571F\u4E4B\u5492\u75D5",
+      "description": "\u53D7\u5230\u4E86\u571F\u5C5E\u6027\u7684\u8BC5\u5492\uFF0C\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u9677\u5165\u65E0\u6CD5\u6218\u6597\u72B6\u6001\u3002\u8BE5\u72B6\u6001\u5728\u63A5\u89E6\u571F\u4EE5\u592A\u5757\u65F6\u89E3\u9664",
+      "icons": [
+        "buff/07/m8s1/214266.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214267",
+      "gameId": "214267",
+      "name": "\u98CE\u4E4B\u5492\u75D5",
+      "description": "\u53D7\u5230\u4E86\u98CE\u5C5E\u6027\u7684\u8BC5\u5492\uFF0C\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u9677\u5165\u65E0\u6CD5\u6218\u6597\u72B6\u6001\u3002\u8BE5\u72B6\u6001\u5728\u63A5\u89E6\u98CE\u4EE5\u592A\u5757\u65F6\u89E3\u9664",
+      "icons": [
+        "buff/07/m8s1/214267.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214268",
+      "gameId": "214268",
+      "name": "\u5927\u5730\u7684\u675F\u7F1A",
+      "description": "\u8EAB\u4F53\u88AB\u9B54\u5492\u675F\u7F1A\u5728\u5730\u9762\u4E0A\uFF0C\u65E0\u6CD5\u8DF3\u8DC3",
+      "icons": [
+        "buff/07/m8s2/214268.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214269",
+      "gameId": "214269",
+      "name": "\u98CE\u4E4B\u6B8B\u54CD",
+      "description": "\u4F53\u5185\u6B8B\u7559\u7740\u98CE\u5C5E\u6027\u7684\u9B54\u529B\u3002\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u5BF9\u5468\u56F4\u53D1\u52A8\u9B54\u6CD5",
+      "icons": [
+        "buff/07/m8s2/214269.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214270",
+      "gameId": "214270",
+      "name": "\u571F\u4E4B\u6B8B\u54CD",
+      "description": "\u4F53\u5185\u6B8B\u7559\u7740\u571F\u5C5E\u6027\u7684\u9B54\u529B\u3002\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u5BF9\u5468\u56F4\u53D1\u52A8\u9B54\u6CD5",
+      "icons": [
+        "buff/07/m8s2/214270.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214271",
+      "gameId": "214271",
+      "name": "\u5B64\u72FC\u7684\u8FD1\u5492",
+      "description": "\u4E0E\u53D7\u5230\u540C\u79CD\u8BC5\u5492\u7684\u4EBA\u8DDD\u79BB\u8FC7\u8FDC\u65F6\u4F1A\u5F15\u53D1\u5927\u7206\u70B8",
+      "icons": [
+        "buff/07/m8s2/214271.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214272",
+      "gameId": "214272",
+      "name": "\u5B64\u72FC\u7684\u8FDC\u5492",
+      "description": "\u4E0E\u53D7\u5230\u540C\u79CD\u8BC5\u5492\u7684\u4EBA\u8DDD\u79BB\u8FC7\u8FD1\u65F6\u4F1A\u5F15\u53D1\u5927\u7206\u70B8",
+      "icons": [
+        "buff/07/m8s2/214272.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214273",
+      "gameId": "214273",
+      "name": "\u4E2D\u6691",
+      "description": "\u8EAB\u5904\u9177\u6691\u73AF\u5883\uFF0C\u4F53\u529B\u9010\u6E10\u6D41\u5931",
+      "icons": [
+        "buff/07/m6s/214273.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214274",
+      "gameId": "214274",
+      "name": "\u7FC5\u8180\u6807\u8BB0",
+      "description": "\u8EAB\u4F53\u88AB\u753B\u4E0A\u4E86\u7FC5\u8180\u3002\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u5411\u6B63\u524D\u65B9\u79FB\u52A8",
+      "icons": [
+        "buff/07/m6s/214274.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214275",
+      "gameId": "214275",
+      "name": "\u6696\u8272\u8C03",
+      "description": "\u53D7\u5230\u6696\u8272\u7206\u5F39\u602A\u7684\u5F71\u54CD\uFF0C\u4F53\u5185\u7684\u5C5E\u6027\u4EE5\u592A\u53D1\u751F\u4E86\u504F\u79FB\u3002\u518D\u6B21\u53D7\u5230\u540C\u79CD\u653B\u51FB\u65F6\u4F24\u5BB3\u5927\u5E45\u63D0\u9AD8",
+      "icons": [
+        "buff/07/m6s/214275.webp"
+      ],
+      "nameVariant": "orange",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214276",
+      "gameId": "214276",
+      "name": "\u51B7\u8272\u8C03",
+      "description": "\u53D7\u5230\u51B7\u8272\u7206\u5F39\u602A\u7684\u5F71\u54CD\uFF0C\u4F53\u5185\u7684\u5C5E\u6027\u4EE5\u592A\u53D1\u751F\u4E86\u504F\u79FB\u3002\u518D\u6B21\u53D7\u5230\u540C\u79CD\u653B\u51FB\u65F6\u4F24\u5BB3\u5927\u5E45\u63D0\u9AD8",
+      "icons": [
+        "buff/07/m6s/214276.webp"
+      ],
+      "nameVariant": "blue",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214277",
+      "gameId": "214277",
+      "name": "\u9ECF\u9ECF\u6155\u65AF\u602A",
+      "description": "\u8EAB\u4F53\u88AB\u7C98\u6027\u7269\u8D28\u5305\u88F9\uFF0C\u65E0\u6CD5\u79FB\u52A8\u3002\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u53D1\u751F\u7206\u70B8",
+      "icons": [
+        "buff/07/m6s/214277.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214278",
+      "gameId": "214278",
+      "name": "\u70ED\u79EF\u84C4",
+      "description": "\u4F53\u5185\u79EF\u84C4\u7740\u70ED\u91CF\u3002\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\uFF0C\u4EE5\u81EA\u8EAB\u4E3A\u4E2D\u5FC3\u53D1\u52A8\u8303\u56F4\u653B\u51FB",
+      "icons": [
+        "buff/07/m6s/214278.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214280",
+      "gameId": "214280",
+      "name": "\u8E66\u8FEA",
+      "description": "\u6536\u5230\u4E86\u9080\u8BF7\uFF0C\u4E0D\u8DF3\u821E\u5C31\u6D51\u8EAB\u96BE\u53D7\uFF0C\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u8EAB\u4F53\u4F1A\u64C5\u81EA\u6446\u8D77\u821E\u59FF\uFF0C\u6B64\u65F6\u672A\u5728\u805A\u5149\u706F\u4E0B\u5219\u4F1A\u53D1\u751F\u4E8B\u6545",
+      "icons": [
+        "buff/07/m5s/214280.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214281",
+      "gameId": "214281",
+      "name": "\u97F3\u9891\u70B8\u5F39 \u03B1",
+      "description": "\u88AB\u8BBE\u7F6E\u4E86\u97F3\u9891\u70B8\u5F39\uFF0C\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u4F1A\u53D1\u751F\u7206\u70B8\u3002\u7206\u70B8\u65F6\u4E0E\u53E6\u4E00\u79CD\u97F3\u9891\u70B8\u5F39\u76F8\u649E\u53EF\u4EE5\u964D\u4F4E\u7206\u70B8\u5A01\u529B\uFF0C\u76F8\u540C\u62163\u4E2A\u4EE5\u4E0A\u7684\u97F3\u9891\u70B8\u5F39\u63A5\u89E6\u65F6\u4F1A\u5F15\u53D1\u5927\u7206\u70B8",
+      "icons": [
+        "buff/07/m5s/214281.webp"
+      ],
+      "nameVariant": "amber",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214282",
+      "gameId": "214282",
+      "name": "\u97F3\u9891\u70B8\u5F39 \u03B2",
+      "description": "\u88AB\u8BBE\u7F6E\u4E86\u97F3\u9891\u70B8\u5F39\uFF0C\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\u4F1A\u53D1\u751F\u7206\u70B8\u3002\u7206\u70B8\u65F6\u4E0E\u53E6\u4E00\u79CD\u97F3\u9891\u70B8\u5F39\u76F8\u649E\u53EF\u4EE5\u964D\u4F4E\u7206\u70B8\u5A01\u529B\uFF0C\u76F8\u540C\u62163\u4E2A\u4EE5\u4E0A\u7684\u97F3\u9891\u70B8\u5F39\u63A5\u89E6\u65F6\u4F1A\u5F15\u53D1\u5927\u7206\u70B8",
+      "icons": [
+        "buff/07/m5s/214282.webp"
+      ],
+      "nameVariant": "indigo",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214283",
+      "gameId": "214283",
+      "name": "\u5B8C\u7F8E\u8282\u594F",
+      "description": "\u5B8C\u7F8E\u8DF3\u5B8C\u4E86\u6574\u573A\u767B\u5929\u591C\u72C2\u70ED\uFF0C\u60C5\u7EEA\u9AD8\u4EA2\u3002\u653B\u51FB\u6240\u9020\u6210\u7684\u4F24\u5BB3\u63D0\u9AD8",
+      "icons": [
+        "buff/07/m5s/214283.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214284",
+      "gameId": "214284",
+      "name": "\u9AD8\u5149\u65F6\u523B",
+      "description": "\u5B8C\u6210\u4E86\u821E\u6B65\u7684\u6536\u5C3E\u59FF\u52BF\uFF0C\u6CE8\u610F\u529B\u8FC7\u4E8E\u96C6\u4E2D\u5728\u6446\u59FF\u52BF\uFF0C\u81EA\u8EAB\u6240\u53D7\u9B54\u6CD5\u4F24\u5BB3\u63D0\u9AD8",
+      "icons": [
+        "buff/07/m5s/214284.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214285",
+      "gameId": "214285",
+      "name": "\u81F3\u6697\u65F6\u523B",
+      "description": "\u6CA1\u80FD\u5B8C\u6210\u821E\u6B65\u7684\u6536\u5C3E\u59FF\u52BF\uFF0C\u72E0\u72E0\u6454\u4E86\u4E00\u8DE4\uFF0C\u81EA\u8EAB\u6240\u53D7\u9B54\u6CD5\u4F24\u5BB3\u5927\u5E45\u63D0\u9AD8",
+      "icons": [
+        "buff/07/m5s/214285.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214286",
+      "gameId": "214286",
+      "name": "\u4F34\u821E\u6CE2\u52A8\u8010\u6027\u964D\u4F4E",
+      "description": "\u5BF9\u6297\u4F34\u821E\u6CE2\u52A8\u7684\u8010\u6027\u6709\u663E\u8457\u964D\u4F4E",
+      "icons": [
+        "buff/07/m5s/214286.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "214288",
+      "gameId": "214288",
+      "name": "\u91CD\u70ED\u79EF\u84C4",
+      "description": "\u4F53\u5185\u79EF\u84C4\u7740\u70ED\u91CF\u3002\u6548\u679C\u65F6\u95F4\u7ED3\u675F\u65F6\uFF0C\u4EE5\u81EA\u8EAB\u4E3A\u4E2D\u5FC3\u53D1\u52A8\u8303\u56F4\u653B\u51FB",
+      "icons": [
+        "buff/07/m6s/214288.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215003",
+      "gameId": "215003",
+      "name": "\u6B62\u6B65",
+      "description": "\u65E0\u6CD5\u81EA\u7531\u79FB\u52A8",
+      "icons": [
+        "buff/215003.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215004",
+      "gameId": "215004",
+      "name": "\u7729\u6655",
+      "description": "\u65E0\u6CD5\u505A\u51FA\u4EFB\u4F55\u884C\u52A8",
+      "icons": [
+        "buff/215004.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215020",
+      "gameId": "215020",
+      "name": "\u53D7\u4F24\u52A0\u91CD",
+      "description": "\u53D7\u5230\u653B\u51FB\u7684\u4F24\u5BB3\u589E\u52A0",
+      "icons": [
+        "buff/215020.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215028",
+      "gameId": "215028",
+      "name": "\u706B\u5C5E\u6027\u8010\u6027\u63D0\u5347",
+      "description": "\u5BF9\u706B\u5C5E\u6027\u7684\u8010\u6027\u6709\u6240\u63D0\u9AD8",
+      "icons": [
+        "buff/215028.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215044",
+      "gameId": "215044",
+      "name": "\u51FB\u5012",
+      "description": "\u88AB\u51FB\u5012\u5728\u5730\uFF0C\u65E0\u6CD5\u79FB\u52A8\u6216\u53D1\u52A8\u6280\u80FD",
+      "icons": [
+        "buff/215044.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215053",
+      "gameId": "215053",
+      "name": "\u7269\u7406\u53D7\u4F24\u52A0\u91CD",
+      "description": "\u53D7\u5230\u7269\u7406\u653B\u51FB\u7684\u4F24\u5BB3\u589E\u52A0",
+      "icons": [
+        "buff/215053.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215057",
+      "gameId": "215057",
+      "name": "\u9B54\u6CD5\u53D7\u4F24\u52A0\u91CD",
+      "description": "\u53D7\u5230\u9B54\u6CD5\u653B\u51FB\u7684\u4F24\u5BB3\u589E\u52A0",
+      "icons": [
+        "buff/215057.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215067",
+      "gameId": "215067",
+      "name": "\u6301\u7EED\u4F24\u5BB3",
+      "description": "\u65E0\u5C5E\u6027\u6301\u7EED\u4F24\u5BB3\uFF0C\u4F53\u529B\u9010\u6E10\u6D41\u5931",
+      "icons": [
+        "buff/215067.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215076",
+      "gameId": "215076",
+      "name": "\u4F53\u529B\u8870\u51CF",
+      "description": "\u4F53\u529B\u6700\u5927\u503C\u964D\u4F4E",
+      "icons": [
+        "buff/215076.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215078",
+      "gameId": "215078",
+      "name": "\u9B54\u529B\u8870\u51CF",
+      "description": "\u9B54\u529B\u6700\u5927\u503C\u964D\u4F4E",
+      "icons": [
+        "buff/215078.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215370",
+      "gameId": "215370",
+      "name": "\u65E0\u6CD5\u4F7F\u7528\u4F20\u9001\u88C5\u7F6E",
+      "description": "\u4F20\u9001\u5BF9\u8EAB\u4F53\u9020\u6210\u4E86\u8D1F\u62C5\uFF0C\u6682\u65F6\u65E0\u6CD5\u4F7F\u7528\u4F20\u9001\u88C5\u7F6E",
+      "icons": [
+        "buff/07/m8s2/215370.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215503",
+      "gameId": "215503",
+      "name": "\u6B7B\u4EA1\u5BA3\u544A",
+      "description": "\u5012\u8BA1\u65F6\u4E3A0\u65F6\u4F1A\u9677\u5165\u65E0\u6CD5\u6218\u6597\u72B6\u6001",
+      "icons": [
+        "buff/215503.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215519",
+      "gameId": "215519",
+      "name": "\u4F24\u5BB3\u63D0\u9AD8",
+      "description": "\u653B\u51FB\u6240\u9020\u6210\u7684\u4F24\u5BB3\u63D0\u9AD8",
+      "icons": [
+        "buff/215519.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215520",
+      "gameId": "215520",
+      "name": "\u4F24\u5BB3\u964D\u4F4E",
+      "description": "\u653B\u51FB\u6240\u9020\u6210\u7684\u4F24\u5BB3\u964D\u4F4E",
+      "icons": [
+        "buff/215520.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215529",
+      "gameId": "215529",
+      "name": "\u6C34\u6BD2",
+      "description": "\u6C34\u5C5E\u6027\u6301\u7EED\u4F24\u5BB3\uFF0C\u4F53\u529B\u9010\u6E10\u6D41\u5931",
+      "icons": [
+        "buff/215529.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215530",
+      "gameId": "215530",
+      "name": "\u51FA\u8840",
+      "description": "\u65E0\u5C5E\u6027\u6301\u7EED\u4F24\u5BB3\uFF0C\u4F53\u529B\u9010\u6E10\u6D41\u5931",
+      "icons": [
+        "buff/215530.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215595",
+      "gameId": "215595",
+      "name": "\u706B\u5C5E\u6027\u8010\u6027\u5927\u5E45\u964D\u4F4E",
+      "description": "\u5BF9\u6297\u706B\u5C5E\u6027\u7684\u8010\u6027\u6709\u663E\u8457\u964D\u4F4E",
+      "icons": [
+        "buff/215595.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215597",
+      "gameId": "215597",
+      "name": "\u96F7\u5C5E\u6027\u8010\u6027\u5927\u5E45\u964D\u4F4E",
+      "description": "\u5BF9\u6297\u96F7\u5C5E\u6027\u7684\u8010\u6027\u6709\u663E\u8457\u964D\u4F4E",
+      "icons": [
+        "buff/215597.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215769",
+      "gameId": "215769",
+      "name": "\u4E0B\u9677",
+      "description": "\u8EAB\u4F53\u9010\u6E10\u4E0B\u6C89\uFF0C\u79FB\u52A8\u901F\u5EA6\u9010\u6E10\u964D\u4F4E\uFF0C\u8EAB\u4F53\u5B8C\u5168\u6C89\u4E0B\u53BB\u4F1A\u9677\u5165\u65E0\u6CD5\u6218\u6597\u72B6\u6001",
+      "icons": [
+        "buff/215769.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "215786",
+      "gameId": "215786",
+      "name": "\u65A9\u51FB\u8010\u6027\u964D\u4F4E",
+      "description": "\u5BF9\u6297\u65A9\u51FB\u653B\u51FB\u7684\u8010\u6027\u6709\u6240\u964D\u4F4E",
+      "icons": [
+        "buff/215786.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "217061",
+      "gameId": "217061",
+      "name": "\u4F24\u5BB3\u63D0\u9AD8",
+      "description": "\u653B\u51FB\u6240\u9020\u6210\u7684\u4F24\u5BB3\u63D0\u9AD8",
+      "icons": [
+        "buff/217061.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "219486",
+      "gameId": "219486",
+      "name": "\u751F\u6C14\u732B",
+      "description": "\u6CA1\u80FD\u62A2\u5230\u4EE5\u592A\uFF0C\u6C14\u6025\u8D25\u574F\u4E2D",
+      "icons": [
+        "buff/07/m6s/219486.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    },
+    {
+      "key": "219941",
+      "gameId": "219941",
+      "name": "\u6301\u7EED\u4F24\u5BB3",
+      "description": "\u65E0\u5C5E\u6027\u6301\u7EED\u4F24\u5BB3\uFF0C\u4F53\u529B\u9010\u6E10\u6D41\u5931",
+      "icons": [
+        "buff/219941.webp"
+      ],
+      "nameVariant": "yellow",
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/buff \u4E0E\u526F\u672C _components \u76EE\u5F55"
+      }
+    }
+  ],
+  "action": [
+    {
+      "key": "31399",
+      "gameId": "31399",
+      "name": "\u6781\u9650\u6280",
+      "icons": [
+        "action/31399.webp"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/action/LimitBreak.astro"
+      }
+    }
+  ],
+  "entity": [
+    {
+      "key": "061707",
+      "gameId": "061707",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061707.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u7684\u654C\u4EBA\u56FE\u6807\u6620\u5C04"
+      }
+    },
+    {
+      "key": "061712",
+      "gameId": "061712",
+      "name": "",
+      "icons": [
+        "pixi/enemy/061712.png"
+      ],
+      "status": "active",
+      "iconStatus": "ok",
+      "source": {
+        "type": "legacy",
+        "ref": "\u65E7\u9879\u76EE src/components/RoleIcon.astro \u7684\u654C\u4EBA\u56FE\u6807\u6620\u5C04"
+      }
+    }
+  ]
+};
+
+// node_modules/@mmw-devs/xivstrat-reference/dist/generated/migrations.js
+var currentVersion = "0.3.0";
+var migrationManifests = [
+  {
+    "formatVersion": 1,
+    "fromVersion": null,
+    "toVersion": "0.3.0",
+    "entries": []
+  }
+];
+
+// node_modules/@mmw-devs/xivstrat-reference/dist/public.js
+var catalog = createCatalog(rawRecordsByKind);
+var allAssets = catalog.allAssets;
+var getAsset = catalog.getAsset;
+var getAssetByGameId = catalog.getAssetByGameId;
+var getAssetByIdentifier = catalog.getAssetByIdentifier;
+var getRole = catalog.getRole;
+var getJob = catalog.getJob;
+var getBuff = catalog.getBuff;
+var getAction = catalog.getAction;
+var getEntity = catalog.getEntity;
+var listAssets = catalog.listAssets;
+var listAllAssets = catalog.listAllAssets;
+var migrator = createMigrator(migrationManifests, currentVersion);
+var versions = migrator.versions;
+var migrateRefs = migrator.migrateRefs;
+var migrateJson = migrator.migrateJson;
+
+// src/content/inline-syntax.ts
+var InlineSyntaxError = class extends Error {
+  constructor(marker, reason) {
+    super("\u884C\u5185\u6807\u8BB0 " + marker + " " + reason);
+    this.marker = marker;
+    this.name = "InlineSyntaxError";
+  }
+  marker;
+};
+var roleKeys = ["tank", "healer", "dps", "melee", "ranged", "magic", "ranged-magic", "all", "any"];
+var pairedRoles = ["tank", "healer", "dps"];
+var publicKey = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+var integer2 = /^(?:0|[1-9]\d*)$/u;
+var positive = /^[1-9]\d*$/u;
+var visible = /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u;
+function checkText(raw, value, label) {
+  if (!visible.test(value) || /^[\p{White_Space}\uFEFF]|[\p{White_Space}\uFEFF]$/u.test(value)) {
+    throw new InlineSyntaxError(raw, label + "\u987B\u6709\u53EF\u89C1\u6587\u5B57\uFF0C\u9996\u5C3E\u4E0D\u80FD\u6709\u7A7A\u767D");
+  }
+  if (/<(?:\/?[a-z]|[!?])/iu.test(value)) {
+    throw new InlineSyntaxError(raw, label + "\u4E0D\u80FD\u5305\u542B HTML");
+  }
+  return value;
+}
+function quotedName(raw, source) {
+  if (!/^"(?:[^"\\]|\\["\\])*"$/u.test(source)) {
+    throw new InlineSyntaxError(raw, "\u540D\u79F0\u987B\u7528\u53CC\u5F15\u53F7\u5305\u56F4\uFF0C\u53EA\u5141\u8BB8\u8F6C\u4E49\u53CC\u5F15\u53F7\u548C\u53CD\u659C\u6760");
+  }
+  const value = source.slice(1, -1).replace(/\\(["\\])/gu, "$1");
+  if ([...value].length > 32) throw new InlineSyntaxError(raw, "\u540D\u79F0\u4E0D\u80FD\u8D85\u8FC7 32 \u4E2A\u5B57\u7B26");
+  return checkText(raw, value, "\u540D\u79F0");
+}
+function roleKey(raw, value) {
+  if (roleKeys.includes(value)) return value;
+  const pair = value.split("|");
+  if (pair.length === 2 && pair[0] !== pair[1] && pair.every((key) => pairedRoles.includes(key))) {
+    return pair.join("-");
+  }
+  throw new InlineSyntaxError(raw, "\u804C\u80FD\u65E0\u6548\uFF0C\u53CC\u804C\u80FD\u987B\u7528 | \u8FDE\u63A5 tank\u3001healer\u3001dps \u4E2D\u7684\u4E24\u4E2A\u4E0D\u540C\u804C\u80FD");
+}
+function argumentsOf(raw, source, allowed) {
+  const args = {};
+  const next = / +([a-z]+)=("(?:[^"\\]|\\["\\])*"|[^ "]+)(?= |$)/uy;
+  while (next.lastIndex < source.length) {
+    const match = next.exec(source);
+    if (!match) throw new InlineSyntaxError(raw, "\u53C2\u6570\u987B\u5199\u6210 \u53C2\u6570\u540D=\u503C\uFF0C\u53C2\u6570\u95F4\u7528\u534A\u89D2\u7A7A\u683C\u5206\u9694");
+    const key = match[1];
+    const value = match[2];
+    if (!allowed.includes(key)) throw new InlineSyntaxError(raw, "\u4E0D\u652F\u6301\u53C2\u6570 " + key);
+    if (Object.hasOwn(args, key)) throw new InlineSyntaxError(raw, "\u91CD\u590D\u6307\u5B9A\u53C2\u6570 " + key);
+    if (key === "name") args[key] = quotedName(raw, value);
+    else if (key === "time") {
+      if (value !== "?" && value !== "permanent" && (!/^(?:0|[1-9]\d*)(?:\.\d+)?s$/u.test(value) || !/[1-9]/u.test(value))) {
+        throw new InlineSyntaxError(raw, "time \u987B\u4E3A\u5E26 s \u7684\u6B63\u79D2\u6570\u3001permanent \u6216 ?");
+      }
+      args[key] = value;
+    } else if (key === "mark" || positive.test(value)) args[key] = value;
+    else throw new InlineSyntaxError(raw, key + " \u987B\u4E3A\u6B63\u6574\u6570");
+  }
+  return args;
+}
+function validAmount(value) {
+  if (value === "?" || integer2.test(value)) return true;
+  const [low, high, extra] = value.split("~");
+  return !!low && !!high && extra === void 0 && integer2.test(low) && integer2.test(high) && (low.length < high.length || low.length === high.length && low < high);
+}
+function parseMarker(raw, lookup, warn) {
+  const body2 = raw.slice(1, -1);
+  if (/[{\r\n\u0085\u2028\u2029]/u.test(body2)) throw new InlineSyntaxError(raw, "\u4E0D\u80FD\u5D4C\u5957\u6216\u6362\u884C");
+  const colon = body2.indexOf(":");
+  if (colon <= 0) throw new InlineSyntaxError(raw, "\u7F3A\u5C11\u7C7B\u522B\u6216\u5192\u53F7");
+  const type = body2.slice(0, colon);
+  const value = body2.slice(colon + 1);
+  function assetName(kind, key, name) {
+    if (!publicKey.test(key)) throw new InlineSyntaxError(raw, "\u7D20\u6750\u952E\u683C\u5F0F\u9519\u8BEF");
+    const ref = kind + ":" + key;
+    const asset = lookup(kind, key);
+    if (!asset) throw new InlineSyntaxError(raw, "\u5F15\u7528\u4E86\u4E0D\u5B58\u5728\u7684\u7D20\u6750 " + ref);
+    if (asset.status !== "active") throw new InlineSyntaxError(raw, "\u5F15\u7528\u7684\u7D20\u6750 " + ref + " \u5DF2\u9000\u5F79");
+    const display = name ?? asset.name;
+    if (!display || !visible.test(display)) throw new InlineSyntaxError(raw, "\u7D20\u6750 " + ref + " \u7F3A\u5C11\u540D\u79F0");
+    if (asset.iconStatus === "placeholder") warn?.("\u884C\u5185\u6807\u8BB0 " + raw + " \u7684\u7D20\u6750 " + ref + " \u56FE\u6807\u5F85\u8865\uFF0C\u4F7F\u7528\u540D\u79F0\u5C55\u793A");
+    return display;
+  }
+  if (type === "role" || type === "job") {
+    const split = value.indexOf(":");
+    const keyText = split < 0 ? value : value.slice(0, split);
+    const label = split < 0 ? "" : value.slice(split + 1);
+    if (type === "job" && roleKeys.includes(keyText)) {
+      throw new InlineSyntaxError(raw, "job \u987B\u4F7F\u7528\u5177\u4F53\u804C\u4E1A\uFF0C\u804C\u80FD\u8BF7\u4F7F\u7528 role");
+    }
+    const key = type === "role" ? roleKey(raw, keyText) : keyText;
+    assetName(type, key);
+    return label ? { type, key, label: checkText(raw, label, "\u89D2\u6807") } : { type, key };
+  }
+  if (type === "skill") {
+    if (value.startsWith('"')) return { type: "skillName", name: quotedName(raw, value) };
+    assetName("action", value);
+    return { type, key: value };
+  }
+  if (type === "waymark") {
+    if (!/^[A-D1-4]$/u.test(value)) throw new InlineSyntaxError(raw, "\u573A\u5730\u6807\u70B9\u53EA\u80FD\u662F A\u2013D \u6216 1\u20134");
+    return { type, key: value };
+  }
+  if (type === "dot") {
+    if (!integer2.test(value)) throw new InlineSyntaxError(raw, "\u6BCF\u8DF3\u4F24\u5BB3\u987B\u4E3A\u975E\u8D1F\u6574\u6570");
+    return { type, amount: value };
+  }
+  const space = value.indexOf(" ");
+  const head = space < 0 ? value : value.slice(0, space);
+  const tail = value.slice(head.length);
+  if (type === "entity") {
+    if (head === "061712" || head === "061707") {
+      throw new InlineSyntaxError(raw, "\u901A\u7528\u5B9E\u4F53\u8BF7\u4F7F\u7528 " + (head === "061712" ? "boss" : "enemy"));
+    }
+    const args = argumentsOf(raw, tail, ["name", "count", "no", "wave"]);
+    if (args.no && args.count && args.count !== "1") {
+      throw new InlineSyntaxError(raw, "no \u4E0D\u80FD\u548C\u5927\u4E8E 1 \u7684 count \u5E76\u7528");
+    }
+    const key = head === "boss" ? "061712" : head === "enemy" ? "061707" : head;
+    const fallback = head === "boss" ? "BOSS" : head === "enemy" ? "\u654C\u4EBA" : void 0;
+    const name = assetName("entity", key, args.name ?? fallback);
+    return { type, key, ...args, name };
+  }
+  if (type === "status") {
+    const args = argumentsOf(raw, tail, ["time", "stacks"]);
+    assetName("buff", head);
+    return { type, key: head, ...args };
+  }
+  if (type === "damage") {
+    const [damageType, amount, extra] = head.split(":");
+    if (damageType !== "magical" && damageType !== "physical" && damageType !== "special") {
+      throw new InlineSyntaxError(raw, "\u4F24\u5BB3\u7C7B\u578B\u53EA\u80FD\u662F magical\u3001physical \u6216 special");
+    }
+    if (!amount || extra !== void 0 || !validAmount(amount)) {
+      throw new InlineSyntaxError(raw, "\u4F24\u5BB3\u6570\u503C\u987B\u4E3A\u975E\u8D1F\u6574\u6570\u3001\u7528 ~ \u8FDE\u63A5\u7684\u9012\u589E\u6574\u6570\u533A\u95F4\u6216 ?");
+    }
+    const args = argumentsOf(raw, tail, ["hits", "mark"]);
+    if (args.mark && args.mark !== "stack" && args.mark !== "skyward-leap") {
+      throw new InlineSyntaxError(raw, "mark \u53EA\u80FD\u662F stack \u6216 skyward-leap");
+    }
+    return { type, damageType, amount, ...args };
+  }
+  throw new InlineSyntaxError(raw, "\u4F7F\u7528\u4E86\u672A\u77E5\u7C7B\u522B " + type);
+}
+function parseInlineText(text, lookup, warn, onError) {
+  const nodes = [];
+  const example = /\{\{[a-zA-Z][a-zA-Z0-9-]*:[^{}\r\n\u0085\u2028\u2029]*\}\}/uy;
+  let start = 0;
+  for (let i = 0; i < text.length; ) {
+    const char = text[i];
+    if (char !== "{" && char !== "}") {
+      i++;
+      continue;
+    }
+    if (start < i) nodes.push({ type: "text", value: text.slice(start, i) });
+    if (text[i + 1] === char) {
+      example.lastIndex = i;
+      const literal2 = example.exec(text)?.[0];
+      nodes.push({ type: "literal", value: literal2 ? literal2.slice(1, -1) : char });
+      i += literal2?.length ?? 2;
+    } else {
+      const end = char === "}" ? i : text.indexOf("}", i + 1);
+      const raw = text.slice(i, end < 0 ? text.length : end + 1);
+      try {
+        if (char === "}") throw new InlineSyntaxError(raw, "\u53F3\u82B1\u62EC\u53F7\u672A\u914D\u5BF9");
+        if (end < 0) throw new InlineSyntaxError(raw, "\u672A\u95ED\u5408\uFF0C\u4E0D\u80FD\u8DE8 HTML \u8282\u70B9");
+        nodes.push(parseMarker(raw, lookup, warn));
+      } catch (error62) {
+        if (!onError || !(error62 instanceof InlineSyntaxError)) throw error62;
+        onError(error62);
+        nodes.push({ type: "literal", value: raw });
+      }
+      i += raw.length;
+    }
+    start = i;
+  }
+  if (start < text.length) nodes.push({ type: "text", value: text.slice(start) });
+  return nodes;
+}
+
 // src/content/guide-styles.lock.json
 var guide_styles_lock_default = {
-  revision: "4db7ad9d39250650d9f0e4e59597d2ce276167f2",
+  revision: "d6dd7e51542db67782cb4f5d3e4438ecc9457d8d",
   contract: {
     version: 1,
     staticClasses: [
@@ -28738,6 +30935,9 @@ var guide_styles_lock_default = {
       "guide-figure-max-w-120",
       "guide-figure-max-w-150",
       "guide-figure-plain",
+      "guide-figure-w-60",
+      "guide-figure-w-75",
+      "guide-figure-w-90",
       "guide-left",
       "guide-link",
       "guide-note",
@@ -28829,20 +31029,23 @@ var containers = /* @__PURE__ */ new Map([
 var structuralTags = new Set([...containers.values()].flat());
 var MalformedHtml = class extends Error {
 };
-function checkTree(html, visit2) {
+function checkTree(html, visit2, visitText) {
   function malformed() {
     throw new MalformedHtml("HTML \u7ED3\u6784\u4E0D\u5B8C\u6574\u6216\u88AB\u6D4F\u89C8\u5668\u81EA\u52A8\u4FEE\u590D\uFF0C\u8BF7\u68C0\u67E5\u539F\u6587\u5D4C\u5957\u3002");
   }
   const root = parseFragment(html, { sourceCodeLocationInfo: true, onParseError: malformed });
-  const stack = [{ children: root.childNodes, start: 0, end: html.length, inNote: false }];
+  const stack = [{ children: root.childNodes, start: 0, end: html.length, inNote: false, verbatim: false }];
   while (stack.length) {
-    const { children, start, end, inNote } = stack.pop();
+    const { children, start, end, inNote, verbatim } = stack.pop();
     let cursor = start;
     for (const child of children) {
       const loc = child.sourceCodeLocation;
       if (!loc || loc.startOffset !== cursor) malformed();
       cursor = loc.endOffset;
-      if ("value" in child) continue;
+      if ("value" in child) {
+        if (!verbatim) visitText?.(child.value);
+        continue;
+      }
       if (!("tagName" in child)) malformed();
       visit2(child, inNote);
       if (child.tagName === "br" || child.tagName === "img") continue;
@@ -28852,7 +31055,8 @@ function checkTree(html, visit2) {
         children: child.childNodes,
         start: startTag.endOffset,
         end: endTag.startOffset,
-        inNote: inNote || child.tagName === "aside"
+        inNote: inNote || child.tagName === "aside",
+        verbatim: verbatim || child.tagName === "pre" || child.tagName === "code"
       });
     }
     if (cursor !== end) malformed();
@@ -28861,7 +31065,7 @@ function checkTree(html, visit2) {
 function validSitePath(href) {
   return href.startsWith("/") && !href.startsWith("//") && !/[\s\\\x00-\x1f\x7f]/u.test(href);
 }
-function collectHtmlIssues(strategy) {
+function collectHtmlIssues(strategy, warn) {
   const { nodes, assets: assets2, tokens } = strategy;
   const issues = [];
   const unused = new Set(Object.keys(assets2));
@@ -28898,6 +31102,15 @@ function collectHtmlIssues(strategy) {
     if (anchors.has(id)) report("E_ANCHOR_DUPLICATE", `HTML \u951A\u70B9\u4E0E\u5185\u5BB9\u5757 ID \`${id}\` \u51B2\u7A81\u3002`, `/nodes/${id}`);
     anchors.add(id);
     for (const { name: field, type } of blockDefinition(kind).fields) {
+      let validateText2 = function(text) {
+        parseInlineText(
+          text,
+          getAsset,
+          (message) => warn?.({ code: "W_INLINE_PLACEHOLDER", message, source }),
+          (error62) => report("E_INLINE_SYNTAX", error62.message, source)
+        );
+      };
+      var validateText = validateText2;
       const html = Reflect.get(node2, field);
       if (typeof html !== "string") continue;
       const source = "/nodes/" + id + "/" + field;
@@ -28905,6 +31118,7 @@ function collectHtmlIssues(strategy) {
       if (type !== "title" && type !== "content") continue;
       const policy = (message) => report("E_HTML_POLICY", message, source);
       const malformed = (message = "HTML \u7ED3\u6784\u4E0D\u5B8C\u6574\u6216\u88AB\u6D4F\u89C8\u5668\u81EA\u52A8\u4FEE\u590D\uFF0C\u8BF7\u68C0\u67E5\u539F\u6587\u5D4C\u5957\u3002") => report("E_HTML_STRUCTURE", message, source);
+      const checkInline = type === "content" && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
       try {
         checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === "title" || !blocks.has(tagName))) {
@@ -28976,7 +31190,7 @@ function collectHtmlIssues(strategy) {
               );
             }
           }
-        });
+        }, checkInline ? validateText2 : void 0);
       } catch (error62) {
         if (error62 instanceof MalformedHtml) malformed(error62.message);
         else throw error62;
@@ -29136,8 +31350,10 @@ function validateStrategyJsonText(text) {
     };
   }
   const strategy = parsed.data;
-  const htmlIssues = collectHtmlIssues(strategy);
+  const warnings = [];
+  const htmlIssues = collectHtmlIssues(strategy, ({ code, source, message }) => warnings.push({ code, path: source, message }));
   return {
+    ...warnings.length ? { warnings } : {},
     issues: htmlIssues.map((issue2) => ({
       code: issue2.code,
       path: issue2.source,
@@ -29172,13 +31388,18 @@ function pointerSegment(value) {
 function issueLine(issue2) {
   if (issue2.line !== void 0 && issue2.column !== void 0 && !issue2.path) return `- ${issue2.message}`;
   const location = issue2.path ? `\`${issue2.path}\`` : "\u6574\u4E2A\u6587\u4EF6";
+  if (issue2.code === "E_INLINE_SYNTAX") {
+    const message = clip(issue2.message.replace(/[\r\n]+/gu, " "), 600);
+    const fence = "`".repeat(1 + Math.max(0, ...Array.from(message.matchAll(/`+/gu), (m) => m[0].length)));
+    return `- ${location}\uFF1A${fence} ${message} ${fence}`;
+  }
   return `- ${location}\uFF1A${issue2.message}`;
 }
 function buildReport(guides, total, maxIssues, maxChars) {
   const header = [
     "## content-json-validation \u68C0\u67E5\u672A\u901A\u8FC7",
     "",
-    `\u5171\u53D1\u73B0 ${total} \u5904\u4E0D\u7B26\u5408\u653B\u7565 JSON \u89C4\u8303\uFF08\`${STRATEGY_SCHEMA_VERSION}\`\uFF09\u7684\u5730\u65B9\u3002\u8BF7\u6309\u4F4D\u7F6E\u548C\u539F\u56E0\u4FEE\u6B63\u683C\u5F0F\u3001\u5B57\u6BB5\u3001\u6837\u5F0F\u7C7B\u6216\u8D44\u6E90\u5F15\u7528\u3002`,
+    `\u5171\u53D1\u73B0 ${total} \u5904\u4E0D\u7B26\u5408\u653B\u7565 JSON \u89C4\u8303\u7684\u5730\u65B9\u3002\u8BF7\u6309\u6587\u4EF6\u58F0\u660E\u7684\u7248\u672C\u6838\u5BF9\u683C\u5F0F\u3001\u5B57\u6BB5\u3001\u884C\u5185\u6807\u8BB0\u3001\u6837\u5F0F\u7C7B\u548C\u8D44\u6E90\u5F15\u7528\u3002`,
     ""
   ].join("\n");
   const parts = [header];
@@ -29393,6 +31614,9 @@ async function validateContentPr({
       }
       const strategyText = await readBlobText(github, owner, repo, strategyPath, strategyBlob);
       const validation = validateStrategyJsonText(strategyText);
+      for (const warning of validation.warnings ?? []) {
+        core.warning(`${strategyPath} ${warning.path}\uFF1A${warning.message}`);
+      }
       for (const issue2 of validation.issues) addIssue({ ...issue2, file: strategyPath });
       if (validation.strategy) {
         for (const [id, asset] of Object.entries(validation.strategy.assets)) {

@@ -2,7 +2,7 @@ import { parseFragment } from 'parse5';
 import { z } from 'zod';
 import {
   ASSET_PATH_RE, BLOCK_DEFINITIONS, COLOR_RE, FONT_SIZE_UNIT, LOCAL_ID_RE, RECOMMEND_SOLUTION_MARKERS,
-  STRATEGY_SCHEMA_VERSION, STRUCTURAL_KINDS, hasVisibleText, indexStructure, isHttpUrl, parseStructuralId,
+  STRATEGY_SCHEMA_VERSIONS, STRUCTURAL_KINDS, hasVisibleText, indexStructure, isHttpUrl, parseStructuralId,
   type FieldDefinition, type NodeKind,
 } from './strategy-structure';
 
@@ -124,7 +124,7 @@ const assets = namedEntries(z.strictObject({
   '同一路径的资源应复用一个 ID');
 
 export const strategySchema = z.strictObject({
-  schema_version: z.literal(STRATEGY_SCHEMA_VERSION),
+  schema_version: z.enum(STRATEGY_SCHEMA_VERSIONS),
   tokens: z.strictObject({
     colors: namedEntries(z.strictObject({ value: z.string().regex(COLOR_RE) })),
     font_sizes: namedEntries(z.strictObject({ value: z.number().positive(), unit: z.literal(FONT_SIZE_UNIT) })),

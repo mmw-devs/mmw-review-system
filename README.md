@@ -14,7 +14,7 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 
 仓库已实现分支与看板治理、投稿资格检查、内容 PR 审核门禁、内容 PR 的 JSON 规范校验和 Word 转 JSON。内容 PR 可以经 mmw-tools 插件由机器人以飞书成员身份提交，审核结果写入 PR 并由 `review-gate` 检查；`content-json-validation` 会在 PR 评论中列出 JSON、样式类和资源文件的不合规位置与原因，供提交代理修正格式。转换器支持单篇和分卷，当前优先使用分卷，生成待审核的 JSON、图片和问题清单，可通过[本地转换](#本地转换-word-攻略)运行。正文 CSS 由独立攻略站的样式库维护，审核系统不生成 CSS 文件。
 
-内容校验接受 `1.1.0` 和 `1.2.0`。`1.2.0` 支持在正文中用[攻略特化语法](docs/strategy-json-format.md#47-攻略特化语法)引用职能、职业、实体、状态和技能，表达伤害、持续伤害和场地标点。Word 转换器仍输出 `1.1.0`，保留原文中的缩写和花括号。
+内容校验接受 `1.1.0` 和 `1.2.0`。Word 转换器输出 `1.2.0`，在正文中将能识别的[职能缩写](docs/document-to-json-parsing-rules.md#职能缩写)转换为[攻略标记](docs/strategy-json-format.md#47-攻略特化语法)。作者可以继续在 Word 中写 `MT`、`H1`、`D3`，无需手写标记。
 
 目标流程中，作者在本地完成转换，只提交由 `strategy.json` 和 `assets/` 组成的内容目录；`conversion.json` 是转换清单，不随内容提交。攻略 JSON 使用样式类和令牌引用正文样式，具体 CSS 由攻略站样式库在页面构建时生成。免安装本地工具尚未实现，Word 原稿不提交到内容分支。站点渲染和发布由独立攻略站负责。
 
@@ -86,11 +86,13 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 | --- | --- |
 | `headings` | `{"自定义机制":2}` 将段落样式名或 ID 映射到标题级别 |
 | `headingRules` | `[{"phase":"3","title":"P3 补充原文","role":"continue-phase"},{"phase":"4","title":"P4 流程处理图","role":"shared-summary"}]` 按阶段和完整标题指定已核对的归属 |
-| `codeStyles` | `["Code","Macro","代码","宏"]` 指定保留换行与空白的代码段落样式 |
+| `codeStyles` | `["Code","Macro","代码","宏"]` 指定代码段落或行内代码的样式名、ID。这些内容保留原文 |
 | `routes` | `{"demo-p1":"/demo/p1"}` 为跨页书签提供目标页路径 |
 | `attachments` | `{"cover":"images/cover.png"}` 供元信息中的 `"banner":"cover"` 引用，相对路径基于配置文件目录 |
 
 `continue-phase` 将同一阶段内再次出现的指定阶段标题作为新的机制标题，保留前一部分内容并继续编号。`shared-summary` 结束当前解法，把共用的总结标题和图文放入同一机制的独立原理块。配置仅用于已确认的标题，匹配时忽略空白并统一全半角。未匹配的配置、其他重复的独立阶段和归属不明的流程图仍会报错。
+
+转换后可在 `conversion.json` 的 `sources[].replacements` 中对照原词、位置和生成的标记。遇到 `I_ROLE_AMBIGUOUS` 或 `I_ROLE_FORMAT` 时，按提示核对标点和职能的含义，或检查同一缩写是否混用了不同格式。这两种情况都保留原文，允许生成候选包。
 
 遇到字节完全相同的图片，终端逐组列出 `I_REUSE` 提醒和每处位置，包含 Word 包内文件名、所在章节及表格位置。图号按正文出现顺序从 1 开始，包含表格内图片，封面单列。每组只保存一份图片文件，各处图文、替代文字和显示尺寸分别保留。可用提醒中的资源 ID 在 `conversion.json` 中查找图片文件与全部来源路径。重复图片不阻塞转换。
 

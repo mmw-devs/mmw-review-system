@@ -13,6 +13,8 @@ export interface StrategyIssue {
 
 export interface StrategyValidationResult {
   issues: StrategyIssue[];
+  /** 素材待补等提示不改变通过状态。 */
+  warnings?: StrategyIssue[];
   /** 仅当 JSON 通过结构校验时返回，供调用方继续核对资源文件。 */
   strategy?: Strategy;
 }
@@ -183,8 +185,11 @@ export function validateStrategyJsonText(text: string): StrategyValidationResult
     };
   }
   const strategy = parsed.data;
-  const htmlIssues = collectHtmlIssues(strategy);
+  const warnings: StrategyIssue[] = [];
+  const htmlIssues = collectHtmlIssues(strategy, ({ code, source, message }) =>
+    warnings.push({ code, path: source, message }));
   return {
+    ...(warnings.length ? { warnings } : {}),
     issues: htmlIssues.map(issue => ({
       code: issue.code,
       path: issue.source,

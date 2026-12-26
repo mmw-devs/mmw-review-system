@@ -1,13 +1,17 @@
 {
   "name": "@mmw-devs/strategy-structure",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "exports": {
     ".": {
       "types": "./strategy-structure.d.ts",
       "default": "./strategy-structure.js"
+    },
+    "./inline-syntax": {
+      "types": "./inline-syntax.d.ts",
+      "default": "./inline-syntax.js"
     }
   },
-  "files": ["strategy-structure.js", "strategy-structure.d.ts"],
+  "files": ["strategy-structure.js", "strategy-structure.d.ts", "inline-syntax.js", "inline-syntax.d.ts"],
   "engines": { "node": ">=24" }
 }

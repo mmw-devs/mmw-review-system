@@ -1,5 +1,7 @@
 // 独立发布给攻略站。这里的约束只描述攻略数据，不依赖转换器、校验库或页面组件。
-export const STRATEGY_SCHEMA_VERSION = '1.1.0';
+export const LEGACY_STRATEGY_SCHEMA_VERSION = '1.1.0';
+export const STRATEGY_SCHEMA_VERSION = '1.2.0';
+export const STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, STRATEGY_SCHEMA_VERSION] as const;
 export const LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 export const ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
 export const FONT_SIZE_UNIT = 'px';

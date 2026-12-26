@@ -8,5 +8,5 @@
     "declaration": true,
     "newLine": "lf"
   },
-  "include": ["src/content/strategy-structure.ts"]
+  "include": ["src/content/strategy-structure.ts", "src/content/inline-syntax.ts"]
 }

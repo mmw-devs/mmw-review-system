@@ -1945,7 +1945,7 @@ var Tokenizer = class {
     if (names === null) {
       duplicate = getTokenAttr(token, name) !== null;
       if (!duplicate && token.attrs.length === ATTR_NAME_SET_THRESHOLD) {
-        this.currentAttrNames = new Set(token.attrs.map((attr) => attr.name)).add(name);
+        this.currentAttrNames = new Set(token.attrs.map((attr2) => attr2.name)).add(name);
       }
     } else {
       duplicate = names.has(name);
@@ -5254,9 +5254,9 @@ var defaultTreeAdapter = {
     const recipientAttrsMap = isIndexed ? cached2 : /* @__PURE__ */ new Map();
     if (!isIndexed) {
       for (let i = 0; i < recipient.attrs.length; i++) {
-        const attr = recipient.attrs[i];
-        if (attr !== void 0)
-          recipientAttrsMap.set(attr.name, i);
+        const attr2 = recipient.attrs[i];
+        if (attr2 !== void 0)
+          recipientAttrsMap.set(attr2.name, i);
       }
       attrListIndexes.set(recipient.attrs, recipientAttrsMap);
     }
@@ -5508,7 +5508,7 @@ var SVG_ATTRS_ADJUSTMENT_MAP = new Map([
   "xChannelSelector",
   "yChannelSelector",
   "zoomAndPan"
-].map((attr) => [attr.toLowerCase(), attr]));
+].map((attr2) => [attr2.toLowerCase(), attr2]));
 var XML_ATTRS_ADJUSTMENT_MAP = /* @__PURE__ */ new Map([
   ["xlink:actuate", { prefix: "xlink", name: "actuate", namespace: NS.XLINK }],
   ["xlink:arcrole", { prefix: "xlink", name: "arcrole", namespace: NS.XLINK }],
@@ -28484,8 +28484,8 @@ function date4(params) {
 
 // src/content/strategy-structure.ts
 var LEGACY_STRATEGY_SCHEMA_VERSION = "1.1.0";
-var STRATEGY_SCHEMA_VERSION = "1.2.0";
-var STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, STRATEGY_SCHEMA_VERSION];
+var STRATEGY_SCHEMA_VERSION = "1.3.0";
+var STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, "1.2.0", STRATEGY_SCHEMA_VERSION];
 var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
 var FONT_SIZE_UNIT = "px";
@@ -30918,9 +30918,145 @@ function parseInlineText(text, lookup, warn, onError) {
   return nodes;
 }
 
+// src/content/table-layout.ts
+var borders = ["guide-table-inner", "guide-table-grid"];
+var horizontal = ["guide-left", "guide-center", "guide-right", "guide-both"];
+var vertical = ["guide-cell-top", "guide-cell-center", "guide-cell-bottom"];
+var TABLE_STYLE_CLASSES = [...borders, "guide-text-vertical", "guide-figure-circle"];
+function attr(node2, name) {
+  return node2.attrs?.find((a) => a.name === name)?.value;
+}
+function words(value) {
+  return value.split(/[ \t\n\r\f]+/u).filter(Boolean);
+}
+function checkClasses(node2, location, issues) {
+  const value = attr(node2, "class");
+  if (!value) return;
+  const classes = new Set(words(value));
+  const tag = node2.nodeName;
+  for (const options of [borders, horizontal, vertical]) {
+    const selected = options.filter((name) => classes.has(name));
+    if (selected.length > 1) issues.push(`${location}<${tag}> \u4E0D\u80FD\u540C\u65F6\u4F7F\u7528 ${selected.join(" \u548C ")}\u3002`);
+  }
+  if (tag !== "table" && borders.some((name) => classes.has(name))) {
+    issues.push(`${location}guide-table-inner \u548C guide-table-grid \u53EA\u80FD\u7528\u4E8E <table>\u3002`);
+  }
+  if (tag !== "td" && tag !== "th" && vertical.some((name) => classes.has(name))) {
+    issues.push(`${location}\u5355\u5143\u683C\u5782\u76F4\u5BF9\u9F50\u7C7B\u53EA\u80FD\u7528\u4E8E <td> \u6216 <th>\u3002`);
+  }
+  if (classes.has("guide-text-vertical") && tag !== "span") {
+    issues.push(`${location}guide-text-vertical \u53EA\u80FD\u7528\u4E8E <span>\u3002`);
+  }
+  if (classes.has("guide-figure-circle") && (tag !== "figure" || !classes.has("guide-figure"))) {
+    issues.push(`${location}guide-figure-circle \u53EA\u80FD\u7528\u4E8E\u5E26 guide-figure \u7684 <figure>\u3002`);
+  }
+}
+function checkCompact(value, width, location, issues) {
+  const cols = words(value);
+  if (!cols.length || cols.some((col) => !/^[1-9][0-9]*$/u.test(col))) {
+    issues.push(`${location}data-compact-cols \u987B\u4E3A\u7528\u7A7A\u683C\u5206\u9694\u7684\u6B63\u6574\u6570\u5217\u53F7\uFF0C\u4E0D\u80FD\u7559\u7A7A\u6216\u542B\u524D\u5BFC\u96F6\u3002`);
+    return;
+  }
+  const seen = /* @__PURE__ */ new Set();
+  for (const col of cols) {
+    if (seen.has(col)) issues.push(`${location}data-compact-cols \u91CD\u590D\u6307\u5B9A\u7B2C ${col} \u5217\u3002`);
+    else if (Number(col) > width) issues.push(`${location}data-compact-cols \u6307\u5B9A\u7684\u7B2C ${col} \u5217\u8D85\u51FA\u8868\u683C\u7684 ${width} \u5217\u3002`);
+    seen.add(col);
+  }
+}
+function available(ranges) {
+  const free = [];
+  for (const range of ranges.sort((a, b) => a.start - b.start)) {
+    const last = free.at(-1);
+    if (last && last.end + 1 === range.start) last.end = range.end;
+    else free.push(range);
+  }
+  return free;
+}
+function checkGrid(table, label, locations, issues) {
+  let width = 0;
+  let rowNumber = 0;
+  for (const body2 of table.childNodes ?? []) {
+    if (body2.nodeName !== "tbody") continue;
+    const rows = body2.childNodes?.filter((n) => n.nodeName === "tr") ?? [];
+    const released = /* @__PURE__ */ new Map();
+    for (const [i, row] of rows.entries()) {
+      const line = `${label}\u7B2C ${++rowNumber} \u884C`;
+      locations.set(row, line + "\uFF0C");
+      const free = i === 0 ? [{ start: 1, end: width || Infinity }] : available(released.get(i) ?? []);
+      let index = 0;
+      for (const cell of row.childNodes ?? []) {
+        if (cell.nodeName !== "td" && cell.nodeName !== "th") continue;
+        const gap = free[index];
+        const start = gap?.start ?? width + 1;
+        const position = `${line}\u7B2C ${start} \u5217`;
+        locations.set(cell, position + "\uFF0C");
+        const across = Number(attr(cell, "colspan") ?? 1);
+        const down = Number(attr(cell, "rowspan") ?? 1);
+        if (!Number.isInteger(across) || across < 1 || across > 1e3 || !Number.isInteger(down) || down < 1 || down > 65534) return;
+        const end = start + across - 1;
+        if (i + down > rows.length) {
+          issues.push(`${position}\u7684 rowspan \u8D85\u51FA\u5F53\u524D <tbody> \u7684\u884C\u6570\u3002`);
+          return;
+        }
+        if (!gap || end > gap.end) {
+          issues.push(gap && gap.end < width ? `${line}\u7B2C ${gap.end + 1} \u5217\u7684\u5408\u5E76\u8303\u56F4\u4E0E\u524D\u4E00\u884C\u91CD\u53E0\u3002` : `${position}\u7684\u5355\u5143\u683C\u8D85\u51FA\u8868\u683C\u7684 ${width} \u5217\u3002`);
+          return;
+        }
+        if (rowNumber === 1) width = end;
+        if (end === gap.end) index++;
+        else gap.start = end + 1;
+        if (i + down < rows.length) {
+          const ranges = released.get(i + down) ?? [];
+          ranges.push({ start, end });
+          released.set(i + down, ranges);
+        }
+      }
+      if (!width) {
+        issues.push(`${line}\u6CA1\u6709\u5355\u5143\u683C\uFF0C\u65E0\u6CD5\u786E\u5B9A\u5217\u6570\u3002`);
+        return;
+      }
+      const missing = free[index];
+      if (rowNumber !== 1 && missing) {
+        issues.push(`${line}\u7B2C ${missing.start} \u5217\u672A\u88AB\u8986\u76D6\uFF0C\u8BF7\u8865\u9F50\u5355\u5143\u683C\u6216\u68C0\u67E5\u5408\u5E76\u8303\u56F4\u3002`);
+        return;
+      }
+    }
+  }
+  if (!width) {
+    issues.push(`${label}\u8868\u683C\u4E0D\u80FD\u4E3A\u7A7A\uFF0C\u81F3\u5C11\u5E94\u6709\u4E00\u884C\u5355\u5143\u683C\u3002`);
+    return;
+  }
+  const compact = attr(table, "data-compact-cols");
+  if (compact !== void 0) checkCompact(compact, width, label, issues);
+}
+function validateTableLayout(root) {
+  const issues = [];
+  const positions = /* @__PURE__ */ new Map();
+  const stack = [{ node: root, location: "" }];
+  let number4 = 0;
+  while (stack.length) {
+    const { node: node2, location } = stack.pop();
+    let here = positions.get(node2) ?? location;
+    if (node2.nodeName === "table") {
+      if (here) issues.push(`${here}\u4E0D\u80FD\u5D4C\u5957\u8868\u683C\u3002`);
+      else {
+        here = `\u7B2C ${++number4} \u5F20\u8868\uFF0C`;
+        checkGrid(node2, here, positions, issues);
+      }
+    } else if (attr(node2, "data-compact-cols") !== void 0) {
+      issues.push(`${here}data-compact-cols \u53EA\u80FD\u7528\u4E8E <table>\u3002`);
+    }
+    checkClasses(node2, here, issues);
+    const children = node2.childNodes ?? [];
+    for (let i = children.length - 1; i >= 0; i--) stack.push({ node: children[i], location: here });
+  }
+  return issues;
+}
+
 // src/content/guide-styles.lock.json
 var guide_styles_lock_default = {
-  revision: "d6dd7e51542db67782cb4f5d3e4438ecc9457d8d",
+  revision: "c117f29d8599db566b4cf09b372c31ead6d6cd6b",
   contract: {
     version: 1,
     staticClasses: [
@@ -30931,6 +31067,7 @@ var guide_styles_lock_default = {
       "guide-cell-top",
       "guide-center",
       "guide-figure",
+      "guide-figure-circle",
       "guide-figure-max-w-100",
       "guide-figure-max-w-120",
       "guide-figure-max-w-150",
@@ -30941,7 +31078,10 @@ var guide_styles_lock_default = {
       "guide-left",
       "guide-link",
       "guide-note",
-      "guide-right"
+      "guide-right",
+      "guide-table-grid",
+      "guide-table-inner",
+      "guide-text-vertical"
     ],
     tokenClasses: {
       color: {
@@ -31061,6 +31201,7 @@ function checkTree(html, visit2, visitText) {
     }
     if (cursor !== end) malformed();
   }
+  return root;
 }
 function validSitePath(href) {
   return href.startsWith("/") && !href.startsWith("//") && !/[\s\\\x00-\x1f\x7f]/u.test(href);
@@ -31118,9 +31259,10 @@ function collectHtmlIssues(strategy, warn) {
       if (type !== "title" && type !== "content") continue;
       const policy = (message) => report("E_HTML_POLICY", message, source);
       const malformed = (message = "HTML \u7ED3\u6784\u4E0D\u5B8C\u6574\u6216\u88AB\u6D4F\u89C8\u5668\u81EA\u52A8\u4FEE\u590D\uFF0C\u8BF7\u68C0\u67E5\u539F\u6587\u5D4C\u5957\u3002") => report("E_HTML_STRUCTURE", message, source);
-      const checkInline = type === "content" && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
+      const checkInline = type === "content" && strategy.schema_version !== LEGACY_STRATEGY_SCHEMA_VERSION;
+      const tableLayout = type === "content" && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
       try {
-        checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
+        const root = checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === "title" || !blocks.has(tagName))) {
             policy(type === "title" ? `\u6807\u9898\u53EA\u5141\u8BB8\u884C\u5185\u6807\u7B7E\uFF0C\u53D1\u73B0 \`<${tagName}>\`\u3002` : `\u6B63\u6587\u4E0D\u5141\u8BB8\u4F7F\u7528 \`<${tagName}>\` \u6807\u7B7E\u3002`);
           }
@@ -31148,6 +31290,10 @@ function collectHtmlIssues(strategy, warn) {
             if (name === "class") {
               for (const cls of value.split(/[ \t\r\n\f]+/u)) {
                 if (!cls) continue;
+                if (!tableLayout && TABLE_STYLE_CLASSES.some((name2) => name2 === cls)) {
+                  policy(`\u6837\u5F0F\u7C7B \`${cls}\` \u53EA\u80FD\u7528\u4E8E 1.3.0 \u653B\u7565\u6B63\u6587\u3002`);
+                  continue;
+                }
                 if (cls === "guide-note") hasNoteStyle = true;
                 style(cls, source);
               }
@@ -31159,6 +31305,8 @@ function collectHtmlIssues(strategy, warn) {
               } else {
                 anchors.add(value);
               }
+            } else if (tableLayout && name === "data-compact-cols") {
+              continue;
             } else if (!allowed?.includes(name)) {
               policy(`\`<${tagName}>\` \u4E0D\u5141\u8BB8\u5C5E\u6027 \`${name}\`\u3002`);
             } else if (name === "data-heading-level" && !/^[789]$/.test(value)) {
@@ -31191,6 +31339,9 @@ function collectHtmlIssues(strategy, warn) {
             }
           }
         }, checkInline ? validateText2 : void 0);
+        if (tableLayout) {
+          for (const message of validateTableLayout(root)) report("E_TABLE_LAYOUT", message, source);
+        }
       } catch (error62) {
         if (error62 instanceof MalformedHtml) malformed(error62.message);
         else throw error62;

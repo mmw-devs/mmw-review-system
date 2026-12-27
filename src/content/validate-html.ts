@@ -2,7 +2,8 @@ import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { getAsset } from '@mmw-devs/xivstrat-reference';
 import { parseInlineText } from './inline-syntax';
 import type { Strategy } from './strategy-schema';
-import { blockDefinition, isHttpUrl, LOCAL_ID_RE, parseStructuralId, STRATEGY_SCHEMA_VERSION } from './strategy-structure';
+import { blockDefinition, isHttpUrl, LEGACY_STRATEGY_SCHEMA_VERSION, LOCAL_ID_RE, parseStructuralId, STRATEGY_SCHEMA_VERSION } from './strategy-structure';
+import { TABLE_STYLE_CLASSES, validateTableLayout } from './table-layout';
 import { isGuideStyleClass, parseGuideTokenClass } from './style-contract';
 
 const inline = new Set('span strong em u s sup sub code br img a'.split(' '));
@@ -61,6 +62,7 @@ function checkTree(
     }
     if (cursor !== end) malformed();
   }
+  return root;
 }
 
 function validSitePath(href: string): boolean {
@@ -117,14 +119,15 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
       const policy = (message: string) => report('E_HTML_POLICY', message, source);
       const malformed = (message = 'HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。') =>
         report('E_HTML_STRUCTURE', message, source);
-      const checkInline = type === 'content' && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
+      const checkInline = type === 'content' && strategy.schema_version !== LEGACY_STRATEGY_SCHEMA_VERSION;
+      const tableLayout = type === 'content' && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
       function validateText(text: string) {
         parseInlineText(text, getAsset,
           message => warn?.({ code: 'W_INLINE_PLACEHOLDER', message, source }),
           error => report('E_INLINE_SYNTAX', error.message, source));
       }
       try {
-        checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
+        const root = checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === 'title' || !blocks.has(tagName))) {
             policy(type === 'title'
               ? `标题只允许行内标签，发现 \`<${tagName}>\`。`
@@ -157,6 +160,10 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
             if (name === 'class') {
               for (const cls of value.split(/[ \t\r\n\f]+/u)) {
                 if (!cls) continue;
+                if (!tableLayout && TABLE_STYLE_CLASSES.some(name => name === cls)) {
+                  policy(`样式类 \`${cls}\` 只能用于 1.3.0 攻略正文。`);
+                  continue;
+                }
                 if (cls === 'guide-note') hasNoteStyle = true;
                 style(cls, source);
               }
@@ -168,6 +175,9 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
               } else {
                 anchors.add(value);
               }
+            } else if (tableLayout && name === 'data-compact-cols') {
+              // 属性位置与列号需要和展开后的合并网格一起检查。
+              continue;
             } else if (!allowed?.includes(name)) {
               policy(`\`<${tagName}>\` 不允许属性 \`${name}\`。`);
             } else if (name === 'data-heading-level' && !/^[789]$/.test(value)) {
@@ -198,6 +208,9 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
             }
           }
         }, checkInline ? validateText : undefined);
+        if (tableLayout) {
+          for (const message of validateTableLayout(root)) report('E_TABLE_LAYOUT', message, source);
+        }
       } catch (error) {
         if (error instanceof MalformedHtml) malformed(error.message);
         else throw error;

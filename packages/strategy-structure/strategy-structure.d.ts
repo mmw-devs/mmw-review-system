@@ -1,6 +1,6 @@
 export declare const LEGACY_STRATEGY_SCHEMA_VERSION = "1.1.0";
-export declare const STRATEGY_SCHEMA_VERSION = "1.2.0";
-export declare const STRATEGY_SCHEMA_VERSIONS: readonly ["1.1.0", "1.2.0"];
+export declare const STRATEGY_SCHEMA_VERSION = "1.3.0";
+export declare const STRATEGY_SCHEMA_VERSIONS: readonly ["1.1.0", "1.2.0", "1.3.0"];
 export declare const LOCAL_ID_RE: RegExp;
 export declare const ASSET_PATH_RE: RegExp;
 export declare const FONT_SIZE_UNIT = "px";

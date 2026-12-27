@@ -1,5 +1,5 @@
 {
-  "revision": "d6dd7e51542db67782cb4f5d3e4438ecc9457d8d",
+  "revision": "c117f29d8599db566b4cf09b372c31ead6d6cd6b",
   "contract": {
     "version": 1,
     "staticClasses": [
@@ -10,6 +10,7 @@
       "guide-cell-top",
       "guide-center",
       "guide-figure",
+      "guide-figure-circle",
       "guide-figure-max-w-100",
       "guide-figure-max-w-120",
       "guide-figure-max-w-150",
@@ -20,7 +21,10 @@
       "guide-left",
       "guide-link",
       "guide-note",
-      "guide-right"
+      "guide-right",
+      "guide-table-grid",
+      "guide-table-inner",
+      "guide-text-vertical"
     ],
     "tokenClasses": {
       "color": {

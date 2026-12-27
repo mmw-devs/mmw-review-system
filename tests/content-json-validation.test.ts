@@ -4,6 +4,7 @@ import { validateStrategyJsonText } from '../src/content/strategy-validation';
 import { validateContentPr } from '../src/github/content-json-validation';
 import type { PullRequestFile } from '../src/github/types';
 import example from '../docs/examples/strategy.v1.2.json';
+import tableExample from '../docs/examples/strategy.v1.3.json';
 
 const validStrategy = {
   schema_version: '1.1.0',
@@ -186,6 +187,40 @@ function fixture(options: {
     run: () => validateContentPr({ github, context, core }),
   };
 }
+
+test('1.3 模板、表格样式和行内标记按版本校验，旧版仍按原有规则读取', () => {
+  const guide = structuredClone(tableExample);
+  const issues = () => validateStrategyJsonText(JSON.stringify(guide)).issues;
+  assert.deepEqual(issues(), []);
+  const body = guide.nodes['demo-p1-m01-s01'];
+  body.content = '<table class="guide-table-grid"><tbody><tr><td rowspan="2">左</td>' +
+    '<td class="guide-cell-top">{role:healer|tank}</td></tr><tr><td class="guide-right guide-cell-bottom">右下</td></tr></tbody></table>';
+  assert.deepEqual(issues(), []);
+  body.content = body.content.replace('healer|tank', 'missing');
+  assert.ok(issues().some(i => i.code === 'E_INLINE_SYNTAX'));
+  body.content = '<p class="guide-table-grid">正文</p>';
+  assert.ok(issues().some(i => i.code === 'E_TABLE_LAYOUT' && i.path.endsWith('/content')));
+  for (const version of ['1.1.0', '1.2.0']) {
+    guide.schema_version = version;
+    const errors = issues();
+    assert.ok(errors.some(i => i.code === 'E_HTML_POLICY' && i.message.includes('data-compact-cols')));
+    assert.ok(errors.some(i => i.code === 'E_HTML_POLICY' && i.message.includes('guide-table-grid')));
+    assert.ok(!errors.some(i => i.code === 'E_TABLE_LAYOUT'));
+  }
+});
+
+test('内容 PR 对 1.3 合并越界报告正文位置与行列，不改变旧稿检查范围', async () => {
+  const guide = structuredClone(validStrategy);
+  guide.nodes.demo.introduction = '<table><tbody><tr><td rowspan="2">站位</td></tr></tbody></table>';
+  guide.schema_version = '1.2.0';
+  assert.deepEqual(validateStrategyJsonText(JSON.stringify(guide)).issues, []);
+  guide.schema_version = '1.3.0';
+  const fail = fixture({ strategy: guide });
+  assert.equal((await fail.run()).state, 'failure');
+  const report = JSON.stringify(fail.created);
+  assert.match(report, /\/nodes\/demo\/introduction/u);
+  assert.match(report, /第 1 张表.*第 1 行第 1 列/u);
+});
 
 test('1.2 模板按真实索引校验，旧版正文、标题、属性、宏及代码中的花括号保持字面', () => {
   assert.deepEqual(validateStrategyJsonText(JSON.stringify(example)).issues, []);

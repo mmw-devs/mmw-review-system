@@ -131,6 +131,10 @@ function report(issues: Issue[]) {
     info.set(issue.code, group);
   }
   for (const [code, group] of info) {
+    if (code === 'I_ROLE_AMBIGUOUS' || code === 'I_ROLE_FORMAT') {
+      for (const issue of group) console.error(code, issue.source.join(' '), issue.message);
+      continue;
+    }
     if (code === 'I_REUSE') {
       console.error('发现 ' + group.length + ' 组重复图片。图号按 Word 正文出现顺序计算，包含表格，不含封面。');
       for (const issue of group) console.error(code, issue.assetId, issue.message);

@@ -47,7 +47,7 @@ test('真实压缩包转换到严格四字段 JSON，保留无标题引言、局
     rel('styles','styles.xml') + rel('hyperlink','https://example.org/a?x=1&amp;y=2','TargetMode="External"'));
   const result = await good(doc);
   const { nodes } = result.strategy;
-  assert.equal(result.strategy.schema_version, '1.1.0');
+  assert.equal(result.strategy.schema_version, '1.2.0');
   assert.deepEqual(Object.keys(result.strategy), ['schema_version','tokens','assets','nodes']);
   assert.deepEqual(nodes.demo, {
     name:submission.name, title:'测试攻略',

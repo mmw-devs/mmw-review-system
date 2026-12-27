@@ -1,6 +1,7 @@
 import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { parseStructuralId } from '../content/strategy-structure';
-import { ConversionError, type Block, type Profile } from './model';
+import { ConversionError, type Block, type Issue, type Profile } from './model';
+import { convertInlineRoles, roleMarker, type RoleReplacement } from './inline-roles';
 import { IMPLICIT_MECHANIC_TITLE, type PlanNode } from './structure';
 import type { Inventory } from './inventory';
 import type { readWord } from './word-reader';
@@ -13,10 +14,18 @@ function loss(source: string): never {
 }
 
 // 逐片段复核实体解码后的字符和图文交错顺序。图片去重不影响出现次数。
-export function verifyFragment(html: string, records: Inventory[], source: string, title: boolean) {
+export function verifyFragment(html: string, records: Inventory[], source: string, title: boolean,
+  changes: readonly RoleReplacement[][] = []) {
   const expected: Inventory = { text:'', images:[], links:[], boundaries:[], merged:[], lists:[] };
-  for (const record of records) {
+  const replacements: RoleReplacement[] = [];
+  if (changes.length && changes.length !== records.length) loss(source);
+  for (const [index,record] of records.entries()) {
     const start = expected.text.length;
+    for (const change of changes[index] ?? []) {
+      if (title || change.offset < 0 || !record.text.startsWith(change.original, change.offset)
+        || roleMarker(change.original) !== change.marker) loss(source);
+      replacements.push({ ...change, offset:start + change.offset });
+    }
     for (const { offset, id } of record.images) expected.images.push({ offset:start + offset, id });
     for (const { offset, href } of record.links) expected.links.push({ offset:start + offset, href });
     expected.text += record.text;
@@ -24,12 +33,36 @@ export function verifyFragment(html: string, records: Inventory[], source: strin
     for (const item of record.lists) expected.lists.push(item);
   }
   let text = '';
-  let images = 0, links = 0, boundary = 0;
+  let images = 0, links = 0, boundary = 0, replacement = 0;
   function mark(kind: string) {
     if (expected.boundaries[boundary++] !== kind + ':' + text.length) loss(source);
   }
-  function visit(node: Html.ChildNode) {
-    if ('value' in node) text += node.value;
+  // 逐个核实生成的标记，再按源词长度计算图片和容器的偏移。
+  // 双写括号始终是原文字面量，不能靠猜图标名称来恢复缩写。
+  function restore(value: string) {
+    const braces = /[{}]/gu;
+    let cursor = 0;
+    for (let match = braces.exec(value); match; match = braces.exec(value)) {
+      text += value.slice(cursor, match.index);
+      if (value[match.index + 1] === match[0]) {
+        text += match[0];
+        cursor = match.index + 2;
+      } else {
+        const change = replacements[replacement++];
+        if (!change || text.length !== change.offset || !value.startsWith(change.marker, match.index)) loss(source);
+        text += change.original;
+        cursor = match.index + change.marker.length;
+      }
+      braces.lastIndex = cursor;
+    }
+    text += value.slice(cursor);
+  }
+  function visit(node: Html.ChildNode, verbatim = title) {
+    if ('value' in node) {
+      if (verbatim) text += node.value;
+      else restore(node.value);
+      return;
+    }
     if (!('tagName' in node)) return;
     const attr = (name: string) => node.attrs.find(a => a.name === name)?.value;
     if (node.tagName === 'br') text += '\n';
@@ -46,20 +79,20 @@ export function verifyFragment(html: string, records: Inventory[], source: strin
       : node.tagName === 'table' ? 'tbl' : node.tagName === 'tr' ? 'tr'
       : node.tagName === 'td' || node.tagName === 'th' ? 'tc' : node.tagName === 'a' ? 'hyperlink' : '';
     if (kind) mark(kind);
-    node.childNodes.forEach(visit);
+    for (const child of node.childNodes) visit(child, verbatim || node.tagName === 'pre' || node.tagName === 'code');
     if (kind) mark('/' + kind);
   }
   if (title) mark('p');
-  parseFragment(html).childNodes.forEach(visit);
+  for (const node of parseFragment(html).childNodes) visit(node);
   if (title) mark('/p');
   if (text !== expected.text || images !== expected.images.length || links !== expected.links.length ||
-      boundary !== expected.boundaries.length) loss(source);
+      boundary !== expected.boundaries.length || replacement !== replacements.length) loss(source);
   if (expected.lists.length || html.includes('<li>')) verifyLists(html, expected.lists, source);
 }
 
-export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof readWord>, profile: Profile) {
+export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof readWord>, profile: Profile, issues: Issue[]) {
   const positions = new Map(word.blocks.map((b, index) => [b.source, index]));
-  const targets = new Map<string, { page:string; pointer:string; index:number }>();
+  const targets = new Map<string, { page:string; pointer:string; index:number; replacements?: RoleReplacement[] }>();
   const nodes: Record<string, Record<string, string>> = Object.create(null);
   const derived: { source:string; pointer:string }[] = [];
   const fragments: { page:string; node:Record<string,string>; field:string; html:string }[] = [];
@@ -91,8 +124,14 @@ export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof
         targets.set(source, { page, pointer, index });
         return record;
       });
-      const html = Array.isArray(value) ? renderBody(blocks) : value.inline;
-      verifyFragment(html, records, blocks[0]?.source ?? pointer, field === 'title');
+      const changes: RoleReplacement[][] = [];
+      const html = Array.isArray(value) ? renderBody(blocks.map(block => {
+        const result = convertInlineRoles(block.html, block.source, issues);
+        changes.push(result.replacements);
+        if (result.replacements.length) targets.get(block.source)!.replacements = result.replacements;
+        return { ...block, html:result.html };
+      })) : value.inline;
+      verifyFragment(html, records, blocks[0]?.source ?? pointer, field === 'title', changes);
       fragments.push({ node, page, field, html });
     }
   }

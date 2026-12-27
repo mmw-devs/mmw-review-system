@@ -96,7 +96,8 @@ export class Properties {
     const direct = child(r, 'rPr');
     const style = val(direct, 'rStyle') ?? this.defaults.get('character');
     const role = [p.id, style].join('/');
-    const inherited = [...this.chain(style, source), ...p.chain].map(s => child(s, 'rPr'));
+    const character = this.chain(style, source);
+    const inherited = [...character, ...p.chain].map(s => child(s, 'rPr'));
     const defaults = child(child(this.docDefaults, 'rPrDefault'), 'rPr');
     const layers = [direct, ...inherited, defaults];
     const get = (key: string) => layers.map(l => child(l, key)).find(Boolean);
@@ -130,6 +131,8 @@ export class Properties {
     const vertical = attr(get('vertAlign'));
     if (vertical === 'superscript') html = '<sup>' + html + '</sup>';
     if (vertical === 'subscript') html = '<sub>' + html + '</sub>';
+    if (!p.code && character.some(s => this.profile.codeStyles.includes(attr(s, 'styleId')!) ||
+      this.profile.codeStyles.includes(val(s, 'name') ?? ''))) html = '<code>' + html + '</code>';
     return html;
   }
 }

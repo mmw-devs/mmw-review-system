@@ -28484,8 +28484,8 @@ function date4(params) {
 
 // src/content/strategy-structure.ts
 var LEGACY_STRATEGY_SCHEMA_VERSION = "1.1.0";
-var STRATEGY_SCHEMA_VERSION = "1.3.0";
-var STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, "1.2.0", STRATEGY_SCHEMA_VERSION];
+var STRATEGY_SCHEMA_VERSION = "1.3.1";
+var STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, "1.2.0", "1.3.0", STRATEGY_SCHEMA_VERSION];
 var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
 var FONT_SIZE_UNIT = "px";
@@ -28521,6 +28521,7 @@ var BLOCK_DEFINITIONS = {
       { name: "videoLink", type: "httpUrl", required: false, label: "\u89C6\u9891\u653B\u7565" },
       { name: "docLink", type: "httpUrl", required: false, label: "\u539F\u6587\u6863" },
       { name: "introduction", type: "content", required: false, label: "\u5F15\u8A00\u548C\u653B\u7565\u987B\u77E5" },
+      { name: "home", type: "home", required: false, label: "\u72EC\u7ACB\u526F\u672C\u9996\u9875" },
       { name: "preparation", type: "content", required: false, label: "\u6218\u524D\u51C6\u5907" }
     ]
   },
@@ -28618,6 +28619,77 @@ function indexStructure(nodes) {
   for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds);
   return { parsedNodes, childrenIndex, issues };
 }
+function inspectHome(input2) {
+  const issues = [];
+  const fields = [];
+  function error62(path, message) {
+    issues.push({ path, message });
+  }
+  function object2(value, path, keys) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      error62(path, "\u987B\u4E3A\u5BF9\u8C61");
+      return;
+    }
+    for (const key of Object.keys(value)) if (!keys.includes(key)) error62(path + "/" + key, "\u672A\u77E5\u9996\u9875\u5B57\u6BB5");
+    return value;
+  }
+  function field(value, name, type) {
+    if (typeof value !== "string" || !hasVisibleText(value)) return error62(name, "\u987B\u4E3A\u975E\u7A7A\u6587\u5B57");
+    if (type === "asset" && !LOCAL_ID_RE.test(value)) error62(name, "\u8D44\u6E90 ID \u683C\u5F0F\u9519\u8BEF");
+    if (type === "httpUrl" && !isHttpUrl(value)) error62(name, "\u987B\u4E3A\u65E0\u8D26\u53F7\u5BC6\u7801\u7684 HTTP(S) \u5730\u5740");
+    if (type !== "text") fields.push({ name, type, value });
+  }
+  const home2 = object2(input2, "", ["cheatSheet", "timelineImage", "waymarks", "macros", "references", "credits"]);
+  if (home2) {
+    if (!Object.keys(home2).length) error62("", "\u9996\u9875\u81F3\u5C11\u9700\u8981\u4E00\u4E2A\u680F\u76EE");
+    for (const key of ["cheatSheet", "timelineImage"]) if (key in home2) field(home2[key], key, "content");
+    if ("waymarks" in home2) {
+      const w = object2(home2.waymarks, "waymarks", ["download", "preview", "instructions"]);
+      if (w) {
+        field(w.download, "waymarks/download", "asset");
+        field(w.preview, "waymarks/preview", "content");
+        field(w.instructions, "waymarks/instructions", "content");
+      }
+    }
+    const lists = { macros: ["name", "lines"], references: ["title", "url"], credits: ["name", "role", "avatar", "url"] };
+    for (const [key, keys] of Object.entries(lists)) {
+      if (!(key in home2)) continue;
+      const items = home2[key];
+      if (!Array.isArray(items) || !items.length) {
+        error62(key, "\u987B\u4E3A\u975E\u7A7A\u6570\u7EC4");
+        continue;
+      }
+      items.forEach((item, i) => {
+        const path = key + "/" + i;
+        const row = object2(item, path, keys);
+        if (!row) return;
+        for (const k of keys) {
+          const name = path + "/" + k;
+          const value = row[k];
+          if (k === "lines") {
+            if (!Array.isArray(value) || !value.some((line) => typeof line === "string" && hasVisibleText(line))) {
+              error62(name, "\u5B8F\u81F3\u5C11\u5305\u542B\u4E00\u884C\u6709\u6548\u6587\u5B57");
+            } else value.forEach((line, j) => {
+              if (typeof line !== "string" || /[\r\n\0]/u.test(line)) error62(name + "/" + j, "\u6BCF\u4E2A\u5143\u7D20\u53EA\u80FD\u4FDD\u5B58\u4E00\u884C\u6587\u5B57");
+            });
+          } else if (k in row || key === "references" || key === "credits" && k === "name") {
+            field(value, name, k === "avatar" ? "asset" : k === "url" ? "httpUrl" : "text");
+          }
+        }
+      });
+    }
+  }
+  return { issues, fields };
+}
+function validHomeBody(name, root) {
+  const children = (e) => (e.childNodes ?? []).filter((n) => n.nodeName !== "#text" || n.value?.trim());
+  const blocks2 = children(root);
+  if (!blocks2.length) return false;
+  if (name === "waymarks/instructions") {
+    return blocks2.every((n) => n.nodeName === "ol" && children(n).length && children(n).every((c) => c.nodeName === "li"));
+  }
+  return blocks2.every((n) => n.nodeName === "figure" && ["img", "img,figcaption"].includes(children(n).map((c) => c.nodeName).join(",")));
+}
 
 // src/content/strategy-schema.ts
 var localId = external_exports.string().regex(LOCAL_ID_RE);
@@ -28648,7 +28720,12 @@ var body = external_exports.string().refine((html) => {
   return image || hasVisibleText(text);
 }, "\u6B63\u6587\u987B\u6709\u5B9E\u8D28\u6587\u5B57\u6216\u56FE\u7247");
 var httpLink = external_exports.string().refine(isHttpUrl, "\u94FE\u63A5\u987B\u4E3A\u65E0\u8D26\u53F7\u5BC6\u7801\u7684 HTTP(S) \u5730\u5740");
-var fieldSchemas = { text: nonBlank, string: external_exports.string(), title, content: body, asset: localId, httpUrl: httpLink };
+var home = external_exports.custom().superRefine((value, ctx) => {
+  for (const { path, message } of inspectHome(value).issues) {
+    ctx.addIssue({ code: "custom", message, path: path.split("/").filter(Boolean) });
+  }
+});
+var fieldSchemas = { home, text: nonBlank, string: external_exports.string(), title, content: body, asset: localId, httpUrl: httpLink };
 function makeNodeSchema(kind) {
   const fields = BLOCK_DEFINITIONS[kind].fields;
   const shape = {};
@@ -28721,6 +28798,12 @@ var strategySchema = external_exports.strictObject({
   }),
   assets,
   nodes: nodesSchema
+}).superRefine((strategy, ctx) => {
+  for (const [id, node2] of Object.entries(strategy.nodes)) {
+    if ("home" in node2 && strategy.schema_version !== "1.3.1") {
+      ctx.addIssue({ code: "custom", message: "\u72EC\u7ACB\u9996\u9875\u9700\u8981 1.3.1", path: ["nodes", id, "home"] });
+    }
+  }
 });
 
 // node_modules/@mmw-devs/xivstrat-reference/dist/kinds.js
@@ -31242,7 +31325,11 @@ function collectHtmlIssues(strategy, warn) {
     pages.set(page, anchors);
     if (anchors.has(id)) report("E_ANCHOR_DUPLICATE", `HTML \u951A\u70B9\u4E0E\u5185\u5BB9\u5757 ID \`${id}\` \u51B2\u7A81\u3002`, `/nodes/${id}`);
     anchors.add(id);
-    for (const { name: field, type } of blockDefinition(kind).fields) {
+    const fields = blockDefinition(kind).fields.map(({ name, type }) => ({ name, type, value: Reflect.get(node2, name) }));
+    if ("home" in node2) {
+      for (const field of inspectHome(node2.home).fields) fields.push({ ...field, name: "home/" + field.name });
+    }
+    for (const { name: field, type, value: html } of fields) {
       let validateText2 = function(text) {
         parseInlineText(
           text,
@@ -31252,7 +31339,6 @@ function collectHtmlIssues(strategy, warn) {
         );
       };
       var validateText = validateText2;
-      const html = Reflect.get(node2, field);
       if (typeof html !== "string") continue;
       const source = "/nodes/" + id + "/" + field;
       if (type === "asset") image(html, source);
@@ -31260,8 +31346,11 @@ function collectHtmlIssues(strategy, warn) {
       const policy = (message) => report("E_HTML_POLICY", message, source);
       const malformed = (message = "HTML \u7ED3\u6784\u4E0D\u5B8C\u6574\u6216\u88AB\u6D4F\u89C8\u5668\u81EA\u52A8\u4FEE\u590D\uFF0C\u8BF7\u68C0\u67E5\u539F\u6587\u5D4C\u5957\u3002") => report("E_HTML_STRUCTURE", message, source);
       const checkInline = type === "content" && strategy.schema_version !== LEGACY_STRATEGY_SCHEMA_VERSION;
-      const tableLayout = type === "content" && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
+      const tableLayout = type === "content" && ["1.3.0", "1.3.1"].includes(strategy.schema_version);
       try {
+        if (field.startsWith("home/") && !validHomeBody(field.slice(5), parseFragment(html))) {
+          policy("\u9996\u9875\u56FE\u7247\u987B\u7528 figure \u5305\u88F9\u5355\u5F20\u56FE\u7247\uFF0C\u6807\u70B9\u6B65\u9AA4\u987B\u7528\u6709\u5E8F\u5217\u8868\u3002");
+        }
         const root = checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === "title" || !blocks.has(tagName))) {
             policy(type === "title" ? `\u6807\u9898\u53EA\u5141\u8BB8\u884C\u5185\u6807\u7B7E\uFF0C\u53D1\u73B0 \`<${tagName}>\`\u3002` : `\u6B63\u6587\u4E0D\u5141\u8BB8\u4F7F\u7528 \`<${tagName}>\` \u6807\u7B7E\u3002`);
@@ -31291,7 +31380,7 @@ function collectHtmlIssues(strategy, warn) {
               for (const cls of value.split(/[ \t\r\n\f]+/u)) {
                 if (!cls) continue;
                 if (!tableLayout && TABLE_STYLE_CLASSES.some((name2) => name2 === cls)) {
-                  policy(`\u6837\u5F0F\u7C7B \`${cls}\` \u53EA\u80FD\u7528\u4E8E 1.3.0 \u653B\u7565\u6B63\u6587\u3002`);
+                  policy(`\u6837\u5F0F\u7C7B \`${cls}\` \u53EA\u80FD\u7528\u4E8E 1.3.0 \u53CA\u4EE5\u4E0A\u653B\u7565\u6B63\u6587\u3002`);
                   continue;
                 }
                 if (cls === "guide-note") hasNoteStyle = true;

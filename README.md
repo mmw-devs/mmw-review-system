@@ -14,7 +14,7 @@ MMW 攻略组使用这个仓库把飞书导出的 Word 攻略转换为 JSON，�
 
 仓库已实现分支与看板治理、投稿资格检查、内容 PR 审核门禁、内容 PR 的 JSON 规范校验和 Word 转 JSON。内容 PR 可以经 mmw-tools 插件由机器人以飞书成员身份提交，审核结果写入 PR 并由 `review-gate` 检查；`content-json-validation` 会在 PR 评论中列出 JSON、样式类和资源文件的不合规位置与原因，供提交代理修正格式。转换器支持单篇和分卷，当前优先使用分卷，生成待审核的 JSON、图片和问题清单，可通过[本地转换](#本地转换-word-攻略)运行。正文 CSS 由独立攻略站的样式库维护，审核系统不生成 CSS 文件。
 
-内容校验接受 `1.1.0`、`1.2.0` 和 `1.3.0`。`1.3.0` 增加[正文表格排版](docs/strategy-json-format.md#48-表格排版)规则。Word 转换器输出 `1.3.0`，在正文中将能识别的[职能缩写](docs/document-to-json-parsing-rules.md#职能缩写)转换为[攻略标记](docs/strategy-json-format.md#47-攻略特化语法)。作者可以继续在 Word 中写 `MT`、`H1`、`D3`，无需手写标记。
+内容校验接受 `1.1.0`、`1.2.0`、`1.3.0` 和 `1.3.1`。新版支持[独立首页和逐行宏](docs/strategy-json-format.md#71-独立副本首页)。`1.3.0` 增加[正文表格排版](docs/strategy-json-format.md#48-表格排版)规则。Word 转换器输出 `1.3.1`，在正文中将能识别的[职能缩写](docs/document-to-json-parsing-rules.md#职能缩写)转换为[攻略标记](docs/strategy-json-format.md#47-攻略特化语法)。作者可以继续在 Word 中写 `MT`、`H1`、`D3`，无需手写标记。
 
 目标流程中，作者在本地完成转换，只提交由 `strategy.json` 和 `assets/` 组成的内容目录；`conversion.json` 是转换清单，不随内容提交。攻略 JSON 使用样式类和令牌引用正文样式，具体 CSS 由攻略站样式库在页面构建时生成。免安装本地工具尚未实现，Word 原稿不提交到内容分支。站点渲染和发布由独立攻略站负责。
 
@@ -110,7 +110,7 @@ npm run convert:word -- --volumes guide --metadata submission.json --config conf
 
 - [系统设计](docs/system-design.md)说明转换、人工审核与攻略站发布的职责。
 - [文档解析规则](docs/document-to-json-parsing-rules.md)说明 Word 标题、正文和图片如何归入攻略。
-- [攻略 JSON 规范](docs/strategy-json-format.md)定义字段和引用规则，可参照 [1.3.0 完整示例](docs/examples/strategy.v1.3.json)阅读。已有内容升级时请先核对[结构和引用的迁移要求](docs/strategy-structure.md#版本与升级)。
+- [攻略 JSON 规范](docs/strategy-json-format.md)定义字段和引用规则，可参照 [1.3.1 完整示例](docs/examples/strategy.v1.3.1.json)阅读。已有内容升级时请先核对[结构和引用的迁移要求](docs/strategy-structure.md#版本与升级)。
 - [Issue、PR 与审核规范](docs/board-card-spec.md)：分支、路径、团队、标题、描述、Issue 必填项、审核与合并、看板字段与状态
 - [投稿资格检查与分支清理的实现说明](docs/branch-permissions.md)：检查怎么运行、凭证、竞态边界、CI 与 GitHub 的职责
 - [内容 PR 的 JSON 规范校验](docs/content-json-validation.md)：校验范围、评论与提交状态、提交代理如何按报告修正格式

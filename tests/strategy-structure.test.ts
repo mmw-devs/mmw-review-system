@@ -4,7 +4,7 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import example from '../docs/examples/strategy.v1.3.json';
+import example from '../docs/examples/strategy.v1.3.1.json';
 import { strategySchema } from '../src/content/strategy-schema';
 import {
   blockDefinition, STRUCTURAL_KINDS, TOP_LEVEL_FIELDS, STRATEGY_SCHEMA_VERSION,
@@ -94,4 +94,16 @@ test('逐一核对模板、字段必填性、枚举、空白简称和顶层版�
       if (field.type === 'text') assert.equal(accepts({ ...node, [field.name]: '　\u200b' }), false);
     }
   }
+});
+
+test('首页只允许 1.3.1，逐行宏不接受旧字段、内嵌换行和全空内容', () => {
+  const valid = (home: unknown, schema_version = '1.3.1') => strategySchema.safeParse({
+    ...example, schema_version, nodes:{ ...example.nodes, demo:{ ...example.nodes.demo, home } },
+  }).success;
+  assert.ok(valid(example.nodes.demo.home));
+  assert.ok(!valid(example.nodes.demo.home, '1.3.0'));
+  for (const lines of [[], [''], ['a\nb'], ['a\rb'], [1], 'a']) assert.ok(!valid({ macros:[{ lines }] }));
+  for (const home of [{}, { macros:[{ text:'a' }] }, { credits:[{ name:'A', url:'javascript:bad' }] },
+    { references:[] }, { waymarks:{ preview:'x' } }, { unknown:true }]) assert.ok(!valid(home));
+  assert.ok(valid({ macros:[{lines:Array(16).fill('/p test')}] }));
 });

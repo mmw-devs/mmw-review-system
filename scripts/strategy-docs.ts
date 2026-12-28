@@ -7,7 +7,7 @@ import {
 
 const code = (value: string) => '`' + value + '`';
 const types = {
-  text: '非空白字符串', string: '字符串', title: '含文字的 HTML 标题',
+  home: '[首页对象](#71-独立副本首页)，仅 1.3.1', text: '非空白字符串', string: '字符串', title: '含文字的 HTML 标题',
   content: '含文字或图片的 HTML 正文', asset: '`assets` 中的资源 ID', httpUrl: '无账号密码的 HTTP(S) 链接',
 };
 function describe(field: FieldDefinition) {

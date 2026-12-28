@@ -24,7 +24,7 @@ test('Word 正文按完整职能词转换，标题、人数和原有花括号保
   const { strategy, manifest } = await convert(makeDocx(p('MT {T} 攻略') + p('随机1T、1H、1D') +
     p('战前准备', 1) + p('MT ST H1 H2 D1 D2 D3 D4') + p('P1', 1) + p('T 机制', 2) +
     p('解法1 MT', 3) + p('H2 站位', 4) + p('由T接死刑，H治疗，由 D 引导。') + p('{role:tank} {MT} {{D3}}')));
-  assert.equal(strategy.schema_version, '1.3.0');
+  assert.equal(strategy.schema_version, '1.3.1');
   assert.deepEqual(strategy.nodes.demo, {
     name: '测试副本', title: 'MT {T} 攻略', introduction: '<p>随机1{role:tank}、1{role:healer}、1{role:dps}</p>',
     preparation: '<h1>战前准备</h1><p>{role:tank:MT} {role:tank:ST} {role:healer:H1} {role:healer:H2} ' +

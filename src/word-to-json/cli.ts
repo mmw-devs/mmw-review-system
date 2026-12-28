@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { convertWord, json, type ConversionResult } from './convert';
 import { MAX_DOCX_BYTES } from './docx-package';
 import { ConversionError, diagnostic, digest, profileSchema, type Issue } from './model';
+import { homeAttachments } from './home';
 import { submissionSchema } from '../content/strategy-schema';
 import { orderVolumes } from './submission';
 
@@ -154,8 +155,12 @@ async function main() {
   if (!submission.success) throw new ConversionError('E_SUBMISSION', '投稿信息须包含 duty、name 及规范允许的可选字段。');
   const files = new Map<string, Uint8Array>();
   const banner = submission.data.banner;
-  if (banner && config && Object.hasOwn(attachments, banner)) {
-    files.set(banner, await limited(resolve(dirname(config), attachments[banner]!), 64 * 1024 * 1024));
+  const names = homeAttachments(submission.data.home);
+  if (banner) names.add(banner);
+  for (const name of names) {
+    if (config && Object.hasOwn(attachments, name)) {
+      files.set(name, await limited(resolve(dirname(config), attachments[name]!), 64 * 1024 * 1024));
+    }
   }
   const result = await convertWord({ ...await readDocuments(input, volumes), submission:submission.data,
     attachments:files, profile });

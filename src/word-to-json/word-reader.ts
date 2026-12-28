@@ -186,7 +186,7 @@ export function readWord(doc: Docx, profile: Profile, styles: Styles, resources:
       + (format.classes.length ? ' class="' + format.classes.join(' ') + '"' : '');
     let html = '<' + tag + attrs + '>' + (format.code ? '<code>' + inline + '</code>' : inline) + '</' + tag + '>';
     if (format.quote) html = '<blockquote>' + html + '</blockquote>';
-    return { kind:'paragraph', source, text, level, list, inline, html, isTitle:format.title,
+    return { kind:'paragraph', macro:format.macro && format.code, source, text, level, list, inline, html, isTitle:format.title,
       hasImage:current.images.length > before };
   }
 

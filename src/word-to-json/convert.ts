@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { strategySchema, submissionSchema, type Strategy } from '../content/strategy-schema';
+import { importHome } from './home';
 import { STRATEGY_SCHEMA_VERSION } from '../content/strategy-structure';
 import { guideStyles, styleRevision } from '../content/style-contract';
 import { readDocx, MAX_DOCX_BYTES, MAX_EXPANDED_BYTES } from './docx-package';
@@ -124,7 +125,7 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
     if (!metadata.success) throw new ConversionError('E_SUBMISSION', '请核对投稿元信息中的副本短 ID、名称及可选字段。');
     const profile = profileSchema.safeParse(request.profile === undefined ? {} : request.profile);
     if (!profile.success) throw new ConversionError('E_PROFILE', '转换配置格式无效。');
-    const { duty, banner, ...details } = metadata.data;
+    const { duty, banner, home, ...details } = structuredClone(metadata.data);
     const styles = new Styles();
     const resources = new Resources(issues);
     const cover = banner ? request.attachments?.get(banner) : undefined;
@@ -133,6 +134,7 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
     const inputs: Record<string,string> = {};
     let word: ReturnType<typeof readWord>;
     try {
+      if (home) importHome(home, request.attachments, resources, inputs);
       word = await readInputs(request, profile.data, styles, resources, issues, inputs);
     } finally {
       resources.reportDuplicates();
@@ -141,7 +143,9 @@ export async function convertWord(request: ConversionRequest): Promise<Conversio
     if (issues.some(i => i.severity === 'error')) return failure();
 
     const mapping = assemble(plan, word, profile.data, issues);
-    Object.assign(mapping.nodes[duty]!, details, coverId ? { banner:coverId } : {});
+    const front = home ?? {};
+    if (mapping.macros.length) front.macros = [...mapping.macros, ...front.macros ?? []];
+    Object.assign(mapping.nodes[duty]!, details, Object.keys(front).length ? { home:front } : {}, coverId ? { banner:coverId } : {});
     const files = [...resources.items.values()];
     const result = strategySchema.safeParse({
       schema_version:STRATEGY_SCHEMA_VERSION, tokens:styles.tokens, nodes:mapping.nodes,

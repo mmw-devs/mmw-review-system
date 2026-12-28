@@ -1,6 +1,6 @@
 export declare const LEGACY_STRATEGY_SCHEMA_VERSION = "1.1.0";
-export declare const STRATEGY_SCHEMA_VERSION = "1.3.0";
-export declare const STRATEGY_SCHEMA_VERSIONS: readonly ["1.1.0", "1.2.0", "1.3.0"];
+export declare const STRATEGY_SCHEMA_VERSION = "1.3.1";
+export declare const STRATEGY_SCHEMA_VERSIONS: readonly ["1.1.0", "1.2.0", "1.3.0", "1.3.1"];
 export declare const LOCAL_ID_RE: RegExp;
 export declare const ASSET_PATH_RE: RegExp;
 export declare const FONT_SIZE_UNIT = "px";
@@ -14,7 +14,7 @@ export type FieldDefinition = {
     required: boolean;
     label: string;
 } & ({
-    type: 'text' | 'string' | 'title' | 'content' | 'asset' | 'httpUrl';
+    type: 'text' | 'string' | 'title' | 'content' | 'asset' | 'httpUrl' | 'home';
 } | {
     type: 'enum';
     values: readonly [string, ...string[]];
@@ -71,6 +71,11 @@ export declare const BLOCK_DEFINITIONS: {
             readonly type: "content";
             readonly required: false;
             readonly label: "引言和攻略须知";
+        }, {
+            readonly name: "home";
+            readonly type: "home";
+            readonly required: false;
+            readonly label: "独立副本首页";
         }, {
             readonly name: "preparation";
             readonly type: "content";
@@ -179,3 +184,45 @@ export declare function indexStructure(nodes: Readonly<Record<string, unknown>>)
         message: string;
     }[];
 };
+export interface DutyHome {
+    cheatSheet?: string;
+    timelineImage?: string;
+    waymarks?: {
+        download: string;
+        preview: string;
+        instructions: string;
+    };
+    macros?: {
+        name?: string;
+        lines: string[];
+    }[];
+    references?: {
+        title: string;
+        url: string;
+    }[];
+    credits?: {
+        name: string;
+        role?: string;
+        avatar?: string;
+        url?: string;
+    }[];
+}
+export type HomeField = {
+    name: string;
+    type: 'asset' | 'content' | 'httpUrl';
+    value: string;
+};
+export declare function inspectHome(input: unknown): {
+    issues: {
+        path: string;
+        message: string;
+    }[];
+    fields: HomeField[];
+};
+type HomeElement = {
+    nodeName: string;
+    value?: string;
+    childNodes?: readonly HomeElement[];
+};
+export declare function validHomeBody(name: string, root: HomeElement): boolean;
+export {};

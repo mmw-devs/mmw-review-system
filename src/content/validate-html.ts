@@ -171,6 +171,7 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
                   continue;
                 }
                 if (cls === 'guide-note') hasNoteStyle = true;
+                if (cls === 'guide-space-before' && tagName !== 'p') policy('guide-space-before 只能用于 <p>。');
                 style(cls, source);
               }
             } else if (name === 'id') {

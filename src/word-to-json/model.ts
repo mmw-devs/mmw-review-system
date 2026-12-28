@@ -29,6 +29,7 @@ export interface Block {
   level?: number;
   text: string;
   isTitle?: boolean;
+  macro?: boolean;
   hasImage?: boolean;
   html: string;
   inline: string;

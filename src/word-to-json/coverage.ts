@@ -91,6 +91,7 @@ export function verifyFragment(html: string, records: Inventory[], source: strin
 }
 
 export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof readWord>, profile: Profile, issues: Issue[]) {
+  const macros: { lines: string[] }[] = [];
   const positions = new Map(word.blocks.map((b, index) => [b.source, index]));
   const targets = new Map<string, { page:string; pointer:string; index:number; replacements?: RoleReplacement[] }>();
   const nodes: Record<string, Record<string, string>> = Object.create(null);
@@ -114,7 +115,22 @@ export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof
         node[field] = escapeHtml(value);
         continue;
       }
-      const blocks: Block[] = Array.isArray(value) ? value : [value];
+      let blocks: Block[] = Array.isArray(value) ? value : [value];
+      if (field === 'introduction' || field === 'preparation') {
+        blocks = blocks.filter(block => {
+          if (!block.macro || block.list || block.hasImage || /<(?:a|img)\b|\bid=/u.test(block.html)) return true;
+          const record = word.inventory.get(block.source);
+          if (!record || targets.has(block.source) || record.text !== block.text || record.images.length || record.links.length) loss(block.source);
+          const lines = block.text.split('\n');
+          if (lines.at(-1) === '') lines.pop();
+          if (!block.text.trim()) return true;
+          const target = '/nodes/' + id + '/home/macros/' + macros.length + '/lines';
+          targets.set(block.source, { page, pointer: target, index: 0 });
+          macros.push({ lines });
+          return false;
+        });
+        if (!blocks.length) continue;
+      }
       let previous = -1;
       const records = blocks.map(({ source }, index) => {
         const pos = positions.get(source);
@@ -155,5 +171,5 @@ export function assemble(plan: Record<string, PlanNode>, word: ReturnType<typeof
     const { merged } = word.inventory.get(source)!;
     return { source, ...targets.get(source)!, ...(merged.length ? { merged } : {}) };
   });
-  return { nodes, sources, derived };
+  return { nodes, sources, derived, macros };
 }

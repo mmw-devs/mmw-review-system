@@ -47,12 +47,13 @@ test('真实压缩包转换到严格四字段 JSON，保留无标题引言、局
     rel('styles','styles.xml') + rel('hyperlink','https://example.org/a?x=1&amp;y=2','TargetMode="External"'));
   const result = await good(doc);
   const { nodes } = result.strategy;
-  assert.equal(result.strategy.schema_version, '1.3.0');
+  assert.equal(result.strategy.schema_version, '1.3.1');
   assert.deepEqual(Object.keys(result.strategy), ['schema_version','tokens','assets','nodes']);
   assert.deepEqual(nodes.demo, {
     name:submission.name, title:'测试攻略',
     introduction:'<p>A &amp; &lt;B&gt;</p><h1>攻略须知</h1><p><a href="https://example.org/a?x=1&amp;y=2">P2</a></p>',
-    preparation:'<h1>战前准备</h1><pre><code> /p  \t\n\n末尾 </code></pre>',
+    preparation:'<h1>战前准备</h1>',
+    home:{ macros:[{ lines:[' /p  \t', '', '末尾 '] }] },
   });
   assert.deepEqual(nodes['demo-p1-m01-pr01'], {
     content:'<aside class="guide-note"><table><tbody><tr><td><p>·防护职能注意·</p><p>不能分摊</p></td></tr></tbody></table></aside>',
@@ -330,4 +331,23 @@ test('CLI 交付完整包，既有目录、产物篡改与输入异常不覆盖�
   writeFileSync(doc, 'bad!');
   assert.equal(call(out + '-fail').status, 1);
   assert.equal(existsSync(out + '-fail'), false);
+});
+
+test('首页附件按 ID 导入，图像去重、标点原样保留，缺失时阻止交付', async () => {
+  const doc = makeDocx(title + phase + p('火环', 2) + p('集合'));
+  const home = {
+    waymarks:{ download:'marks', preview:'<figure><img data-asset="map" alt="预览"></figure>', instructions:'<ol><li>核对 {waymark:A}</li></ol>' },
+    credits:[{name:'制图', avatar:'map'}], macros:[{lines:['/p {D3}', '', '/e    T']}],
+  };
+  const meta = { ...submission, home };
+  const result = await good(doc, {submission:meta, attachments:new Map([['map',png],['marks',Buffer.from('123')]])});
+  assert.equal(result.resources.length, 2);
+  const node = result.strategy.nodes.demo!;
+  assert.ok('home' in node && node.home);
+  assert.deepEqual(node.home.macros, home.macros);
+  assert.ok(node.home.waymarks!.preview.includes(node.home.credits![0]!.avatar!));
+  assert.equal(Buffer.from(result.resources.find(r => r.id === node.home!.waymarks!.download)!.bytes).toString(), '123');
+  const missing = await convertWord({document:doc, submission:meta, profile});
+  assert.equal(missing.status, 'failed');
+  assert.equal(missing.issues[0]?.code, 'E_HOME_ATTACHMENT');
 });

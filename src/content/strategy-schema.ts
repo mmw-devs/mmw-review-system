@@ -3,7 +3,7 @@ import { z } from 'zod';
 import {
   ASSET_PATH_RE, BLOCK_DEFINITIONS, COLOR_RE, FONT_SIZE_UNIT, LOCAL_ID_RE, RECOMMEND_SOLUTION_MARKERS,
   STRATEGY_SCHEMA_VERSIONS, STRUCTURAL_KINDS, hasVisibleText, indexStructure, isHttpUrl, parseStructuralId,
-  type FieldDefinition, type NodeKind,
+  inspectHome, type DutyHome, type FieldDefinition, type NodeKind,
 } from './strategy-structure';
 
 const localId = z.string().regex(LOCAL_ID_RE);
@@ -39,9 +39,14 @@ const body = z.string().refine(html => {
 }, '正文须有实质文字或图片');
 
 const httpLink = z.string().refine(isHttpUrl, '链接须为无账号密码的 HTTP(S) 地址');
-const fieldSchemas = { text: nonBlank, string: z.string(), title, content: body, asset: localId, httpUrl: httpLink };
+const home = z.custom<DutyHome>().superRefine((value, ctx) => {
+  for (const { path, message } of inspectHome(value).issues) {
+    ctx.addIssue({ code: 'custom', message, path: path.split('/').filter(Boolean) });
+  }
+});
+const fieldSchemas = { home, text: nonBlank, string: z.string(), title, content: body, asset: localId, httpUrl: httpLink };
 
-type FieldValue<F> = F extends { values: readonly (infer V)[] } ? V : string;
+type FieldValue<F> = F extends { type: 'home' } ? DutyHome : F extends { values: readonly (infer V)[] } ? V : string;
 type Shape<Fields extends readonly FieldDefinition[]> = {
   [F in Fields[number] as F['name']]: F['required'] extends true
     ? z.ZodType<FieldValue<F>> : z.ZodOptional<z.ZodType<FieldValue<F>>>;
@@ -131,5 +136,11 @@ export const strategySchema = z.strictObject({
   }),
   assets,
   nodes: nodesSchema,
+}).superRefine((strategy, ctx) => {
+  for (const [id, node] of Object.entries(strategy.nodes)) {
+    if ('home' in node && strategy.schema_version !== '1.3.1') {
+      ctx.addIssue({ code:'custom', message:'独立首页需要 1.3.1', path:['nodes', id, 'home'] });
+    }
+  }
 });
 export type Strategy = z.infer<typeof strategySchema>;

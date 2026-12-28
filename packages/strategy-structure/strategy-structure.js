@@ -1,7 +1,7 @@
 // 独立发布给攻略站。这里的约束只描述攻略数据，不依赖转换器、校验库或页面组件。
 export const LEGACY_STRATEGY_SCHEMA_VERSION = '1.1.0';
-export const STRATEGY_SCHEMA_VERSION = '1.3.0';
-export const STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, '1.2.0', STRATEGY_SCHEMA_VERSION];
+export const STRATEGY_SCHEMA_VERSION = '1.3.1';
+export const STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, '1.2.0', '1.3.0', STRATEGY_SCHEMA_VERSION];
 export const LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
 export const ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
 export const FONT_SIZE_UNIT = 'px';
@@ -37,6 +37,7 @@ export const BLOCK_DEFINITIONS = {
             { name: 'videoLink', type: 'httpUrl', required: false, label: '视频攻略' },
             { name: 'docLink', type: 'httpUrl', required: false, label: '原文档' },
             { name: 'introduction', type: 'content', required: false, label: '引言和攻略须知' },
+            { name: 'home', type: 'home', required: false, label: '独立副本首页' },
             { name: 'preparation', type: 'content', required: false, label: '战前准备' },
         ],
     },
@@ -143,4 +144,89 @@ export function indexStructure(nodes) {
     for (const siblings of childrenIndex.values())
         siblings.sort(compareStructuralIds);
     return { parsedNodes, childrenIndex, issues };
+}
+export function inspectHome(input) {
+    const issues = [];
+    const fields = [];
+    function error(path, message) { issues.push({ path, message }); }
+    function object(value, path, keys) {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) {
+            error(path, '须为对象');
+            return;
+        }
+        for (const key of Object.keys(value))
+            if (!keys.includes(key))
+                error(path + '/' + key, '未知首页字段');
+        return value;
+    }
+    function field(value, name, type) {
+        if (typeof value !== 'string' || !hasVisibleText(value))
+            return error(name, '须为非空文字');
+        if (type === 'asset' && !LOCAL_ID_RE.test(value))
+            error(name, '资源 ID 格式错误');
+        if (type === 'httpUrl' && !isHttpUrl(value))
+            error(name, '须为无账号密码的 HTTP(S) 地址');
+        if (type !== 'text')
+            fields.push({ name, type, value });
+    }
+    const home = object(input, '', ['cheatSheet', 'timelineImage', 'waymarks', 'macros', 'references', 'credits']);
+    if (home) {
+        if (!Object.keys(home).length)
+            error('', '首页至少需要一个栏目');
+        for (const key of ['cheatSheet', 'timelineImage'])
+            if (key in home)
+                field(home[key], key, 'content');
+        if ('waymarks' in home) {
+            const w = object(home.waymarks, 'waymarks', ['download', 'preview', 'instructions']);
+            if (w) {
+                field(w.download, 'waymarks/download', 'asset');
+                field(w.preview, 'waymarks/preview', 'content');
+                field(w.instructions, 'waymarks/instructions', 'content');
+            }
+        }
+        const lists = { macros: ['name', 'lines'], references: ['title', 'url'], credits: ['name', 'role', 'avatar', 'url'] };
+        for (const [key, keys] of Object.entries(lists)) {
+            if (!(key in home))
+                continue;
+            const items = home[key];
+            if (!Array.isArray(items) || !items.length) {
+                error(key, '须为非空数组');
+                continue;
+            }
+            items.forEach((item, i) => {
+                const path = key + '/' + i;
+                const row = object(item, path, keys);
+                if (!row)
+                    return;
+                for (const k of keys) {
+                    const name = path + '/' + k;
+                    const value = row[k];
+                    if (k === 'lines') {
+                        if (!Array.isArray(value) || !value.some(line => typeof line === 'string' && hasVisibleText(line))) {
+                            error(name, '宏至少包含一行有效文字');
+                        }
+                        else
+                            value.forEach((line, j) => {
+                                if (typeof line !== 'string' || /[\r\n\0]/u.test(line))
+                                    error(name + '/' + j, '每个元素只能保存一行文字');
+                            });
+                    }
+                    else if (k in row || key === 'references' || (key === 'credits' && k === 'name')) {
+                        field(value, name, k === 'avatar' ? 'asset' : k === 'url' ? 'httpUrl' : 'text');
+                    }
+                }
+            });
+        }
+    }
+    return { issues, fields };
+}
+export function validHomeBody(name, root) {
+    const children = (e) => (e.childNodes ?? []).filter(n => n.nodeName !== '#text' || n.value?.trim());
+    const blocks = children(root);
+    if (!blocks.length)
+        return false;
+    if (name === 'waymarks/instructions') {
+        return blocks.every(n => n.nodeName === 'ol' && children(n).length && children(n).every(c => c.nodeName === 'li'));
+    }
+    return blocks.every(n => n.nodeName === 'figure' && ['img', 'img,figcaption'].includes(children(n).map(c => c.nodeName).join(',')));
 }

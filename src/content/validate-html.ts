@@ -2,7 +2,7 @@ import { parseFragment, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { getAsset } from '@mmw-devs/xivstrat-reference';
 import { parseInlineText } from './inline-syntax';
 import type { Strategy } from './strategy-schema';
-import { blockDefinition, isHttpUrl, LEGACY_STRATEGY_SCHEMA_VERSION, LOCAL_ID_RE, parseStructuralId, STRATEGY_SCHEMA_VERSION } from './strategy-structure';
+import { blockDefinition, isHttpUrl, LEGACY_STRATEGY_SCHEMA_VERSION, LOCAL_ID_RE, parseStructuralId, inspectHome, validHomeBody } from './strategy-structure';
 import { TABLE_STYLE_CLASSES, validateTableLayout } from './table-layout';
 import { isGuideStyleClass, parseGuideTokenClass } from './style-contract';
 
@@ -110,8 +110,11 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
     pages.set(page, anchors);
     if (anchors.has(id)) report('E_ANCHOR_DUPLICATE', `HTML 锚点与内容块 ID \`${id}\` 冲突。`, `/nodes/${id}`);
     anchors.add(id);
-    for (const { name: field, type } of blockDefinition(kind).fields) {
-      const html: unknown = Reflect.get(node, field);
+    const fields = blockDefinition(kind).fields.map(({ name, type }) => ({ name, type, value: Reflect.get(node, name) }));
+    if ('home' in node) {
+      for (const field of inspectHome(node.home).fields) fields.push({ ...field, name: 'home/' + field.name });
+    }
+    for (const { name: field, type, value: html } of fields) {
       if (typeof html !== 'string') continue;
       const source = '/nodes/' + id + '/' + field;
       if (type === 'asset') image(html, source);
@@ -120,13 +123,16 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
       const malformed = (message = 'HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。') =>
         report('E_HTML_STRUCTURE', message, source);
       const checkInline = type === 'content' && strategy.schema_version !== LEGACY_STRATEGY_SCHEMA_VERSION;
-      const tableLayout = type === 'content' && strategy.schema_version === STRATEGY_SCHEMA_VERSION;
+      const tableLayout = type === 'content' && ['1.3.0', '1.3.1'].includes(strategy.schema_version);
       function validateText(text: string) {
         parseInlineText(text, getAsset,
           message => warn?.({ code: 'W_INLINE_PLACEHOLDER', message, source }),
           error => report('E_INLINE_SYNTAX', error.message, source));
       }
       try {
+        if (field.startsWith('home/') && !validHomeBody(field.slice(5), parseFragment(html))) {
+          policy('首页图片须用 figure 包裹单张图片，标点步骤须用有序列表。');
+        }
         const root = checkTree(html, ({ tagName, attrs, childNodes, parentNode }, inNote) => {
           if (!inline.has(tagName) && (type === 'title' || !blocks.has(tagName))) {
             policy(type === 'title'
@@ -161,7 +167,7 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
               for (const cls of value.split(/[ \t\r\n\f]+/u)) {
                 if (!cls) continue;
                 if (!tableLayout && TABLE_STYLE_CLASSES.some(name => name === cls)) {
-                  policy(`样式类 \`${cls}\` 只能用于 1.3.0 攻略正文。`);
+                  policy(`样式类 \`${cls}\` 只能用于 1.3.0 及以上攻略正文。`);
                   continue;
                 }
                 if (cls === 'guide-note') hasNoteStyle = true;

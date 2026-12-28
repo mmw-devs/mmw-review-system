@@ -68,6 +68,7 @@ export class Properties {
     return {
       id, chain, classes, num: find('numPr'), level: level === 10 ? undefined : level,
       title: labels.some(s => /^(?:title|标题)$/i.test(s)),
+      macro: labels.some(s => s === 'Macro' || s === '宏'),
       code: labels.some(s => this.profile.codeStyles.includes(s)),
       quote: labels.some(s => /^(?:quote|引用)$/i.test(s)),
     };

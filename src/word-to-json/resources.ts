@@ -7,8 +7,8 @@ export interface Resource {
   bytes: Uint8Array;
   sha256: string;
   mime: string;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   sources: string[];
 }
 
@@ -18,6 +18,14 @@ export class Resources {
   private imageNumber = 0;
   constructor(private readonly issues: Issue[]) {}
 
+  addDownload(bytes: Uint8Array, source: string) {
+    if (!bytes.length || bytes.length > 64 * 1024 * 1024) throw new ConversionError('E_DOWNLOAD', '标点文件为空或超过 64 MiB。', source);
+    const sha256 = digest(bytes);
+    const id = 'waymarks-' + sha256.slice(0, 32);
+    this.items.set(id, { id, bytes, sha256, mime:'application/octet-stream', path:'assets/' + sha256 + '.bin', sources:[source] });
+    return id;
+  }
+
   // 图号只统计正文，包含表格和重复位置。封面单列，不能挤占正文图号。
   add(bytes: Uint8Array, source: string, mime?: string, origin?: { part:string; section:string }): string {
     if (bytes.length > 64 * 1024 * 1024) throw new ConversionError('E_IMAGE_SIZE', '单张图片超过 64 MiB。', source);
@@ -26,7 +34,7 @@ export class Resources {
     const cell = /\/tr\[(\d+)\]\/tc\[(\d+)\]/.exec(source);
     const where = cell ? '第' + cell[1] + '行第' + cell[2] + '格' : '';
     const number = origin ? ++this.imageNumber : 0;
-    const label = origin ? '第' + number + '图（' + origin.part + '） ' + origin.section + where : '封面';
+    const label = origin ? '第' + number + '图（' + origin.part + '） ' + origin.section + where : source === 'banner' ? '封面' : source;
     const location = { number, label };
     const existing = this.items.get(id);
     if (existing) {

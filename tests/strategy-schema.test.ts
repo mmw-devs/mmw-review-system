@@ -133,6 +133,7 @@ function validate(content: string, title = 'P1') {
 test('HTML 解析支持实体、嵌套列表、合并表格、宏、深层标题与图注', () => {
   validate([
     '<h6 data-heading-level="8">步骤</h6>',
+    '<p class="guide-space-before">下一组说明</p>',
     '<aside class="guide-note"><p class="guide-color-fire guide-font-size-large">A &amp; B<br>注意</p></aside>',
     '<ol start="2"><li>一<ul><li>二</li></ul></li></ol>',
     '<table><tbody><tr><th colspan="2">表头</th></tr><tr><td>A</td><td>B</td></tr></tbody></table>',
@@ -153,6 +154,7 @@ test('HTML 解析拒绝浏览器自动修复、越界属性、未知样式和不
     ['<h6 data-heading-level="10">标题</h6>', 'E_HTML_POLICY'],
     ['<aside>缺少提示样式</aside>', 'E_HTML_POLICY'],
     ['<p class="guide-note">提示样式误用</p>', 'E_HTML_POLICY'],
+    ['<span class="guide-space-before">行内误用</span>', 'E_HTML_POLICY'],
     ['<aside class="guide-note"><ul><li><aside class="guide-note">嵌套</aside></li></ul></aside>', 'E_HTML_POLICY'],
     ['<p style="display:none">正文</p>', 'E_HTML_POLICY'],
     ['<p class="missing">正文</p>', 'E_STYLE_UNKNOWN'],

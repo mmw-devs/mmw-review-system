@@ -31139,7 +31139,7 @@ function validateTableLayout(root) {
 
 // src/content/guide-styles.lock.json
 var guide_styles_lock_default = {
-  revision: "c117f29d8599db566b4cf09b372c31ead6d6cd6b",
+  revision: "eec37113c3f8b666d1433710d88fe1300bc77c90",
   contract: {
     version: 1,
     staticClasses: [
@@ -31162,6 +31162,7 @@ var guide_styles_lock_default = {
       "guide-link",
       "guide-note",
       "guide-right",
+      "guide-space-before",
       "guide-table-grid",
       "guide-table-inner",
       "guide-text-vertical"
@@ -31384,6 +31385,7 @@ function collectHtmlIssues(strategy, warn) {
                   continue;
                 }
                 if (cls === "guide-note") hasNoteStyle = true;
+                if (cls === "guide-space-before" && tagName !== "p") policy("guide-space-before \u53EA\u80FD\u7528\u4E8E <p>\u3002");
                 style(cls, source);
               }
             } else if (name === "id") {

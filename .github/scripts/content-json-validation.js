@@ -28487,7 +28487,7 @@ var LEGACY_STRATEGY_SCHEMA_VERSION = "1.1.0";
 var STRATEGY_SCHEMA_VERSION = "1.3.1";
 var STRATEGY_SCHEMA_VERSIONS = [LEGACY_STRATEGY_SCHEMA_VERSION, "1.2.0", "1.3.0", STRATEGY_SCHEMA_VERSION];
 var LOCAL_ID_RE = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u;
-var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u;
+var ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+(?:\.scene\.json|\.[A-Za-z0-9]+)$/u;
 var FONT_SIZE_UNIT = "px";
 var COLOR_RE = /^#[0-9a-fA-F]{6}$/u;
 var RECOMMEND_SOLUTION_MARKERS = ["\uFF08\u63A8\u8350\uFF09", "(\u63A8\u8350)"];
@@ -28704,7 +28704,7 @@ function inspectHtml(html) {
     if (!("tagName" in node2)) continue;
     if (["script", "style", "template", "noscript"].includes(node2.tagName)) continue;
     if (node2.tagName === "br") text.push("\n");
-    if (node2.tagName === "img" && node2.attrs.some((a) => a.name === "data-asset" && LOCAL_ID_RE.test(a.value))) {
+    if (node2.tagName === "img" && node2.attrs.some((a) => a.name === "data-asset" && LOCAL_ID_RE.test(a.value)) || node2.tagName === "figure" && node2.attrs.some((a) => a.name === "data-diagram" && LOCAL_ID_RE.test(a.value))) {
       image = true;
     }
     for (let i = node2.childNodes.length - 1; i >= 0; i--) stack.push(node2.childNodes[i]);
@@ -31237,6 +31237,7 @@ var inline = new Set("span strong em u s sup sub code br img a".split(" "));
 var blocks = new Set("p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquote table tbody tr th td figure figcaption".split(" "));
 var attributes = /* @__PURE__ */ new Map([
   ["img", ["data-asset", "alt"]],
+  ["figure", ["data-diagram"]],
   ["a", ["href"]],
   ["ol", ["start"]],
   ["h6", ["data-heading-level"]],
@@ -31417,6 +31418,19 @@ function collectHtmlIssues(strategy, warn) {
           if (tagName === "img") {
             if (!attrs.some((a) => a.name === "alt")) policy("`<img>` \u7F3A\u5C11 `alt` \u5C5E\u6027\u3002");
             image(attrs.find((a) => a.name === "data-asset")?.value ?? "", source);
+          }
+          if (tagName === "figure") {
+            const diagram = attrs.find((a) => a.name === "data-diagram")?.value;
+            if (diagram !== void 0) {
+              if (!Object.hasOwn(assets2, diagram)) {
+                report("E_ASSET_MISSING", `\u52A8\u6001\u7AD9\u4F4D\u56FE\u5F15\u7528\u7684\u8D44\u6E90 ID ${diagram ? `\`${diagram}\`` : "\uFF08\u7A7A\uFF09"} \u672A\u5728 \`assets\` \u4E2D\u767B\u8BB0\u3002`, source);
+              } else {
+                unused.delete(diagram);
+                if (!assets2[diagram].path.endsWith(".scene.json")) {
+                  policy(`\u52A8\u6001\u7AD9\u4F4D\u56FE\u8D44\u6E90 \`${diagram}\` \u7684\u8DEF\u5F84\u987B\u4EE5 \`.scene.json\` \u7ED3\u5C3E\uFF0C\u5F53\u524D\u4E3A \`${assets2[diagram].path}\`\u3002`);
+                }
+              }
+            }
           }
           if (tagName === "a") {
             const href = attrs.find((a) => a.name === "href")?.value ?? "";

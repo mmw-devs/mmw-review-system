@@ -196,3 +196,77 @@ test('封面与正文图片共用资源表，缺失或未引用的资源均报�
   assert.throws(() => validateHtml(strategy), { code: 'E_ASSET_UNUSED' });
   assert.throws(() => validate('<img data-asset="absent" alt="图">'), { code: 'E_ASSET_MISSING' });
 });
+
+test('动态站位图支持独立 .scene.json 资源与 figure[data-diagram] 占位', () => {
+  const sceneBook = {
+    ...book,
+    schema_version: '1.3.1',
+    assets: {
+      ...book.assets,
+      'disco-infernal-p2-scene': { path: 'assets/disco-infernal-p2.scene.json' },
+    },
+  };
+  const valid = strategySchema.parse({
+    ...sceneBook,
+    nodes: {
+      ...nodes,
+      'demo-p1-m01-s01': {
+        content: '<figure class="guide-figure" data-diagram="disco-infernal-p2-scene"></figure>',
+      },
+      'demo-p1-m01-pr01': {
+        content: '<figure><img data-asset="example" alt="图"></figure>',
+      },
+    },
+  });
+  validateHtml(valid);
+
+  // 带图注的占位图同样合法。
+  const withCaption = strategySchema.parse({
+    ...sceneBook,
+    nodes: {
+      ...nodes,
+      'demo-p1-m01-s01': {
+        content: '<figure data-diagram="disco-infernal-p2-scene"><figcaption>顺时针移动</figcaption></figure>',
+      },
+      'demo-p1-m01-pr01': {
+        content: '<figure><img data-asset="example" alt="图"></figure>',
+      },
+    },
+  });
+  validateHtml(withCaption);
+
+  // 未被任何 figure[data-diagram] 或 img 引用的 .scene.json 应报 E_ASSET_UNUSED。
+  const unusedScene = strategySchema.parse({ ...sceneBook, nodes });
+  assert.throws(() => validateHtml(unusedScene), { code: 'E_ASSET_UNUSED', source: '/assets/disco-infernal-p2-scene' });
+
+  // data-diagram 指向未登记或空资源 ID 应报 E_ASSET_MISSING。
+  for (const id of ['absent', '']) {
+    const missing = strategySchema.parse({
+      ...sceneBook,
+      nodes: {
+        ...nodes,
+        'demo-p1-m01-pr01': { content: `<p>说明</p><figure data-diagram="${id}"></figure>` },
+      },
+    });
+    assert.throws(() => validateHtml(missing), { code: 'E_ASSET_MISSING' });
+  }
+
+  // data-diagram 指向非 .scene.json 资源应报 E_HTML_POLICY。
+  const wrongExt = strategySchema.parse({
+    ...sceneBook,
+    nodes: {
+      ...nodes,
+      'demo-p1-m01-pr01': { content: '<figure data-diagram="example"></figure>' },
+    },
+  });
+  assert.throws(() => validateHtml(wrongExt), { code: 'E_HTML_POLICY' });
+
+  // 拒绝非法多段扩展名与越界路径。
+  for (const badPath of ['assets/a.b.png', 'assets/foo.scene.png', 'assets/.scene.json', 'assets/../a.scene.json']) {
+    assert.equal(strategySchema.safeParse({
+      ...book,
+      assets: { ...book.assets, bad: { path: badPath } },
+      nodes,
+    }).success, false, badPath);
+  }
+});

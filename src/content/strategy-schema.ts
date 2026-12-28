@@ -20,7 +20,8 @@ function inspectHtml(html: string) {
     if (!('tagName' in node)) continue;
     if (['script', 'style', 'template', 'noscript'].includes(node.tagName)) continue;
     if (node.tagName === 'br') text.push('\n');
-    if (node.tagName === 'img' && node.attrs.some(a => a.name === 'data-asset' && LOCAL_ID_RE.test(a.value))) {
+    if ((node.tagName === 'img' && node.attrs.some(a => a.name === 'data-asset' && LOCAL_ID_RE.test(a.value)))
+      || (node.tagName === 'figure' && node.attrs.some(a => a.name === 'data-diagram' && LOCAL_ID_RE.test(a.value)))) {
       image = true;
     }
     for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]!);

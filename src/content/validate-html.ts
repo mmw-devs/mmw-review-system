@@ -9,7 +9,7 @@ import { isGuideStyleClass, parseGuideTokenClass } from './style-contract';
 const inline = new Set('span strong em u s sup sub code br img a'.split(' '));
 const blocks = new Set('p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquote table tbody tr th td figure figcaption'.split(' '));
 const attributes = new Map([
-  ['img', ['data-asset', 'alt']], ['a', ['href']], ['ol', ['start']],
+  ['img', ['data-asset', 'alt']], ['figure', ['data-diagram']], ['a', ['href']], ['ol', ['start']],
   ['h6', ['data-heading-level']], ['td', ['rowspan', 'colspan']], ['th', ['rowspan', 'colspan']],
 ]);
 const containers = new Map([
@@ -204,6 +204,19 @@ export function collectHtmlIssues(strategy: Strategy, warn?: (issue: HtmlValidat
           if (tagName === 'img') {
             if (!attrs.some(a => a.name === 'alt')) policy('`<img>` 缺少 `alt` 属性。');
             image(attrs.find(a => a.name === 'data-asset')?.value ?? '', source);
+          }
+          if (tagName === 'figure') {
+            const diagram = attrs.find(a => a.name === 'data-diagram')?.value;
+            if (diagram !== undefined) {
+              if (!Object.hasOwn(assets, diagram)) {
+                report('E_ASSET_MISSING', `动态站位图引用的资源 ID ${diagram ? `\`${diagram}\`` : '（空）'} 未在 \`assets\` 中登记。`, source);
+              } else {
+                unused.delete(diagram);
+                if (!assets[diagram]!.path.endsWith('.scene.json')) {
+                  policy(`动态站位图资源 \`${diagram}\` 的路径须以 \`.scene.json\` 结尾，当前为 \`${assets[diagram]!.path}\`。`);
+                }
+              }
+            }
           }
           if (tagName === 'a') {
             const href = attrs.find(a => a.name === 'href')?.value ?? '';

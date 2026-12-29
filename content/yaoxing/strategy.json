@@ -1,0 +1,1310 @@
+{
+  "schema_version": "1.3.1",
+  "tokens": {
+    "font_sizes": {},
+    "colors": {
+      "red": {
+        "value": "#ef4444"
+      },
+      "orange": {
+        "value": "#f97316"
+      },
+      "amber": {
+        "value": "#f59e0b"
+      },
+      "yellow": {
+        "value": "#eab308"
+      },
+      "green": {
+        "value": "#22c55e"
+      },
+      "sky": {
+        "value": "#0ea5e9"
+      },
+      "violet": {
+        "value": "#8b5cf6"
+      }
+    }
+  },
+  "assets": {
+    "img-0330291d71c47d7c2583345f4606a1a9": {
+      "path": "assets/417804b861d6f54dc45b4cc42f8eb03f7ded1c680c97efa3597808894ddb3f5c.webp"
+    },
+    "img-6a9ac10d2ca1b468f271104ff9e38103": {
+      "path": "assets/caf825112d26cce8998a3d27e3f9c4992d13a3c161668400596ec8aa700cf9c5.webp"
+    },
+    "img-d087a7ab4fe78f136dfcc24ede3fec65": {
+      "path": "assets/777b6aa9480cf4e23ae156402fa604fdbda399c6ec692987208f022c13d2bcb2.webp"
+    },
+    "img-46e1f0258f2cdc70e423378a43c8b910": {
+      "path": "assets/183494c701b3ef7da58c92bf58028591eb32bdbb1f8740486a1155520a726cda.webp"
+    },
+    "img-81f9549581b2dd2da8633afcf790b884": {
+      "path": "assets/cc2d53c3f3e4752e76e8a34a3e52691cb6a77fdc57704eca3fa8e05a47417d3a.webp"
+    },
+    "img-157820d3ad6d51e407d525248acfbe71": {
+      "path": "assets/ef80a2b02b24fd4c7f62d9e8ba378028cfb0555a9f5e2804876f2bfcde7c50e2.webp"
+    },
+    "img-3479c26ef9bc5457829e52b909aee3bc": {
+      "path": "assets/a612968b1b7b022d400f25ddbcea9c73805b05645bccc56d454c6d9e130e333d.webp"
+    },
+    "img-e2ed90610ed5863aa0e10b0e1332265a": {
+      "path": "assets/096f5fc267b42cf306e2ceb83ac067bcc7b3ac581f968696e67e19a98bebffc1.webp"
+    },
+    "img-d563da9bf285201fcbd52ac7648b6c6a": {
+      "path": "assets/a48d2aa39929b064db312cb1b6ba9ce80a3e1d44ccd8bbee590232f761fd6a5d.webp"
+    },
+    "img-efa24b3ac165d84956d524e867d8a222": {
+      "path": "assets/07e5ef6267cd605cead7aa05926f4d3ba367ad6320fc1d4c2a4c81e8d892f8b3.webp"
+    },
+    "img-5beffccfe7579cfb4b1d7979e205afab": {
+      "path": "assets/3ed60329d0431f303869c94326dbe735814766645b67ddce092d3daa3900276f.webp"
+    },
+    "img-83910832a3738b27e73258686a3deb27": {
+      "path": "assets/40bd1b0903c4958a5f494e8e7b6e27e26ec8e8de136d3097f9dc0645096a3626.webp"
+    },
+    "img-10a4a50ea4273d798968c543c20a6232": {
+      "path": "assets/34ad9096a5c72ad88029d664633a2621d0b0ecb41a6530fa215058a1d935d8cf.webp"
+    },
+    "img-0050a5146cd65aa1a2fd3016ecca9259": {
+      "path": "assets/15b6f94076b533034f60eb43f4c97d3bcca3f93f5c1d097c7f20f556160e3bce.webp"
+    },
+    "img-a8a4521f2a0c61c9a0c3bff8c3c18809": {
+      "path": "assets/a0e49ec7e226adf2b7deeb39835cdf184b2b0aa599dd85895fd100788fb507ff.webp"
+    },
+    "img-bcc52554b4705c3659cdec8fd20c34f2": {
+      "path": "assets/302569cbf4988c9d9f1f40f0acad18da79e6eb322430d7acaa68cdb9437d227f.webp"
+    },
+    "img-5d5f7c7c83bf2fa61ddc9029323e8a65": {
+      "path": "assets/ec813bb67dfa475c76946e3b1ebf4e4384b0abee8cf9869bd9085acb648b3a11.webp"
+    },
+    "img-7b94fb2f2c66a5dedd3eabb2a37f4b99": {
+      "path": "assets/04f3aed8bc08fd93aed63ae4004c6290d104de77a7e3c1c9a3f6f44b497aba37.webp"
+    },
+    "img-7fc852cca56d597d8386d8dc6f771aba": {
+      "path": "assets/add7bb5aa4347d35fcf7686a6f79d31087fb19f72dc396454dd88949d388e31f.webp"
+    },
+    "img-64a15e0fd9e386147d385e6ce5ac7488": {
+      "path": "assets/2dff22808aebfce131dd16878265f326657cf3209ace78666808bceb3855c3d4.webp"
+    },
+    "img-5161700ea8f4fec429e40e91024f14b6": {
+      "path": "assets/6174cb2908474931de0d975cce346d693d2d7c6e29cac9a87c4dbe30bd460371.webp"
+    },
+    "img-c94b560ef7fb7e6b1c08fbb4c0af87f2": {
+      "path": "assets/f2ef2dc607d55c44548a5b76f3e59f98f836e85d27cef7b9306fed9af7c70c8c.webp"
+    },
+    "img-ddf363b04f21b0b44c622ed611b36e9b": {
+      "path": "assets/f53283c8a38df18a60c8ff5627aa78bdfdf486348faea375163b06852a90d7ac.webp"
+    },
+    "img-8418f1c3f97d75b67f96b426d719ca0d": {
+      "path": "assets/d5fb18218682e5633dbdc215fe2046f8dba7345cd59706977a13e4911d0f690e.webp"
+    },
+    "img-8802be2875bcc4e52b765e6321e9dd40": {
+      "path": "assets/c3cf6ea48e680c089f14d586402734a9068fe78de121f8e7d89f119fbfb7dcd2.webp"
+    },
+    "img-1a5c8ec9894c8bb4a1fb077a4eb856ff": {
+      "path": "assets/fd445e581bba0fcc650fa86f9a3d059f7f7b093eb3fa9094e6aee885df3a0226.webp"
+    },
+    "img-e9d3137e0ba062f858539394e5bbbf4f": {
+      "path": "assets/e8aa85153f68ac42669d03058eb8b341b90c413728a710d852f3ded6cd6226c8.webp"
+    },
+    "img-e72febdd5c9e211a0fe10985ee6c641b": {
+      "path": "assets/3ad64f603cbf339ea1a7836050ac09b751ffde366068f7709c9d027354ab9140.webp"
+    },
+    "img-41b3b09e42c02d7a728b9b8f1077ad87": {
+      "path": "assets/e74c6d3a1c0d7cc63f370fd8815ef4ac77d112f66ea37f814c93507f090c9bc9.webp"
+    },
+    "img-a71e6108a937dd03435337f431d99ddc": {
+      "path": "assets/61672a064f86db35035feed9c57f2bdfa4a6773b0cacff0c16fd3efab7cdd315.webp"
+    },
+    "img-daf3a3c299e833fbd2c973c87d5dbad8": {
+      "path": "assets/976ad7e37254012ba4f050903637fcebce9b46a3d9f247b635e110bf71fd0088.webp"
+    },
+    "img-d3937e3c9cd409e4c66a978524c2052e": {
+      "path": "assets/917411316e03a23d7813875ea028406dd988b41b5a92ffaf7395729d2d5c48dd.webp"
+    },
+    "img-938fa30081af5adeb450a2678957f829": {
+      "path": "assets/d8dfe4fbf0a8b566b2bd6209195c8e580889b34e06bad1b2dfd5db6653bc7ce3.webp"
+    },
+    "img-3c8c0ff09c231adf4ffcc8d2ff1f87e9": {
+      "path": "assets/2dc2bd795a5e7e03295c3f0ac0b087bac46719437d28641e17f932dc47f4e447.webp"
+    },
+    "img-5078624e5d23f7c031b291049d034236": {
+      "path": "assets/85f0a6378e483299d5991043950e2fb76bdebc530a2e7a1a0dc674fda18acc07.webp"
+    },
+    "img-f3be21f99866544b5d293b33a518db82": {
+      "path": "assets/8b77fb3ff1a676b85be42cdbd2ebfb47135c621a4bd51af052c0e0f08f55bbae.webp"
+    },
+    "img-8a1ebc1ac0b408df81d64b40d6894ebf": {
+      "path": "assets/c32c3eee6608169a33f1e556d18bd8005cb711d5c247836fbcd2e3fa1ae1fd5d.webp"
+    },
+    "img-9f163b493fe64b8c798cb930ccbc3030": {
+      "path": "assets/d635077529da9ea4959f84081512f33847a63a04f48048f56832f4d4b265c538.webp"
+    },
+    "img-c1e54555ab0fd04b0d4b37332d7c4398": {
+      "path": "assets/8aa96d0b7266f3bcc5acef5d54d4578d5c63294f3f20cd736823a38e6a7b2223.webp"
+    },
+    "img-1b1158df19270e0b0ba3ec1145d4a603": {
+      "path": "assets/ab7d303b239aa9e5d33f6556c4d8a3216a56dacaf573f945e9d026479b24f4ed.webp"
+    },
+    "img-a7555af1e2a289799c1943a4a3573d0f": {
+      "path": "assets/950b6fcec9e2443fccf441e9c92e0178beeb1cfb335c64cbf47f6e6f74c7997c.webp"
+    },
+    "img-e653a78570de296b0571de61463a4fe6": {
+      "path": "assets/655e6fc092326c4128f51953904c9f857302b26d7a46458f25505b3afe96b6c1.webp"
+    },
+    "img-2a3cec7a0fb64f159528ddb9802343ec": {
+      "path": "assets/661a05f14f2005c52f992e798298fd96ed4379b3a6db870e4f8328a7b1336722.webp"
+    },
+    "img-00540cefcc10cdc29f36af4b104f766f": {
+      "path": "assets/06ea5b59a4d8710e23f86e2c31f538ead9e7334c457608d13c00d19acf5c7677.webp"
+    },
+    "img-7a5e700fda75aa5ec0d5b2d6ee63278b": {
+      "path": "assets/2d302cf296c813f3aa955c800e8fddc224c34bc2030bc45c7b8b31f8ec6f8826.webp"
+    },
+    "img-d0eff4b6c96fc0c409427f311626a614": {
+      "path": "assets/8b9b2dea329ca07ed503f83e1d218a7269b49baea3b57621f4641491c3ad1c3a.webp"
+    },
+    "img-103f9fd1bb0485925dbb9c1f08b383c9": {
+      "path": "assets/abc172cefa5d061cc2b695032413cb64bff3d1358045b14f6fff856948db1bd8.webp"
+    },
+    "img-bf15f84502144c1468230da2db294a2f": {
+      "path": "assets/8357806ded8c3464bb50834e8eee8bcc3ed27f558b6fd79203235cc88bc7162d.webp"
+    },
+    "img-5cc2d6f80cf8044413572485a11c6c34": {
+      "path": "assets/fa5bf3de2b8fb1ed505fe359ad6fd04bcd6d53d7ea2aeed438d6bc09cb107390.webp"
+    },
+    "img-cfec934633863749f4e383f9e3c37a39": {
+      "path": "assets/9180fb10a4964244c87b194e492fd3b807a47512dd0c77b66b122c2107cce84f.webp"
+    },
+    "img-0fa4b8b43450e2a134812ccf7aaf9edb": {
+      "path": "assets/bb86405392f570a83a0a050e264372fe167ab65dce483af5c17bd751dc59914f.webp"
+    },
+    "img-24f68fa5ed65cfc3516b10f01b60559a": {
+      "path": "assets/611f634e9fb244f930318ec51f1a91f8d764387302a98a736436745a36387c92.webp"
+    },
+    "img-32786a57f6ac81e2072699f20272838a": {
+      "path": "assets/0c2387f32087dd2e60ac76015ad78a2dd2267d5643c9d887f550ae9851691beb.webp"
+    },
+    "img-ca037ea3a9a114b0238cf232dd904eab": {
+      "path": "assets/8ad9cb4c80058b78b7afd551f9e6d1fa00ccd9e1f95583001c3e1838d82915b7.webp"
+    },
+    "img-0182498c469f982bf668d1a40719546a": {
+      "path": "assets/9cc9086b41d5a702fd035a50e39c711dcfe4c5a06a60668fb8aa9f2b91e24b56.webp"
+    },
+    "img-554447704de99565b81148b804570f6f": {
+      "path": "assets/c8ee387e7566ce6197ee954dc1741136785d63faaf85aacb96588b3d02218d95.webp"
+    },
+    "img-d32355458c761954ef80b51f29679e14": {
+      "path": "assets/2185f428f1a913ad74203826ccddce6a21010ff9a93112b7a894ec43b7c1660a.webp"
+    },
+    "img-37bed5c508daafcee223700b8810008f": {
+      "path": "assets/8fa36f2704edeaf0b5d70b2d92765b637e70991672e297c0e75b62be2a7d36ea.webp"
+    },
+    "img-ba0831ce8383a45cf639defa241ec56e": {
+      "path": "assets/326e80b79562082477e3ce030eb33397c21d510b33abafd6c73849e4ac08a89a.webp"
+    },
+    "img-337b8815ed69a5247b493f94b06375c3": {
+      "path": "assets/66e5ee3368eecba5337b50751de55146d4bb7510e245a99475fb1496ed369074.webp"
+    },
+    "img-c7b536df8c58b9ba8416269080ec467a": {
+      "path": "assets/0041114b15d20a0e628b5d609e649a8092ab1aa95ef452c81863b0b0b3103cc0.webp"
+    },
+    "img-67a2a4e154db72646ad6c7d0933ceb1f": {
+      "path": "assets/616e3604a49a7f05d76fd6e4c7ac4cbd13635fc347cbc92fa1b7b294da5f8d42.webp"
+    },
+    "img-e1b472233e6a48cc6c9351db4f20a07f": {
+      "path": "assets/a451c4d7d86aeb1c4d784593a89f75dcac223aa5fca8153dcefc603658140080.webp"
+    },
+    "img-c39f3713f26025df29ecb722446e27b8": {
+      "path": "assets/5e0017d49134f902802b3b4ea5aefe66bc53d10bacea1236bf2a4fab6b576bad.webp"
+    },
+    "img-b6717cc1104b4472fe3c6c121338a0d9": {
+      "path": "assets/105d7a7d5a8538733e160614a3aa5f799ee991964ad2ab6bf3465c8b07836c8a.webp"
+    },
+    "img-fe68f41e6f063053335a26a01ee13e62": {
+      "path": "assets/5415a92d2bf27b3e77ab3a58fa5a51716bef012e03813b2c10fe1ef79fd24f51.webp"
+    },
+    "img-a541fb476e28abdd7e813fb86b377597": {
+      "path": "assets/b3c36750bea59d76a4d58350cfc0cf7f1ce14266d3833dbb12b5146ddb6393e6.webp"
+    },
+    "img-d39727a53321ca5bd7b9f5d50c69e977": {
+      "path": "assets/28fadcb041ef5d9f2b81dd5ed73f7a44166259a2f4f03a7990d5e316827c2255.webp"
+    },
+    "img-79dd013d27effbd0264e0a9cd4d6c1de": {
+      "path": "assets/f884fbda9fcefa95a2c5d7f3623f01d42049db4898f9cfe5f9ae82b8b993fc70.webp"
+    },
+    "img-66120e51d3add5d5e171df9f19e3b9f9": {
+      "path": "assets/9c62eb0069d012a85080fe99a34c4e602790445d09002bd6db012d10e75280df.webp"
+    },
+    "img-f794a3b07aef504047fe0f67bf01da14": {
+      "path": "assets/ee0c94fcdda8b62b76f11638cdf51b5478afe8071803df4771c4f58b5bffa9a0.webp"
+    },
+    "img-3548fab773d13776d5bb5b9e1e82b20f": {
+      "path": "assets/248c0ec874693a72597540a193b19fe53eb855e6d07c43b04bf14e305d5651ae.webp"
+    },
+    "img-610840366acfdd82d6b8872337424e65": {
+      "path": "assets/eaa486e2194962d9d01e691915e865296522cad70e30f847d93f47543f65ff38.webp"
+    },
+    "img-71d3940976b11a08b58d424eb51a55d6": {
+      "path": "assets/d715c3b394f460c430f171c1211e1cdc94d52a73cccde46ad5c6ec3f591ccf07.webp"
+    },
+    "img-ab60ddf6ce0d7cdb553c18387417233e": {
+      "path": "assets/fd87c5273e7174414537d8e867ecf67cfe05f0b61c014f71f3e505d207a97111.webp"
+    },
+    "img-4a93e344ea935e3ee5f1ff21a6889f45": {
+      "path": "assets/7b1c8b96b639e4c5849d0fc2364a7b4344679094aacd87c435bac15dbdf5dbe1.webp"
+    },
+    "img-27aa5b53d291dda1134d16ce57879426": {
+      "path": "assets/02886845fa6f9a571ee42a7a88cf67c1488da77b9c617b7ab50acf4b023be071.webp"
+    },
+    "img-783b4ab81e9a0b64ee014ed0c7bfa60e": {
+      "path": "assets/3fba8c28581d3515d260e4488b9f8620ad2af8eeed9dcceacd4d5107fff0eba0.webp"
+    },
+    "img-e5c40037101f132bd944122f2467bde4": {
+      "path": "assets/f50d8aa7a958947bbaa77a7ab191167875225cf776126f47e4ff9087f61c56fe.webp"
+    },
+    "img-79fec3fdec138b99866d6be4b9d70239": {
+      "path": "assets/791f159125459d3fd85530c31b53f22bc447d6cdf91b12205b7399b78cb790b2.webp"
+    },
+    "img-2cd07930408d02d0fb556531c34ec4ed": {
+      "path": "assets/4e720db8c6f4d8c2468edd64e9b62854c3a5a1a628c68fe33e9c9029f6a125c9.webp"
+    },
+    "img-2840c07b87b83e39b88a4404a86f5b9c": {
+      "path": "assets/d8109cdae306b966be667241dabd5f92cae7f401f0064b86c7564d91f5576c91.webp"
+    },
+    "img-a2ae05b2bb642f4e2dbe5d16e96f1fb9": {
+      "path": "assets/d56de4db8357e5e5b97636e3de6ffc1aa44422fa9865fc72296a424f6249d708.webp"
+    },
+    "img-514e6ad082666b876d3e7577d0d2a86b": {
+      "path": "assets/f48fd5dedf524061cea68a350d28e0d03963bf232cd7e0cd07a70da0525be250.webp"
+    },
+    "img-f4fdbadb1b5b26d0a5b53744a6b5ff56": {
+      "path": "assets/6d7b07512ad433fb0cd46253bd0883a635f92a62db6fdca5096cfbf64baaa605.webp"
+    },
+    "img-9dea159760fea0afb29efd9c3dd0bc93": {
+      "path": "assets/94e10f080951ffa3c23ad12202b561ea5410d061886e9a32e5359ac77c900bb3.webp"
+    },
+    "img-1a06e175d2bddffbc3cd081f7edab2e8": {
+      "path": "assets/1c807129bc458751eaee7cdd6512e539439947008c4cb7986e2b838ce003be42.webp"
+    },
+    "img-78f058f05cef35558077a3bffa458d1e": {
+      "path": "assets/e18bb77b12ff82ca81eafccdfc64b1573f115d2bfca2bd16d686e533285cb2d6.webp"
+    },
+    "img-bb0e8ce2653bf3d2874418d1bc13c5d4": {
+      "path": "assets/9ffc02613e564fc75f6cbd5fc483559fcbbd6245b348eac2a6f7068c28a7222b.webp"
+    },
+    "img-02380fa0e5d06f2e54aa7242e4f7d692": {
+      "path": "assets/1b6268ec72b96d3c8bbb2f30085647adfad6048bfec81c4fcbbde734f9b63a22.webp"
+    },
+    "img-9ace465785358bd97f99f3a2bd1287a7": {
+      "path": "assets/a30f4789a85e853bc62978d05a5f919e343ce07f9335084e18b7fb3ecd29837e.webp"
+    },
+    "img-6a8aac74b4b6be9f08b6f971a62ec0dd": {
+      "path": "assets/41b794023ca20bebf617a02175835c7c3b10c5235bad92aed5e0e4b18e97428f.webp"
+    },
+    "img-6c2115d4d227bb8f00753e1ec7eb6014": {
+      "path": "assets/d474bb95df129d11a2162d0b98f7e634dfcf54ab33832cc1894eef233b980afa.webp"
+    },
+    "img-5aa15e71b2fec9ec508ad3311fa518df": {
+      "path": "assets/715e531f7c7264e3cf6509e0036fc39aa780a2399d2f51f94fa5d1a4a7529cc6.webp"
+    },
+    "img-6a45d5e1235d5f655ae0699ca05e9ac2": {
+      "path": "assets/ce95b5a9b2be58bf9b535927c74f5b3a560f5dbeab69f33ad34d37ac66e2e733.webp"
+    },
+    "img-b650e56c6053aae1d2126d98f25c55cf": {
+      "path": "assets/e31fefc3631f14cd9bc347df522960b41433465976375245be2a841ceaecf8a1.webp"
+    },
+    "img-7fbb436b8a43e7883407a0d4aa0bad63": {
+      "path": "assets/4f92f7135b7c49ea8d8f4277cc4ecc81c4464f1a570533cde6614c6bbbe770a8.webp"
+    },
+    "img-6a7e5ec4b661e93a0f0440241555da9c": {
+      "path": "assets/befc963e1894fb78a9e117668a5487ea6b500946d6d6dc1d1bd44f43d0879bad.webp"
+    },
+    "img-5f40c93941a39cb46cf437cbea824504": {
+      "path": "assets/d1c0a386b3498c6066ef80fdf8e4cfa9e1803b44cd0de271a53859bd58648948.webp"
+    },
+    "img-82cee89e66b57c79a6a0234366cba362": {
+      "path": "assets/702a479a7b07a923bf3a27d57f9e4873dd38efa653dcb952afb0c565146c1444.webp"
+    },
+    "img-2d9ab3994e1e8b7371dca5d8d2238bca": {
+      "path": "assets/3d2d35e3159f54b33fc252eaab71f49da5bed099bfbd5438d653594a7fe5de99.webp"
+    },
+    "img-ba474f71ea4a1e6a8fc829e4233275fc": {
+      "path": "assets/a5acc4f7c89e69a10495462d0cd3a43bfb02603326217376341a383afb76cef7.webp"
+    },
+    "img-f51c5db115ed7393f48d02fb0f535501": {
+      "path": "assets/2aa7975155ef7bb52546c6a15e7bc2094048d6f7641adcbcefc3ccf44c91f047.webp"
+    },
+    "img-c6e1e12b70579bb8b31f883a17813732": {
+      "path": "assets/7840a22b23e4f4aea4980adb7ae544c5ecbfdb348d58d5517a00996e5b45cb52.webp"
+    },
+    "img-c8642244dc5d9a5cc415a566e5c60c29": {
+      "path": "assets/7169dca66ad1c9b1f335b07285cefdc44e01f5ae4473063ebc73685148331bc1.webp"
+    },
+    "img-e9dc3d946915f2b028d88c1b6124228d": {
+      "path": "assets/f501842bf0785be6b60fbc9e4a32130764a3c7e763105e2bde4d1f3a8aa88cef.webp"
+    },
+    "img-e17610905ff4c82aab0dd4990b15ed7e": {
+      "path": "assets/ecbab9a4ee3e3f2ae8be10f66e109d6952129be374329f9a87194b8d49254dce.webp"
+    },
+    "img-cbfdb8e464342389832415ea32a44934": {
+      "path": "assets/d0490f185c2e5413bfb802e6816eccf8bbbbc9dd9200b94d85cbb3aa8faccf75.webp"
+    },
+    "img-93e31e6742b6aa8729c2148d05899f19": {
+      "path": "assets/b2f793188ee96de36f9fb8f5fd1acb0bdba69d5aefd3ed9da0adf7bb54c30bde.webp"
+    },
+    "img-582827206ecc590aa643bcd0b9330fbc": {
+      "path": "assets/ca7212efae9e670d7c86074c909da05d1054999422281696038b859ff514f468.webp"
+    },
+    "img-f911915390c235a47ca4ac1269c51446": {
+      "path": "assets/348088d4a484367e8029f181ffa858c28036bf13b5bac9cd228ae8b7f7012054.webp"
+    },
+    "img-c2d573a2d3e17814cc623068ffd282be": {
+      "path": "assets/6e2030d72857c9524fb1eb5bf3a9e2d7df105edb522af876cc1d08265adcce93.webp"
+    },
+    "img-2af77e0c9cf392cb807913dda4f5d166": {
+      "path": "assets/cbd902b4b2d6f3e3609b642101349d72f9af3101b953f78bf5b2b7cd2b0b28b1.webp"
+    },
+    "img-29aa994752273a00260da71a9b534192": {
+      "path": "assets/591b6fcf7d07fbd98f00db733d77b308e42012d512a2a5d2920f44232496ecfa.webp"
+    },
+    "img-a819e9b8119aca75df5ab4fb4cec6bb6": {
+      "path": "assets/8e8b8ca3bd6685c900e2b70d5400d54cdfa68caaffcae0acf35c74f31869ad98.webp"
+    },
+    "img-b78a5ea145a6958501d9323faa0e36f5": {
+      "path": "assets/3b9c85db47f7ea0a1013a53e2e9ec6226da2a8be5cc119692b733db8206a91b4.webp"
+    },
+    "img-28aea6a0a2b766e44b9f5701b13644bd": {
+      "path": "assets/530fb8ccc681ae11c6b46446a4a8538179c3a1b9f463b41ed44a5b09c0a34a5b.webp"
+    },
+    "img-8fb3a4b0aaa18bac1414c9048bf82764": {
+      "path": "assets/c88b638441cc8519bf879561a3b5bb532382b8be6f4de748b6733ee8b116c5b0.webp"
+    },
+    "img-505cdf8eae466efa2dc7bd9b0b0b9730": {
+      "path": "assets/03f7333ff2bc1e65c5cfddf0ab45bf20990572dcde9f84772dd25e0d56dde462.webp"
+    },
+    "img-cbc45eff8378e5190ed7ddd396d89ca6": {
+      "path": "assets/6250d02aa23b31de8d32cc25ec3f1e188507cafb160a1d62adc03463415a9998.webp"
+    },
+    "img-d01386665232fc98c537e3804ad52b4b": {
+      "path": "assets/b02acb4e181015ff05d92b8c00076603fe51dcc6c2e3d325d195f6e23797c4ed.webp"
+    },
+    "img-e68c14841f065d2b4d20a5f76394972e": {
+      "path": "assets/a9f41915cb5de1fadba508bc3e52c08fa376f8413825b6397ea270fa587b6795.webp"
+    },
+    "img-a3ebfb71cc2307a07a8511289ce6423f": {
+      "path": "assets/7120735fd75fb4f36c106e60e93484422a0d84e160753714a483780d23965096.webp"
+    },
+    "img-df35493cbcaba425eddb75f6641acaf2": {
+      "path": "assets/6954f8f4e33472e29afe3004776cb551d9665331f20c44ae8d37828bb9270309.webp"
+    },
+    "img-d03e2ae5ebda59c3e0e489efbadaff28": {
+      "path": "assets/ac9011d6f91fc2b13427a6bf9eaaa55618e8985277440fc55dacc8b7d7cfe009.webp"
+    },
+    "img-f37d5d2a179ff52358996ce16ef19364": {
+      "path": "assets/b8ba796be455b48ef164a272793598da26bc52f4f5c1772f0214593b9ae7d2dd.webp"
+    },
+    "img-e14ed311790169b8c21fa29ef2e5af20": {
+      "path": "assets/ec9a5b77e516f0fca0269224514ca80b308624156b2ad87b975f411f096bc99b.webp"
+    },
+    "img-0cddca7ecc6009c6265c898e56c0141d": {
+      "path": "assets/f01e6e491c7066402ad162dc8744d4723a69662206bc9d4ed39a4f2e4bf72ce8.webp"
+    },
+    "img-b37651dff3b3f7b3fa70b6771e353586": {
+      "path": "assets/55d2de841a8941cc24ab18e4f326fa31b0fa318b088ecf4c138fa42326537e07.webp"
+    },
+    "img-c4b2fb1e80f76583501a206b6d3d65d5": {
+      "path": "assets/6c3b1bf95d3693fd7a1a68bc00305b4c6fee58be94efb23aa79dc9a69c32b6a2.webp"
+    },
+    "img-2ce988747473ace5e66d1d66fcc4ad13": {
+      "path": "assets/5559c041bd69ae37d627d788c28831f17c5cc963ceec6002a309535c26e8cbc8.webp"
+    },
+    "img-e2f0863ca56b3b47bdad15fb7dcd2371": {
+      "path": "assets/eb934f49cf1f2527c60989f466be98ccb63ef0531dc216a0bd9330be49c829a5.webp"
+    },
+    "img-c19f5cff8acc4ca3cf26a4d3bb83d1dd": {
+      "path": "assets/05f26d883a7f296cb5e5589aa9cb76645a20eb0137831bbd3492ef8af4d87c9e.webp"
+    },
+    "img-dbf5c829fcfdb40b42bf6719aff71526": {
+      "path": "assets/7b43d1a5049fd04404e8022edc9025a1bc398d1957e0d045d180e861490f7818.webp"
+    },
+    "img-d2a7ee599934a04599d7cef934e7f013": {
+      "path": "assets/9f20f239d1a8d60b0d5782fa2848b9c1823ec220d8690e3234c0b3bf7e99fdc3.webp"
+    },
+    "img-f94c37952bc1ba6c5afa66869798b809": {
+      "path": "assets/119fac6acbbbe1ef929b36320a677e1657f68a380539164604498a283151bf7d.webp"
+    },
+    "img-11add7d7e0339d10ca672a3db283f316": {
+      "path": "assets/57b4cedc878b1cfe1736784c73c684258eec4fd998e3363bba93163feb45671a.webp"
+    },
+    "img-846b3ccfb874963633af40b9bddd7dd7": {
+      "path": "assets/ebea41ec0641d3accf881d360c80104c2ebae55f80b1a1bf81c7c6aba819d02a.webp"
+    },
+    "img-2e64b7dbfbde11bcdc967df624560d52": {
+      "path": "assets/bbc22546b9a235388313b23acd19b3f432399b0a5b694ec8cda8e58e514d721e.webp"
+    },
+    "img-193f8777e3f54ce12b1da8e131297f98": {
+      "path": "assets/51bc6d95e4aea00d9f219c012f4c6a7daca9757743ed084605277ed5f081c837.webp"
+    },
+    "img-fdbf69648907dc198221b9bc884d377a": {
+      "path": "assets/093fe63b7d3c6f496f40df627f035f829688ba78210325dd2610e557455c0f40.webp"
+    },
+    "img-8f4ec042cd06817a994f8dd99e620eba": {
+      "path": "assets/e18bdecb9d512b3650933cc60cbac25646178b0faf0f4fe0eb654fdf8b4741c8.webp"
+    },
+    "img-e03327923419ff8d9a32403f238c09c9": {
+      "path": "assets/5365714852dcc337504f73fcb663b636cc7f63dc758dc6fb395d78e79f8db88d.webp"
+    },
+    "img-4167304de0dd17c72c0528f68e2cfcb3": {
+      "path": "assets/ef5994c92543fcda6c9c1064405cd04c4f3549532af2df60a1a38ad01bf0784d.webp"
+    },
+    "img-38c1cd7af6ca8caf2d21cfa41ae82db8": {
+      "path": "assets/5797965db02a71f6a513d987bbec11efeb761f9e6bdaa6d625e4c2c76d3a1127.webp"
+    },
+    "img-3c4b5245dd3f2a4d8ce1e85e12ac0328": {
+      "path": "assets/fc08d694486e6d62c65e118b65038749cb89868456e38526f0053849a6fdea0a.webp"
+    },
+    "img-27faf13dc87b83f30dca51e3dbd3320b": {
+      "path": "assets/0ad1d4257e6e14d8ded091d88b591ae59fc6facc4cddf45ed0142b76fe2b95ec.webp"
+    },
+    "img-43bb61f05a8a69ed9320ce57f8f4744d": {
+      "path": "assets/b3ca0758cb19bc8ea79d9550528f935886ea2fec2de9ac3e51e3c43b5aac8081.webp"
+    },
+    "img-2a14214d91344c722fb8d1f041a5cadf": {
+      "path": "assets/19bd7b8a813954bd9b358c733ce1dc13d8b93598ee2eba362e4249856fddb2c1.webp"
+    },
+    "img-789abeeffe32c0e062fe1ef3c05b5059": {
+      "path": "assets/0b5b87f4d8162162e657b53e25fc5143fa660541e2a2f815e98b3d2e9daa1b4c.webp"
+    },
+    "img-7ced687c60b3827f59419f7cded64392": {
+      "path": "assets/9dfe5fac35cadca1e7a21f170ca8bccd4d298b2446a3c8cbf4731d07aa216967.webp"
+    },
+    "img-4afe5104995bbfa6544f9f22e87c0f3c": {
+      "path": "assets/e6a4ea5e638c896b7af539978fd577295f8be0da29ae49424f1c0c9cb8af2c62.webp"
+    },
+    "img-d410318ed380afb57c36d57a8829a52f": {
+      "path": "assets/91ab280896f2503ba559b61c67eee5190a6997a25d86d6bd1b1b18d837b56641.webp"
+    },
+    "img-4f26a9cfe57bd074d953ef6dbcb80bd4": {
+      "path": "assets/35b707f4406939794b1fca4ecda26f692a7988be8cfcb0dad2db3b532b22e49e.webp"
+    },
+    "img-dc9684dc803aec15a6be7fa457de39fb": {
+      "path": "assets/7b46c732ad2fe3e96c7ac12717fdc6fcc8411a11d25fb2d0d530a0da0652bd2f.webp"
+    },
+    "img-693494708bcfe75d09f484f23d327d6b": {
+      "path": "assets/be1eb045ca01fac651c1c4c4126902298c216e7ea8e997bbf23e4f3f6145e6ae.webp"
+    },
+    "img-d9385e929244096c1fc1e0ec78269735": {
+      "path": "assets/80790b5ea217baa2a1445986ec4da273c4f953cb7dde1b467cd9db0f08be7b73.webp"
+    },
+    "img-6b48f0fc8137c2bab6aee95d8b3387d1": {
+      "path": "assets/eb1660a107e25f8067a022b9534d0c40ee96445f5a4f24fd71838663202f5b7a.webp"
+    },
+    "img-c1b2b578c495898f78b8f2579d3bb930": {
+      "path": "assets/e54a8ac5c65665f733f0c2b7fb3d3bafc9e196ff3c666908f712b39c6a621c38.webp"
+    },
+    "img-71e4ddf7946e90fc28ffa71ca7078844": {
+      "path": "assets/ac97b97ed6ae323d1c681ab0e154f67eb0815c9772d5893e74e6f9d4d594dd74.webp"
+    },
+    "img-5748d1fe6f79ec6171bd884dc00f7a5e": {
+      "path": "assets/e506e360b46ac6f940bd58797b7779b8218a1785d581167b7bd14ad06f3be1dd.webp"
+    },
+    "img-bf16743d2ab6185179ab274d5eef3ae4": {
+      "path": "assets/6ecc7feb5b3e0b0e2c82533fdccd842034ee3a7e96e652c99e9b134c53aaa2bb.webp"
+    },
+    "img-d9b029fb3284eb8c51ff3300e801b5a9": {
+      "path": "assets/811777e2a18a1aec5f718ae3a24751be2f2b2ea2b0049a5401bddfab47c0164a.webp"
+    },
+    "img-15ec273fcaf92b19bb6c1efadba0b175": {
+      "path": "assets/1bc6de8b249674b54d1c42d7a96bc609cfc34e845b85977030b57762da045371.webp"
+    },
+    "img-5670ac57c39e7cbe597a4a9ea9e15f78": {
+      "path": "assets/4c2a5e39d4a6cf0052830469c9b82380840edcb35627e20e291e729f4486035f.webp"
+    },
+    "img-b71e0d19fb6dae61c205680608d48b7f": {
+      "path": "assets/2d3e093ce4c95846f6d86af14c1c60c8924f643e75f12d04330f5c121cff03c3.webp"
+    },
+    "img-aef011ee3e091100ca47dba5758ae37f": {
+      "path": "assets/4768ec2b4373f838f6cf3042d24e7211a4d5b786d5e6e73dfeaea03c119bac82.webp"
+    },
+    "img-52a071482e7307b62dd230668635f2f0": {
+      "path": "assets/a54865435e696b1b2a6e5c6332fe0f138e95baec4ca8c75ea4b0877cead3b671.webp"
+    },
+    "img-9db817d42149b6cfd1b8041ef2675e40": {
+      "path": "assets/ffda7a518eb0a8ad129aa212ee80de6ee560c8b565c60bd63307e06fcbad5ec4.webp"
+    },
+    "img-8cfba3d69df7dbc463f22847f5037e79": {
+      "path": "assets/8f9c4dd2e20cbda66cc1e034ac86ef83003417a41e697108217da00efb4eba07.webp"
+    },
+    "img-054a16003ae744b587611bf9cb0a89f9": {
+      "path": "assets/7e58008a51762215a060e06217b5c7903346b8b397c71699a7054471aa3db0a1.webp"
+    },
+    "img-dc43edcca0ba4105de0b33aed491de9c": {
+      "path": "assets/ff9b5e7e5b259aafc4e77257c76bc31a105749df578a8472c520dbae50522ece.webp"
+    },
+    "img-65600f5e530679c0fb9d15632f23389d": {
+      "path": "assets/5f90dbe96b4f70d49fb5240dd23dca727f58eec6d03ba39a2f24c39beb5e8189.webp"
+    },
+    "img-e9652fc398bd4f2a584b89c34c62432c": {
+      "path": "assets/076bcfc2c0f2055b42a375604d01db8dee1650a8ccbec79b91317ebceed6ca97.webp"
+    },
+    "img-a55472a699d3c28239ba32c05bd3e6cb": {
+      "path": "assets/54441694c97be0f55f5d05a5b3651f28ce0e8af6a803dfce0d9542d81ec42dca.webp"
+    },
+    "img-0fe4101794f3926888aebe79dfce3154": {
+      "path": "assets/3b8c4cb2f8a52791487e9298aff67d251dd0f8a3ad72e22231ba52133aa4bb46.webp"
+    },
+    "img-23958ccdcf3ae733d5b35d27a7f6a482": {
+      "path": "assets/6a6ab3c5d31032e0ed3415868ce8c8f26524761c1a8cb24e5b9362c2f1e20977.webp"
+    },
+    "img-6a809c2c3a8c41fbdb8d9772e3aad130": {
+      "path": "assets/6746a9b939bbf584de21c992a05f4ff6bf4a9675c8c52b2f94873f056fce661b.webp"
+    },
+    "img-5c88a75b58ea4d61358506b9ae763b0e": {
+      "path": "assets/2985a3fc7371f343331e7b8a2efd29295870a9eb08f91e8db4fc6c462ab8e895.webp"
+    },
+    "img-ca893b5d36b90751a78537c5396c1d66": {
+      "path": "assets/5166c9766199e796a6c0d87a08b15cc1a30aef0dcc6876aeef856568a4d64250.webp"
+    },
+    "img-d836d0ed10b1b7c1f403e8cc3413eb0e": {
+      "path": "assets/f9d2a55d4ed3289c23f4b3517f886c0923f01f40b904838aad1e99b73a47b6a2.webp"
+    },
+    "img-8d7d28d1cf81824933341381edee217a": {
+      "path": "assets/3d9837894b25d6e65ccdec2c770f365ab136821766da416ec45ecdb2c6eac4d2.webp"
+    },
+    "img-40f4c8722394fe6277b3e4b0d4c6c6c6": {
+      "path": "assets/2b736195e47c4a2615dc8db59eafcd4de992a93b9da917d0707ee9e08ddcec53.webp"
+    },
+    "img-1ccfb094ad14e4b5b3970bbc45b6f77b": {
+      "path": "assets/0bc5c6bf7bd9d5b1d497f793f26bc6108f565a2cf529123fe929bc16446cfd57.webp"
+    },
+    "img-88425a6e9c8a0c82dab609a256f97288": {
+      "path": "assets/16c71f4261f08cf506c1138f15c8ce8b6d65fa64e6ce47136f6baaaa883d158f.webp"
+    },
+    "img-78881bd1179bce15eb49dafb2779af4b": {
+      "path": "assets/b02b1e221099fb29f88e031bb2bd1129f9067d2e0e46105e1a3333403431d19d.webp"
+    },
+    "img-04143de71f83b2ed4854ee08291ed473": {
+      "path": "assets/40a509376927f7767de451140d4e65dcd5af8763a0f9d1117c31cafec0d978fe.webp"
+    },
+    "img-7f40d82dd7ef8759c83274b0a9a73000": {
+      "path": "assets/7a4458db886399c7b4cc6df190e6639e202227ac902e642729330fb758e26367.webp"
+    },
+    "img-78ffbfa8a8532b9e77a86e1f494a0076": {
+      "path": "assets/1a1f09d63a53aa242af24055fbd4f08878e77e2f3ed1f3af87e4a051b4a149f0.webp"
+    },
+    "img-4d247914a3ca2dc3b593a77e5b43502d": {
+      "path": "assets/06be4831b884e6ace862d3f52b59b9a318f45e959c57ff3dc123f5b32d3215c4.webp"
+    },
+    "img-7b707530986ccc60aaa04d637c47ead4": {
+      "path": "assets/05be2c6a5767b318ff6bb3836498a8614c706ff7150381fe702e31bac1798534.webp"
+    },
+    "img-9b2b7fcc1b6fd87e536b61bdc80b091b": {
+      "path": "assets/312dc3e333471440012c8886be06cbd6c9e859bd16cdbfc2d6f424f42039bcf5.webp"
+    },
+    "img-0f97672e644751bcb012276ccf272983": {
+      "path": "assets/9a1d61b11c8ec227f1d09e349a2ef3dbd6cc73a18ce7b3c53e7ec3eda3dd954c.webp"
+    },
+    "img-b2163355873cc76d6731372550ba7708": {
+      "path": "assets/3cdb24aa362251d64d4e44746b588fefb9d7900f9a58ea003cc85ec0ca93bc8c.webp"
+    },
+    "img-f0a13e69f431c017b12dd197f9b6289f": {
+      "path": "assets/52b1da0662bdab512ad4db07b54fd00440222e53183abe891bd7804abf48548c.webp"
+    },
+    "img-394ef3c5ac7c5b050d421f32aa545ad0": {
+      "path": "assets/f313de2295fe7bc3d5db419ac22d4d907c5ebf826ced32845f870abbc5d43469.webp"
+    },
+    "img-8e905457ccdce29fc406af39a499536e": {
+      "path": "assets/809d420513a3f4660e5f7c0b3ac77cfc13892bd4adef9ff97accc4c9ca5f4d3c.webp"
+    },
+    "img-8a6bba7332b7713d57156f10002ab092": {
+      "path": "assets/6f15554e708450977481eac562e01c5fe912bf663280f41e0a64be5941d75f42.webp"
+    },
+    "img-344ea00e94ae2aed83bf15a4e051149e": {
+      "path": "assets/77e7b8659ce23588ec7df76cb7886aacfcdad95be633933300972b359cae4cfa.webp"
+    },
+    "img-a690ed4fd0aa93a765838cc66fd0bac3": {
+      "path": "assets/152e0a3a4d85fc42aacb5798d5d155f1e3748d47f2129d442193eb7eb55f8026.webp"
+    },
+    "img-56f4f9886e8d0cbaea49412800fbe907": {
+      "path": "assets/7d229f5a60344b79c6941b4351a5c0333f70cd88bbdd2062dfd104d9e3520505.webp"
+    },
+    "img-fabcc017bf25db27dd8f631dbef9c754": {
+      "path": "assets/26783e5d31b005db81376e018f4d535d483695dbfd0c4b0925de209aef74af3a.webp"
+    },
+    "img-f67ca4905bdffeffbbcce983f58ebb48": {
+      "path": "assets/0dc7d859b5eed702af81140132c3bb07538b08bd0e89377856d8650e5cf70f16.webp"
+    },
+    "img-169a18b21b15f8091c7e83f34512402a": {
+      "path": "assets/9cf2d55692fe29d4166e794c2d84df1568528942a83e0f0497b66766854dd55b.webp"
+    },
+    "img-29a7c28a9de81cbddda142fcd3c1ceea": {
+      "path": "assets/b5c0a0104820b6ce532e98567981d8a0f759e75321fab435a528e248f7cc4d6c.webp"
+    },
+    "img-b919d55e8acc12702fdfc423e51ca142": {
+      "path": "assets/9a18d91823a57845a5236798569d4a8ddac77b6994346acb0cea1dfde3f0aa39.webp"
+    },
+    "img-b9a790737345aef8288a693ad29422f6": {
+      "path": "assets/976103af4b2ba542716080e6e6a766dab33334aa7015b0088c592e6466b60bfa.webp"
+    },
+    "img-d7bdf99faff0d61a1cd293fa5bd02b90": {
+      "path": "assets/fbbff603f847528a2d40fce804a8b69ec8a0661866cb930d018be520abb4656b.webp"
+    },
+    "img-51eda2d64c918da1d4386ebfc685e5b7": {
+      "path": "assets/aaff71ca9d1e84932857c8471b1b1aa2b44df3308e0225e8addee48932d05326.webp"
+    },
+    "img-426daf9307de7b773cf67b56bbf0e2a0": {
+      "path": "assets/e759ad78c486c8a8ed327a4ef9d042bc544e751880558c2941cd7ee7754111b3.webp"
+    },
+    "img-05f463bc9a4f457b7b16c17ceb7a5ed8": {
+      "path": "assets/aa26acda10ddc0ab3e53310eb2c6f7a15408939f3fb5af7d6e4f002d2ad29332.webp"
+    },
+    "img-da84587881fa65db1ac93d40dd918b20": {
+      "path": "assets/0e2f7cd2309752b0acc720d1157ca3db8d5db103a33d785496f6a544f3952e97.webp"
+    },
+    "img-3d5f4a26dce392a089613d184b660e62": {
+      "path": "assets/5afcdcb83f8f56b195e971343f7fac8f75fd20c2497f56941b8fd19706c855e1.webp"
+    },
+    "img-e635af1bbb10d2eb3aa6262395145629": {
+      "path": "assets/0dacb3e679a7fd78fe5fab765a8319a9ded5c03c6f9f1b0afbd8c299d4a3ee33.webp"
+    },
+    "img-67287b7b0edcf0538d731d4470961e93": {
+      "path": "assets/5cc3b262f975ee76e9d7095e4e5ca345ad8d2d9f2da56da020bfbf4107d0857c.webp"
+    },
+    "img-9154484d80f51aa589089fb4a84d0e86": {
+      "path": "assets/70bbe094835130d650c4715580f764d374e2d46cf98f375e71802e8010cfa90a.webp"
+    },
+    "img-3a8d7e53919ecc8adca84451bab75062": {
+      "path": "assets/19c2c5d7d99505bddb8245af20c83906281b847f60334aa7c2eab94988f53757.webp"
+    },
+    "img-d7f619ebb1a03f3ed59f0ed49876b480": {
+      "path": "assets/d9abe958be66fa9a69dae2dd387abcbc84d79afeb593ca2112c42b2462baea10.webp"
+    },
+    "img-0bbab3a96b8b619eecf873bcd7b37975": {
+      "path": "assets/38390fbd984218f2536d08d542d97dfe0412646fac8c714ef017147d4696c169.webp"
+    },
+    "img-5521d00f8c214bb6446396b7cf20bf29": {
+      "path": "assets/647147cb147cb224bca203e9983e1e2523e940125dbdb930f479aa1817cebb54.webp"
+    },
+    "img-ffa3fdf523d91ccc433b1953b5eb4aa1": {
+      "path": "assets/f62d83bf93ac216137638bcd4dedf1370e359bdbbd711cfe9da25f6a98f2bff3.webp"
+    },
+    "img-b56c93acf98ffb88a804e2105f7330ec": {
+      "path": "assets/76612e8d2faf5847b487b97067ab34be2e31dcefc1380edbd4547726a42ea2b1.webp"
+    },
+    "img-f373b910055f421ad5eb64c1654855d7": {
+      "path": "assets/336dddb9dcb34e77b6a104cf623619bf1b13c30bae0c56b64db13c8a18736c5b.webp"
+    },
+    "img-6e5b379b0e935976a6fa4077614431d4": {
+      "path": "assets/d3afd505c5b9cde7bb5c77479a3627d75e4c6dc4c729eca6b141a6c84a1f7864.webp"
+    },
+    "img-20451dceef2ad1908afafe2e0142e3a5": {
+      "path": "assets/0c95dd158ec5e0f3636d82f7f49986573e06888200a854daf214888e430cf13d.webp"
+    },
+    "img-8215ee96b16325779d686c491fc7a722": {
+      "path": "assets/34992bb37a817860e1d155062f7536fca1b511af34e8551b72ac418dc56fbc8e.webp"
+    },
+    "img-1daa3ca710df7d5bb988338e047a7506": {
+      "path": "assets/c8029399c0b95209733413ee96fadb7b3a9d72dc3363814c0bec9a920366b1ca.webp"
+    },
+    "img-f88761264ebfd4eeffb454ca9880d3bf": {
+      "path": "assets/f79c7823c66778806e385b496ec7a363114ae3056008759294ce1539adecf5e1.webp"
+    },
+    "img-7edb6281c27b220cb662fba51218eb27": {
+      "path": "assets/e9e5c43e997ac976f11fd28111880d5f70de0da07eda6114632f987b31d69d8b.webp"
+    },
+    "img-86e2c500fa57eed4e420d4cdb6e861e4": {
+      "path": "assets/39bbae58d28062209cf9d1788ac118ae8144cfdfb47dee08fe561e8b5c71c095.webp"
+    },
+    "img-0a99da81a0411d0be4b30372a93d85c4": {
+      "path": "assets/19e14dbad4bda9b34a97354d11c24596a90554b4c074d2e4cb0e38c3d1450ebb.webp"
+    },
+    "img-5968f4ee2a0e7444317271fa7e083038": {
+      "path": "assets/114825e6bb579405bb5a7e995a7086007e4f0394ec46ca62422c27c75d45a9d0.webp"
+    },
+    "img-3df12bd83b0a8f0b457e10c02354b34f": {
+      "path": "assets/301000aaed690eac24ddb717b456f80966e6c433be2143a7bf0df0b42eebd029.webp"
+    },
+    "img-a7772a6280500a418df26f41095744b5": {
+      "path": "assets/d5604d8df31248a29a8688e1f0a6c25fbe4732bbc8f043e11ce8f47f6c0a714f.webp"
+    },
+    "img-4672c99546d28971ddb36aebe2f07fd3": {
+      "path": "assets/f83b798c2f3bc6bc18b7c7b3e0c8d910adeffcd136e515ee9219cf9effc0c16b.webp"
+    },
+    "img-5123b39d4f3d6fc6f79e8280eb739b93": {
+      "path": "assets/332b58bb54ec51e9e3b185d2ede012d77bf1ba64bb547654abd0dc7f12caafa5.webp"
+    },
+    "img-d70f89df5e47e4cf4f2dc62511d30a25": {
+      "path": "assets/a00ba669ab395a12aa6c0a892d1f4f257b2b154d44d1bbd45c0f7ead6ea94b4b.webp"
+    },
+    "img-f779939c0ad402cdbfdfeb9d8bfcd6dd": {
+      "path": "assets/7b5366f5a6d46a2946e3a6cafdf0bd03e4c856b20c5684f0922fb0c14c4a75b0.webp"
+    },
+    "img-2073d7b92ecbd01a5e7428570fb01faf": {
+      "path": "assets/9fcde8a463d071d64fd1e4dbc3da0545e876b1983ae14e17ff49c628c93d14cb.webp"
+    },
+    "img-03b7934369634c3066884c787c155d08": {
+      "path": "assets/cf57801f67ff91d78bd541ee7f57eb0ef2982a2c6f0dedbec2c38a9f7ba6c03c.webp"
+    },
+    "img-3f4aaf66d847463e871f565a48d9479c": {
+      "path": "assets/930ae30973152e9bc3418af057d2f33076cd8e15f058074005beb9dd45f57659.webp"
+    },
+    "img-a6daa6dc34d534e0828e1e5c7c164ef8": {
+      "path": "assets/12b9c7ecf2e50c60eaec3b7920251360388d8f882d4e3f99c518a2381c712ee4.webp"
+    },
+    "img-9ed2acd812bf64204174956d1e280632": {
+      "path": "assets/00d559c1d28b9f27fd3e7cc50c3ac34954cfd4f0d96744895636b4770fa0160b.webp"
+    },
+    "img-d3ab1eb297df3be9f3a35b0499b10c67": {
+      "path": "assets/e1a091ccd4ae7862cb7baa5902bc20b84770aebaae5ec6d52407e60d2e80a420.webp"
+    },
+    "img-1574eaab40fda064cad990efa7ec4a21": {
+      "path": "assets/b0ab183855a0e9c8138bf846d6cf5ade2d3f5c64afd704da70845cc65987f3ad.webp"
+    },
+    "img-6bbf06c29522a970327d7ab1983f85ac": {
+      "path": "assets/dc1c5a7c957b983be2b913773eba9c3fac122ffddd17adddf09dbd30b5319033.webp"
+    },
+    "img-f56ec6fc3abd2b76ec3c7ba79b97ae0e": {
+      "path": "assets/24f8021cd0d48c4c3f579d7b68f27c215af1fcfd7ee62ce84d65f522ada430cc.webp"
+    },
+    "img-a1975338f744b59604f10ebf77ff6436": {
+      "path": "assets/a942ef380900477ac6d162412f37f3e299076d16ec1078de9d7eb39d5e3ab7de.webp"
+    },
+    "img-552f155f88ba70c95722c4481a7c5bde": {
+      "path": "assets/768cc76e7e64c771db7d83f9d78ffe24aee5cee4e69447092a4feb810bac0d10.webp"
+    },
+    "img-f3dc3a84339a1eefd6a50fc26158b491": {
+      "path": "assets/b17360221c36465bc655be892044c949e6d7d43240bb743e322cff49a6b3038f.webp"
+    },
+    "img-3a269bcec4b2f2536f68c9a421ebe701": {
+      "path": "assets/002b23ec0a922b73ebe3d817494dbacf38723f5b72c681110453b25de79602ae.webp"
+    },
+    "img-a2e0eb81a1b4d6cc62f9c9fe8a8daf4e": {
+      "path": "assets/219e3f51f62546e5824bec266229d96542b2790b318a3f2eb84a072271064edb.webp"
+    },
+    "img-8fd5d774744126daaa43727d1ec79639": {
+      "path": "assets/83727e183f55333845b15b94bcf1593fcf5ec3bf147f91aabf946e95dbbdb99e.webp"
+    },
+    "img-4d6e9cfc88a0304e86e468644f560591": {
+      "path": "assets/f7f37706b7972fde5e04064973b2fabf8b106d849aa5821d835e2a928b4981b2.webp"
+    },
+    "img-b5a5563be528c88a6b01a4806a3d7f6f": {
+      "path": "assets/1e6baf5da818b859f44a3897bcbebf95066f702231608bf4115ae910fa560719.webp"
+    },
+    "img-cc1a4893db016930a933e41738db7e74": {
+      "path": "assets/529cbddea55cf3cf1140addc8a164c8d9dc75244dde00430c319938db312c86e.webp"
+    },
+    "img-348105bb517c0a8bebf42ece1c11c4b1": {
+      "path": "assets/9a60926f5df661f3cbc2651d5b7c20306a1703b42a2fa997676b9d16431f5d07.webp"
+    },
+    "img-ae423678e06ca2e2523decbcb0d80ff9": {
+      "path": "assets/35a8c63734bbf0ca88520d0d4659b94b87d31cea6e46c4258c81be3d786fbae8.webp"
+    },
+    "img-2343210f03465090ecd9b5875b85326e": {
+      "path": "assets/fc2dc6764c2dc77193f31d6620fe263122372ece956f64db5a6f6202c4c116d4.webp"
+    },
+    "img-efb8b896513a97dfb706bf5642539e9b": {
+      "path": "assets/b2de14a80acd2d5a651ef6ec0f989fe37a3b61dd4d3af2b01a1c49f47ef105c3.webp"
+    },
+    "img-61d57523d209e955a7b75846599635e4": {
+      "path": "assets/f4f62e8fbdef46a8b8713890ed51a99ba05cca53e01e9a0d672223fbe6b09bf1.webp"
+    },
+    "img-4e79f2577bc8d4943ae0c93e20584a6f": {
+      "path": "assets/35e62298058fe58cba76d39f97b751e12ee652e8e654682d1d50c8c51b711e1c.webp"
+    },
+    "img-aa17ef4cba28e707c3274af0027c3be5": {
+      "path": "assets/b165e7c75d8be78a8ac7b992fc941cc82698d40a38f92ac1e53d9653ff3a3ecf.webp"
+    },
+    "img-e36f58e683baf0c21cc00ddfa36ceaf7": {
+      "path": "assets/e82780b6982aa126559899b0b496650fa8ffad85b46c4daf9872901af055d813.webp"
+    },
+    "img-8fb29911063dbbd6e082ef54d8ffabbe": {
+      "path": "assets/cf35c140136e195cc11058079c8f9e0c11aed96b6408afbe74589908d5c459da.webp"
+    },
+    "img-7b8a2335911ab03a7182d3f5a933b5a9": {
+      "path": "assets/20f1d6cbbac9e4802928978561d395b8da5698385b6581a16ff2ad7ba04c5e25.webp"
+    },
+    "img-4ced68061c3bf4e285bfca532aa16484": {
+      "path": "assets/02d39667286ca1aa0335e57344f6be43e3bee80c1d8da6a0c4b3dd2eeb451e6d.webp"
+    },
+    "img-4043d59d232cb2a281531b7a8e4f5a78": {
+      "path": "assets/f3b8446204cb57beef1ec757f1b6c24a0ab6588f177598015faab0b698be6ace.webp"
+    },
+    "img-39801e59557206f929bc9993c725da2b": {
+      "path": "assets/35777672ee92778ce2825a6ca0ca3708e460bbed7c01c0111599acf8267862b0.webp"
+    },
+    "img-f0c6338f75536899863973de44f9c3b1": {
+      "path": "assets/aca2f29ae5f357f54482e84f017b6a056fd7c4fbb748cfe836d702bf16f6fcb1.webp"
+    },
+    "img-e63d0abbfb813a98246b345c3be3ac63": {
+      "path": "assets/d63b88b7a814466810de9ea7033a7a11544c841ca92f9da4e209407bee8edcde.webp"
+    },
+    "img-946c641e5d20857ef7140c89120f65cc": {
+      "path": "assets/4dbae82c846c6b692edc6a9eb30db0918b5f278d0d244efa73cb653fe7bc82db.webp"
+    }
+  },
+  "nodes": {
+    "yaoxing": {
+      "name": "妖星乱舞绝境战",
+      "title": "【MMW攻略组】妖星乱舞绝境战文档攻略",
+      "short": "绝妖星",
+      "introduction": "<figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-0330291d71c47d7c2583345f4606a1a9\" alt=\"妖星乱舞绝境战封面\"></figure><p class=\"guide-center\"><strong>异国的诗人屏气凝神，想象着一场不同于眼下世界，而是在遥远的另一个空间所展开的激战。</strong></p><p class=\"guide-center\"><strong>那是朦胧浮现的梦境，还是转瞬即逝的幻影？</strong></p><p class=\"guide-center\"><strong>面对虚幻的小丑，一场真假难辨的战斗即将开幕！</strong></p><p class=\"guide-center\"><strong>更新进度</strong></p><p><strong>5.21 日 17:00  建档</strong></p><p><strong>6.02 日 22:14  P1初版解法完成</strong></p><p><strong>6.03 日 02:20  润色了P1的部分机制描述，神像2增加了盗火队的解法</strong></p><p><strong>6.03 日 05:40 确认P1存在强解密，P1全部解法可能要重写</strong></p><p><strong>6.03 日 06:07 确认了神像1和神像2的解密部分，对解法做出了修改。</strong></p><p><strong>6.03 日 16:07 修改了神像3的解法</strong></p><p><strong>6.03 日 22:25 完善了P2遗弃末世的机制描述，增加了盗火队和灰九队的解法</strong></p><p><strong>6.04 日 01:57 增加了P1神像3盗火队的解法</strong></p><p><strong>6.04 日 12:45 修正了P1神像2【1A】解法的补充描述；删去了该机制的解法3（beta）</strong></p><p><strong>6.04 日 13:04 补充了P2异三角的解法</strong></p><p><strong>6.05 日 21:45 补充了P3一运的解法</strong></p><p><strong>6.07 日 19:22 补充了P3二运、P4和P5的机制信息</strong></p><p><strong>6.10 日 14:37 补充了P3二运的打法和第一视角</strong></p><p><strong>6.10 日 18:36 补充了P4和P5的解法</strong></p><p><strong>6.13 日 23:24 补充了P1神像2解法2的站位规定、神像3的盗火固定雷火站位，P3一运夜音式</strong></p><p><strong>7.01 日 22:14 将神像3解法2的站位按照目前通行的标点方式重绘了；将标点准则规范为目前野队常用标点</strong></p><h2><span id=\"bookmark-bc8e2c7e1849103e0e3d1bd1465048e884ab947fd5542f11aa7a9935d7e7830c\"></span><strong>攻略须知（重要提醒）</strong></h2><p>● 图文攻略实时跟随第一梯队开荒进度，分享新机制信息及有可能可行的解法，其中：</p><p><strong><span class=\"guide-color-red\">【已经有队伍实践过可行的解法】以【队伍名称】来命名解法；</span></strong></p><p><strong><span class=\"guide-color-red\">【未经过实战验证或样本不足的解法】会暂时以【数字序号】来命名解法，并标注【</span><span class=\"guide-color-red\">Beta</span><span class=\"guide-color-red\">】，仅供参考；</span></strong></p><p>文档早期阶段各方面可能相对较乱，且可能有错误信息，后续会逐渐优化。请积极反馈。</p><p><strong><span class=\"guide-color-red\">● </span><span class=\"guide-color-red\">如有纠错和细节补充，可以在批注部分反馈：鼠标点击对应文本，再点击右侧出现的气泡图案即可进行批注。也可以通过攻略组讨论群反馈：</span><span class=\"guide-color-red\">685515765</span><span class=\"guide-color-red\">；反馈时请自备对应视角，避免误传假情报导致文档误导玩家。无意义的吐槽批注会被删除</span></strong></p><p><strong><span class=\"guide-color-red\">● </span><span class=\"guide-color-red\">文档可能会经常性变动，请关注页首更新记录，并根据需要自行备份保存一份；</span></strong></p><p>● 浏览推荐：文档基于PC端浏览器进行排版，推荐使用电脑查看本文档。</p>",
+      "preparation": "<h2><span id=\"bookmark-e4e48fc96d4bbabc375ce97fce56aeee01894331e0ace0ae7d6cda17bac44a37\"></span><strong>战前准备  </strong></h2><table class=\"guide-table-grid\"><tbody><tr><td><p><strong>项目</strong></p></td><td><p><strong>详细</strong></p></td></tr><tr><td><p>等级限制</p></td><td><p>战斗精英/魔法导师 100级</p></td></tr><tr><td><p>品级限制</p></td><td><p>平均品级790～</p></td></tr><tr><td><p>品级同步</p></td><td><p>795</p></td></tr><tr><td><p>参加人数</p></td><td><p>8人</p></td></tr><tr><td><p>时间限制</p></td><td><p>120分钟</p></td></tr></tbody></table><h3><span id=\"bookmark-a1ba646bec3f33a4182ac077ce972eb22c21b8b81ebeb5cb31ac73b991f4a186\"></span><strong>任务接取</strong></h3><p><strong><span class=\"guide-color-green\">≪</span><span class=\"guide-color-green\">开放条件</span><span class=\"guide-color-green\">≫</span></strong></p><p>  ❗️ <strong>通关「阿卡狄亚零式登天斗技场 重量级4」后</strong>，与图莱尤拉 (X: 11.1, Y: 14.7) 的NPC“异国的诗人”对话即可开放。</p><h3><span id=\"bookmark-ee636176de29a466a23057c925be92ea496307081b0be9f64e7a667f9d707e2a\"></span><strong>副本场地及标点</strong></h3><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-6a9ac10d2ca1b468f271104ff9e38103\" alt=\"场地标点与正点距离 · 正方向标点，适配神像3回转寿司解法，正点距场中为12M\"><figcaption>正方向标点，适配神像3回转寿司解法，正点距场中为12M</figcaption></figure><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-d087a7ab4fe78f136dfcc24ede3fec65\" alt=\"P1 场地\"><figcaption>P1场地</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-46e1f0258f2cdc70e423378a43c8b910\" alt=\"P2 场地\"><figcaption>P2场地</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-81f9549581b2dd2da8633afcf790b884\" alt=\"P2 运动会场地\"><figcaption>P2运动会场地</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-157820d3ad6d51e407d525248acfbe71\" alt=\"P3 至 P4 场地\"><figcaption>P3-P4</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-3479c26ef9bc5457829e52b909aee3bc\" alt=\"P5 场地\"><figcaption>P5</figcaption></figure></td></tr></tbody></table><h3><span id=\"bookmark-792d48d30ee6ea786b15c275a5184b4630bb7209484d790bd9e32be51c753e14\"></span><strong>副本优先级</strong></h3><aside class=\"guide-note\"><p>本攻略<strong>默认采用{role:tank}·{role:healer}·{role:dps}</strong>优先级，<strong>常规八方站位。</strong></p><p>后续可能会随着解密进度而改动，可能会在开荒期出现前后优先级or站位不统一的情况，后续会根据副本整体进行调整，请注意。</p><p>如存在后续可能调整优先级or站位的改动，会在对应解法下进行标注，在整体改动前暂不会进行正文修改，如有看法可在正式改动前批注or通过解法讨论帖反馈。</p></aside>",
+      "home": {
+        "references": [
+          {
+            "title": "竞速赛专题页：https://kfk.xivstrat.cn/",
+            "url": "https://kfk.xivstrat.cn/"
+          },
+          {
+            "title": "NGA反馈楼：7.5版本 妖星乱舞绝境战 图文攻略&解法讨论楼",
+            "url": "https://ngabbs.com/read.php?tid=46904836&_ff=698"
+          },
+          {
+            "title": "NGA前排开荒观战楼：​大概是观战楼吧",
+            "url": "https://ngabbs.com/read.php?tid=46896797"
+          },
+          {
+            "title": "P1阶段·整合文档",
+            "url": "https://mmw-ffxiv.feishu.cn/docx/RbDJdUssUoEShxxRAVjc037lnrh?from=from_copylink"
+          },
+          {
+            "title": "P2阶段·整合文档",
+            "url": "https://mmw-ffxiv.feishu.cn/wiki/ZKrJwMt2kiBDaFkN5t4cQxren4b"
+          }
+        ]
+      }
+    },
+    "yaoxing-p1": {
+      "title": "P1：凯夫卡·众神之像"
+    },
+    "yaoxing-p1-m01": {
+      "title": "阶段通用"
+    },
+    "yaoxing-p1-m01-pr01": {
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-e2ed90610ed5863aa0e10b0e1332265a\" alt=\"P1 阶段通用 · 图 1/3\"></figure></td></tr><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-d563da9bf285201fcbd52ac7648b6c6a\" alt=\"P1 阶段通用 · 图 2/3\"></figure></td></tr><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-efa24b3ac165d84956d524e867d8a222\" alt=\"P1 阶段通用 · 图 3/3\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m02": {
+      "title": "恶狠狠毁荡"
+    },
+    "yaoxing-p1-m02-pr01": {
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-60\"><img data-asset=\"img-5beffccfe7579cfb4b1d7979e205afab\" alt=\"P1 恶狠狠毁荡 · （对T扇形死刑*2）/ばりばりルインガ · 示意图 · 死刑点名预警\"><figcaption>死刑点名预警</figcaption></figure></td><td class=\"guide-cell-top\"><p>对一仇的120°扇形死刑，接着打二仇。</p><aside class=\"guide-note\"><p>【{skill:\"恶狠狠毁荡\"}】对{role:tank}死刑伤害约<strong>100W</strong>，为<strong>魔法伤害。</strong></p></aside></td></tr></tbody></table><aside class=\"guide-note\"><p><strong><span class=\"guide-color-sky\">·</span><span class=\"guide-color-sky\">防护职能注意</span><span class=\"guide-color-sky\">·</span></strong></p><p>该死刑可通过<strong>挑衅</strong>来让两次伤害都打到一个人身上。</p><p>在处理该机制的过程中，如果{role:tank}持有伤害降低，则可能导致开启盾姿后仇恨依旧不稳。</p><p>建议在有伤害降低的情况下，双{role:tank}停手处理该机制。</p></aside>"
+    },
+    "yaoxing-p1-m03": {
+      "title": "众神之像 1"
+    },
+    "yaoxing-p1-m03-pr01": {
+      "title": "玄乎乎魔法",
+      "content": "<p><strong>冰火雷（看圈的颜色，上下顺序并不固定）</strong></p><p><strong><span class=\"guide-color-red\">火环</span></strong>：效果为分散或分摊，<strong>分散点全员</strong>，<strong>分摊点1TH和1DPS</strong>。</p><p><strong><span class=\"guide-color-sky\">冰环</span></strong>：对角的双扇形，效果为固定打左上右下或打右上左下。</p><p><strong><span class=\"guide-color-violet\">雷环</span></strong>：平行的双直线，效果为打13或打24排，但会斜45度。</p><p class=\"guide-space-before\"><strong>真假：</strong></p><p>如果是蓝球，代表是真，按照机制提示效果处理；</p><p>如果是红球带问号，代表是假，按照机制提示反过来处理（假分摊就是分散，假分散就是分摊，有AOE范围提示的则站在危险范围里）</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-83910832a3738b27e73258686a3deb27\" alt=\"P1 众神之像 1 · 第一轮 · 火 + 冰（图中均为真） · 图 1/8\"><figcaption>第一轮 · 火 + 冰<br>（图中均为真）</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-10a4a50ea4273d798968c543c20a6232\" alt=\"P1 众神之像 1 · 第一轮 · 火 + 冰（图中均为假） · 图 2/8\"><figcaption>第一轮 · 火 + 冰<br>（图中均为假）</figcaption></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-0050a5146cd65aa1a2fd3016ecca9259\" alt=\"P1 众神之像 1 · 第二轮 · 雷 + 冰（图中均为真） · 图 3/8\"><figcaption>第二轮 · 雷 + 冰<br>（图中均为真）</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-a8a4521f2a0c61c9a0c3bff8c3c18809\" alt=\"P1 众神之像 1 · 第二轮 · 雷 + 冰（图中为假雷真冰） · 图 4/8\"><figcaption>第二轮 · 雷 + 冰<br>（图中为假雷真冰）</figcaption></figure></td></tr></tbody></table><table><tbody><tr><td><figure class=\"guide-figure guide-figure-w-60\"><img data-asset=\"img-bcc52554b4705c3659cdec8fd20c34f2\" alt=\"P1 众神之像 1 · 火分散点名 · 图 5/8\"><figcaption>火分散点名</figcaption></figure></td><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-5d5f7c7c83bf2fa61ddc9029323e8a65\" alt=\"P1 众神之像 1 · 火分摊点名 · 图 6/8\"><figcaption>火分摊点名</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m03-pr02": {
+      "title": "神像连线",
+      "content": "<p>连接随机4TH或4DPS的连线（减员会点其他组的）</p><p>稍后以神像为击退源，向南击退连线玩家。击退距离约半个场地距离。</p>"
+    },
+    "yaoxing-p1-m03-pr03": {
+      "title": "神像激光",
+      "content": "<p>以神像为源点的直线激光，点随机的2TH和2DPS。</p><p>激光判定的同时会在点名玩家的脚下生成一个塔，塔需要至少1人去踩。</p><p>激光伤害附带易伤，持有易伤的玩家不能踩塔。</p>"
+    },
+    "yaoxing-p1-m03-pr04": {
+      "title": "连环环陷阱",
+      "content": "<p>点1TH和1DPS的DEBUFF。</p><p>倒计时结束时，会对持有者周围造成小范围分摊AOE，附带以持有者为击退源的小击退，分摊附带人数检测，必须要四个人一起分摊，同时将该DEBUFF传染给受到伤害的玩家中任意一人。</p><p>该机制会叠加BUFF时间，需要正确解密否则将无法进入P2后的阶段。</p><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-7b94fb2f2c66a5dedd3eabb2a37f4b99\" alt=\"P1 众神之像 1 · 连环环陷阱 · 图 7/8\"><figcaption>连环环陷阱</figcaption></figure></td><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-7fc852cca56d597d8386d8dc6f771aba\" alt=\"P1 众神之像 1 · [连环环陷阱]效果介绍 · 图 8/8\"><figcaption>[连环环陷阱]效果介绍</figcaption></figure></td></tr></tbody></table><aside class=\"guide-note\"><p class=\"guide-center\">真棒！恭喜你们——错得漂亮！</p><p class=\"guide-center\">下次我们换个花样，玩 到 尽 兴 吧！</p></aside>"
+    },
+    "yaoxing-p1-m03-s01": {
+      "title": "解法1：盗火1队&amp;灰九等",
+      "content": "<p>机制开始前按TH左DPS右分组，正常情况下连线只会连线一侧四个人，如果本组被连线则靠近北侧准备被击退</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-64a15e0fd9e386147d385e6ce5ac7488\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 图 1/8\"><figcaption>TH左{role:dps}右分组</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-5161700ea8f4fec429e40e91024f14b6\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 被连线的靠北击退 · 图 2/8\"><figcaption>被连线的靠北击退</figcaption></figure></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-c94b560ef7fb7e6b1c08fbb4c0af87f2\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 图 3/8 · 近战靠近远程远离，13左24右\"><figcaption>近战靠近远程远离，13左24右</figcaption></figure></td><td class=\"guide-cell-top\"><p>同时观察属性，这一次一定是冰加火，根据特效找对应的安全区，被连线的组如果已经在安全区里要尽量靠场地北侧击退避免到击退太远来不及跑。</p><p>火如果是分摊在安全区靠近{entity:boss}分摊，如果是分散按如图所示站位分散，近战靠近远程远离，13左24右。</p></td></tr></tbody></table><p class=\"guide-space-before\">接着在场中按H2H1STM1、D1234的顺序排成一行，神像会点2TH2D。被点了的往后退。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-ddf363b04f21b0b44c622ed611b36e9b\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 图 4/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-8418f1c3f97d75b67f96b426d719ca0d\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 图 5/8\"></figure></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-8802be2875bcc4e52b765e6321e9dd40\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 图 6/8\"></figure></td><td class=\"guide-cell-top\"><p>被点激光的玩家脚下生成塔，剩下的四人按相对位置踩塔。激光和踩塔的伤害都较高，请做好减伤。</p></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-1a5c8ec9894c8bb4a1fb077a4eb856ff\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 图 7/8\"></figure></td><td class=\"guide-cell-top\"><p>塔判定的同时，{entity:boss}读条【{skill:\"连环环陷阱\"}】。点随机1TH和1DPS陷阱DEBUFF。</p><p>持有毒的TH站在D点，DPS在B点，其余人靠标点内侧，分摊并往对侧击退传毒。</p></td></tr></tbody></table><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-e9d3137e0ba062f858539394e5bbbf4f\" alt=\"P1 众神之像 1 · 解法1 盗火1队&amp;灰九&amp;……等 · 图 8/8\"><figcaption>处理成功会触发台词</figcaption></figure></td></tr></tbody></table><p>最后处理一轮真假冰雷。根据<strong><span class=\"guide-color-sky\">冰环</span><span class=\"guide-color-violet\">雷环</span></strong>的真假区分安全区即可。</p>"
+    },
+    "yaoxing-p1-m03-s02": {
+      "title": "解法2：盗火烬式",
+      "content": "<p>初始仍然是TH左，DPS右。连线出现后，<strong>被连线的一组去远安全区的半场，未被连线的一组去近安全区的半场。</strong></p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-e72febdd5c9e211a0fe10985ee6c641b\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · 图 1/9\"><figcaption>开场预站位 TH·{role:dps} 左右分两个半场分组</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-41b3b09e42c02d7a728b9b8f1077ad87\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · 被连线一组去远安全区半场 · 图 2/9\"><figcaption>被连线一组去远安全区半场</figcaption></figure></td></tr></tbody></table><p>分好左右半场后，被连线的玩家准备被击退。没被连线的玩家可以直接前往安全区内站位。</p><p>击退前，观察{entity:boss}身边的特效，确认好<strong><span class=\"guide-color-red\">火环</span></strong>的真假，在击退后准备分散或分摊。</p><p><strong>若为分散，则按照面向{entity:boss}、{role:tank:MT}组左、{role:tank:ST}组右、近战靠近、远程远离的逻辑分散。</strong></p><p><strong>若为分摊，则靠近{entity:boss}进行分摊即可。</strong></p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-a71e6108a937dd03435337f431d99ddc\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · 图 3/9\"><figcaption>[分散情况]<br>面向{entity:boss} {role:tank:MT}组左 {role:tank:ST}组右 <br>近战靠近 远程远离</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-daf3a3c299e833fbd2c973c87d5dbad8\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · [分摊情况]靠近BOSS集合分摊 · 图 4/9\"><figcaption>[分摊情况]<br>靠近{entity:boss}集合分摊</figcaption></figure></td></tr></tbody></table><p class=\"guide-space-before\">一段时间后，神像将会释放激光，我们需要在分散分摊判定后迅速前往激光分散位置。</p><p>根据先前机制的半场分组分好半场后，在自己的半场面向{entity:boss}，并按照近战靠近、远程远离的逻辑分散。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-d3937e3c9cd409e4c66a978524c2052e\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · TH在左半场的激光排队 · 图 5/9\"><figcaption>TH在左半场的激光排队</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-938fa30081af5adeb450a2678957f829\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · DPS在左半场的激光排队 · 图 6/9\"><figcaption>DPS在左半场的激光排队</figcaption></figure></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-1a5c8ec9894c8bb4a1fb077a4eb856ff\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · 图 7/9\"></figure></td><td class=\"guide-cell-top\"><p>随后会在激光目标玩家的脚下生成一座塔，按相对位置补塔。</p><p>塔判定的同时，{entity:boss}读条【{skill:\"连环环陷阱\"}】。点随机1TH和1DPS陷阱DEBUFF。</p><p>持有毒的TH和DPS站在同侧BD标点上，其余人靠标点内侧，分摊并往对侧击退传毒。</p></td></tr></tbody></table><p>随后处理第二轮的【{skill:\"玄乎乎魔法\"}】，根据<strong><span class=\"guide-color-sky\">冰环</span><span class=\"guide-color-violet\">雷环</span></strong>的真假区分安全区即可。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-3c8c0ff09c231adf4ffcc8d2ff1f87e9\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · 冰雷范围参考1 · 图 8/9\"><figcaption>冰雷范围参考1</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-5078624e5d23f7c031b291049d034236\" alt=\"P1 众神之像 1 · 解法2（盗火烬式） · 冰雷范围参考2 · 图 9/9\"><figcaption>冰雷范围参考2</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m04": {
+      "title": "制裁之光+超驱动"
+    },
+    "yaoxing-p1-m04-pr01": {
+      "content": "<p>【{skill:\"制裁之光\"}】全屏AOE，做好减伤与回复。</p><p>【{skill:\"超驱动\"}】无读条的三连平A死刑，会在全屏AOE特效结束后立马释放。</p>"
+    },
+    "yaoxing-p1-m05": {
+      "title": "众神之像 2"
+    },
+    "yaoxing-p1-m05-pr01": {
+      "title": "扩大大冰封",
+      "content": "<p>固定只有一个冰环。</p><p><strong><span class=\"guide-color-sky\">冰环</span></strong>：对角的双扇形，效果为固定打左上右下或打右上左下。</p><p class=\"guide-space-before\"><strong>真假：</strong></p><p>如果是蓝球，代表是真，按照机制提示效果处理；</p><p>如果是红球带问号，代表是假，按照机制提示反过来处理（假分摊就是分散，假分散就是分摊，有AOE范围提示的则站在危险范围里）</p>"
+    },
+    "yaoxing-p1-m05-pr02": {
+      "title": "神像连线",
+      "content": "<p>神像会连线玩家，固定连4TH或4DPS。</p><p>头（左侧）连线会被点[重力弹]。连线玩家会被点一个需要2人分摊的紫圈。</p><p>手（右侧）连线会在紫圈生成后被点[岩石弹]，为单人点名。</p><p>[重力弹]产生的紫圈之间可以重叠。[重力弹]未分摊会炸团团灭。</p><p>[岩石弹]点名不可以击中重力弹的紫圈，不可以击中其它队友，需要远离紫圈和其它人。</p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-f3be21f99866544b5d293b33a518db82\" alt=\"P1 众神之像 2 · 图 1/7 · 连线中的神像 高左连线了DPS 低右连线了TH\"><figcaption>连线中的神像 高左连线了DPS 低右连线了TH</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m05-pr03": {
+      "title": "重力场（黑泥）",
+      "content": "<p>在全部机制结束后，先前放下的[重力弹]会在[连环环陷阱]第二次倒计时结束后发光。</p><p>发光后转为[重力场]，视觉效果上会变暗。</p><p>在变为[重力场]后，可由多人进入其内部激活，承受一定分摊伤害后可引爆[重力场]。</p><p>*在成功进行第二次传毒后，将全部的[重力场]引爆，在后续的[唰拉拉传送]前，{entity:boss}会额外有一句台词。</p><aside class=\"guide-note\"><p>真的假的？！</p><p>你们是不是有点不对劲……？</p></aside><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-8a1ebc1ac0b408df81d64b40d6894ebf\" alt=\"P1 众神之像 2 · 发光强烈的[重力弹] · 图 2/7\"><figcaption>发光强烈的[重力弹]</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-9f163b493fe64b8c798cb930ccbc3030\" alt=\"P1 众神之像 2 · 固定时刻全部的[重力弹]发光 · 图 3/7\"><figcaption>固定时刻<br>全部的[重力弹]发光</figcaption></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-c1e54555ab0fd04b0d4b37332d7c4398\" alt=\"P1 众神之像 2 · [重力弹]变为了[重力场] · 图 4/7\"><figcaption>[重力弹]变为了[重力场]</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-1b1158df19270e0b0ba3ec1145d4a603\" alt=\"P1 众神之像 2 · 踩上[重力场]在短暂延迟后会爆炸 · 图 5/7\"><figcaption>踩上[重力场]<br>在短暂延迟后会爆炸</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m05-pr04": {
+      "title": "神像的光球",
+      "content": "<p>神像的左侧或右侧会发光，产生光球。</p><p>左半场的光球是紫色的、右半场的光球是黄色的。</p><p>光球在短暂延迟后会对其所在半场造成半场AOE，需要去另外一边的安全半场躲避。</p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-a7555af1e2a289799c1943a4a3573d0f\" alt=\"P1 众神之像 2 · 神像左侧的紫球 · 图 6/7\"><figcaption>神像左侧的紫球</figcaption></figure></td><td><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-e653a78570de296b0571de61463a4fe6\" alt=\"P1 众神之像 2 · 神像右侧的黄球 · 图 7/7\"><figcaption>神像右侧的黄球</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m05-pr05": {
+      "title": "恶狠狠毁荡",
+      "content": "<p>在机制途中会使用开场同款的恶狠狠毁荡二连扇形死刑。</p>"
+    },
+    "yaoxing-p1-m05-s01": {
+      "title": "解法1：斜角放黑泥",
+      "content": "<p>按照MTD3北，STD4东，H2D2南，H1D1西的预站位，然后根据扇形打的范围，就近去斜点贴边分摊放圈，然后正常处理岩石线</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-2a3cec7a0fb64f159528ddb9802343ec\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 1/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-00540cefcc10cdc29f36af4b104f766f\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 2/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-00540cefcc10cdc29f36af4b104f766f\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 3/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-7a5e700fda75aa5ec0d5b2d6ee63278b\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 4/8\"></figure></td></tr></tbody></table><p>接着贴之前的黑圈再放一轮，然后连线去场外放岩石线</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-d0eff4b6c96fc0c409427f311626a614\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 5/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-103f9fd1bb0485925dbb9c1f08b383c9\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 6/8\"></figure></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-bf15f84502144c1468230da2db294a2f\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 7/8\"></figure></td><td class=\"guide-cell-top\"><p>然后规定TH组在北半场，DPS组在南半场，带毒的玩家贴黑圈，其他玩家稍微靠场内，分摊并被击退到对面传毒，接着同组四人撞掉所有的黑圈。</p></td></tr></tbody></table><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-5cc2d6f80cf8044413572485a11c6c34\" alt=\"P1 众神之像 2 · 解法1：斜角放黑泥 · 图 8/8\"><figcaption>成功后触发台词</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m05-s02": {
+      "title": "解法2：1A（四人分摊）",
+      "content": "<p>4人一组，分别在a，c方向上放重力场，每组每次将2个重力场点名重叠放在一起</p><aside class=\"guide-note\"><p>注意：两个重力场重叠放，意味着每组人每次都会吃两次重力弹伤害，需要做好减伤。</p></aside><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-cfec934633863749f4e383f9e3c37a39\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 1/8\"></figure></td></tr></tbody></table><h4><strong>6.13日补充：{role:tank}远北奶近南分组站位</strong></h4><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-0fa4b8b43450e2a134812ccf7aaf9edb\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 2/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-24f68fa5ed65cfc3516b10f01b60559a\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 3/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-32786a57f6ac81e2072699f20272838a\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 4/8\"></figure></td></tr></tbody></table><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-ca037ea3a9a114b0238cf232dd904eab\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 5/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-0182498c469f982bf668d1a40719546a\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 6/8\"></figure></td></tr></tbody></table><p class=\"guide-space-before\">此后，ac分组传毒并击退，ac两组各要有一个带有【{skill:\"连环环陷阱\"}】的人，分两组每组4个人（<strong>包含1个带毒的</strong>）在{entity:boss}脚下AC方向集合，在传毒击退的时候，互相把对面组击退出去，一杆进洞踩爆所有圈。</p><p>被击退时，直接向ac方向分别击退穿过引爆全部8个（视觉效果只有4个）重力场（伤害约5w*4？需要一点减伤 此数据未确定）</p><table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-554447704de99565b81148b804570f6f\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 7/8\"></figure></td><td class=\"guide-cell-top\"><p><strong>1A式解决串毒问题的改动方法</strong>：规定TH组在A点分摊传毒，DPS组在C点分摊传毒，带毒的人站在靠场外一点，尽可能贴黑泥的边，<strong>不吃对组的击退，</strong>等对组3人被击退过来后走进黑泥里一起踩圈，TH组和剩下的一个DPS在C点踩圈，DPS和剩下一个TH在A点踩圈</p></td></tr></tbody></table><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-5cc2d6f80cf8044413572485a11c6c34\" alt=\"P1 众神之像 2 · 解法2（1A，四人分摊） · 图 8/8\"><figcaption>成功后触发台词</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m05-s03": {
+      "title": "解法3：Yan式（8人全分摊）",
+      "content": "<p><a class=\"guide-link\" href=\"https://yan-flash.com/ultimate/yosei-ranbu#ult-phase-1\">https://yan-flash.com/ultimate/yosei-ranbu#ult-phase-1</a></p><p>机制开始后，全员在C点附近集合。</p><p>第一轮连线出现后，稍微分散观察连线情况，随后观察{entity:boss}真假，决定在哪个半场分摊，随后等待分摊判定。</p><p>分摊判定后，全员面向{entity:boss}，按照{role:tank:MT}组左、{role:tank:ST}组右、近战组往前出、远程组两侧出的逻辑离开重力弹范围。</p><p>此时身上没连线的玩家去正场中。</p><p>身上还有连线的玩家继续走，固定H1D3左下、H2D4右下、MTD1在D点附近、STD2在B点附近。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-d32355458c761954ef80b51f29679e14\" alt=\"P1 众神之像 2 · 解法3 · Yan式 ·（8人全分摊） · 第一轮C集合 · 图 1/6\"><figcaption>第一轮C集合</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-37bed5c508daafcee223700b8810008f\" alt=\"P1 众神之像 2 · 解法3 · Yan式 ·（8人全分摊） · 图 2/6\"><figcaption>{role:tank:MT}组左半场 {role:tank:ST}组右半场</figcaption></figure></td></tr></tbody></table><p>随后正常处理死刑和半场刀。</p><p>随后第二轮连线出现，在A点附近集合等待分摊判定，同样注意连线。</p><p>后续处理方式相同，身上还有连线的玩家继续走，</p><p>固定H1D3左上、H2D4右上、MTD1在D点附近、STD2在B点附近。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-ba0831ce8383a45cf639defa241ec56e\" alt=\"P1 众神之像 2 · 解法3 · Yan式 ·（8人全分摊） · 第二轮A集合 · 图 3/6\"><figcaption>第二轮A集合</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-337b8815ed69a5247b493f94b06375c3\" alt=\"P1 众神之像 2 · 解法3 · Yan式 ·（8人全分摊） · 图 4/6\"><figcaption>{role:tank:MT}组左半场 {role:tank:ST}组右半场</figcaption></figure></td></tr></tbody></table><p>第二次分散后处理半场刀，半场刀后按TH左半场、DPS右半场集合。</p><p>毒靠外，闲人靠黑泥的逻辑准备传毒击退。</p><p>TH在D点向A击退、DPS在B点向B击退。</p><p>毒判定后的击退会将同组人击退到重力圈上。原持有者跟随同组人前往对应重力圈内，等待重力圈爆炸即可。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-c7b536df8c58b9ba8416269080ec467a\" alt=\"P1 众神之像 2 · 解法3 · Yan式 ·（8人全分摊） · D点TH B点DPS 斜击退TH去A黑泥 DPS去C黑泥 · 图 5/6\"><figcaption>D点TH B点DPS 斜击退<br>TH去A黑泥 DPS去C黑泥</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-67a2a4e154db72646ad6c7d0933ceb1f\" alt=\"P1 众神之像 2 · 解法3 · Yan式 ·（8人全分摊） · 击退后毒追同组人群踩圈 · 图 6/6\"><figcaption>击退后毒追同组人群踩圈</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m06": {
+      "title": "制裁之光+超驱动"
+    },
+    "yaoxing-p1-m06-pr01": {
+      "content": "<p>【{skill:\"制裁之光\"}】全屏AOE，做好减伤与回复。</p><p>【{skill:\"超驱动\"}】无读条的三连平A死刑，会在全屏AOE特效结束后立马释放。</p>"
+    },
+    "yaoxing-p1-m07": {
+      "title": "众神之像 3"
+    },
+    "yaoxing-p1-m07-pr01": {
+      "title": "唰拉拉传送",
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-e1b472233e6a48cc6c9351db4f20a07f\" alt=\"P1 众神之像 3 · 图 1/6 · [同向组]TH组方向一致 [异向组]DPS组方向不一致\"><figcaption>[同向组]TH组方向一致 <br>[异向组]DPS组方向不一致</figcaption></figure></td><td class=\"guide-cell-top\"><p>读条判定后，{entity:boss}会为我方全员附加一个6秒和一个9秒的[唰拉拉传送]。</p><p>TH组或DPS组之一的组内4人的两个BUFF朝向会相同，另外一组4人的两个BUFF朝向会不同。</p><p>根据该逻辑，我们将TH和DPS分为[同向组]和[异向组]。</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m07-pr02": {
+      "title": "传送阵效果",
+      "content": "<p>持续时间结束时，会在持有者当前所在位置生成一个传送阵，该传送阵的朝向和[唰拉拉传送]的指向方向相同。</p><p>例如持有的是[唰拉拉传送·上]，那么在判定时传送阵就会指向上北方向（和面向无关）。</p><p>当有任意玩家踩上传送阵时，该玩家就会被短暂止步并向传送阵指向的方向进行传送。</p><p>传送距离约1/2场地半径，传送后原先的传送阵就会消失。</p><p>当有两个传送阵重叠时，两个传送阵会一同消失，无论传送阵的指向方向如何。</p><p>当传送阵生成后一段时间没有被激活，则会在一定时间后消失。</p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-c39f3713f26025df29ecb722446e27b8\" alt=\"P1 众神之像 3 · 图 2/6 · 指向上方的传送阵BUFF 在判定时生成了一个向上北的传送阵\"><figcaption>指向上方的传送阵BUFF 在判定时生成了一个向上北的传送阵</figcaption></figure></td></tr></tbody></table><p>如果所有传送阵箭头在玩家持有[混乱]的过程中被踩掉，则判定解谜成功。</p>"
+    },
+    "yaoxing-p1-m07-pr03": {
+      "title": "神像连线",
+      "content": "<p>神像会连线玩家，固定连4TH或4DPS。</p><p>女神神像/高（左侧）连线的玩家会被点[圣母的神气]。连线玩家会被附加持续6秒的[混乱]。</p><p>凯夫卡神像/低（右侧）连线的玩家会被点[睡魔的神气]。连线玩家及其周围范围内的玩家会被附加持续6秒的[催眠]。</p><table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-60\"><img data-asset=\"img-b6717cc1104b4472fe3c6c121338a0d9\" alt=\"P1 众神之像 3 · 图 3/6 · 混乱玩家\"><figcaption>混乱玩家</figcaption></figure></td><td class=\"guide-cell-top\"><p>[混乱]的玩家会在状态持续期间强制去杀最近的玩家，且移动速度提高，碰到人就会把他周围的人一起杀了。</p></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-fe68f41e6f063053335a26a01ee13e62\" alt=\"P1 众神之像 3 · 图 4/6 · 高处连线的[混乱] 低处连线的[催眠]\"><figcaption>高处连线的[混乱] 低处连线的[催眠]</figcaption></figure></td><td class=\"guide-cell-top\"><p>[催眠]的玩家会呼呼大睡，并会以目标玩家的所在位置造成一个小范围的AOE，同时附带易伤，重叠即死。</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m07-pr04": {
+      "title": "神像威光",
+      "content": "<p>神像会发出眼睛形状的光芒，共有两种情况。</p><p>紫色的眼睛，在后续判定时需要背对神像（背对A点方向）。</p><p>黄色且有问号，在后续判定时需要面对神像（面对A点方向）。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-a541fb476e28abdd7e813fb86b377597\" alt=\"P1 众神之像 3 · 需要[背对]神像的紫色眼睛 · 图 5/6\"><figcaption>需要[背对]神像的紫色眼睛</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-d39727a53321ca5bd7b9f5d50c69e977\" alt=\"P1 众神之像 3 · 需要[面对]神像的黄色眼睛 · 图 6/6\"><figcaption>需要[面对]神像的黄色眼睛</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m07-s01": {
+      "title": "解法1：1A",
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-79dd013d27effbd0264e0a9cd4d6c1de\" alt=\"P1 众神之像 3 · 解法1（1A) · 图 1/5\"></figure></td><td class=\"guide-cell-top\"><p>打法来自@thingexplainer @chillagersnow（不清楚团名）</p><p>该打法采用如下场地标点 </p></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-66120e51d3add5d5e171df9f19e3b9f9\" alt=\"P1 众神之像 3 · 解法1（1A) · 图 2/5 · 记不住可以直接做一个这样的宏，外侧为同向组 内侧为异向组\"><figcaption>记不住可以直接做一个这样的宏，外侧为同向组 内侧为异向组</figcaption></figure></td><td class=\"guide-cell-top\"><p>[同向组]去自己的箭头顺时针位置放置（例如左箭头去上北放置），第一个箭头放在数字点，第二个箭头沿着箭头方向前进放在数字点和字母点的交界处。</p><p>[异向组]根据自己BUFF左侧第一个箭头所示方向，（比如第一个箭头指向上边就去上北放置）然后根据自身2个箭头的倒计时长短先后放置自身2个箭头。将左侧第一个箭头放置在字母点和数字点的交界处。剩下的那个箭头放置在字母点。</p></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-f794a3b07aef504047fe0f67bf01da14\" alt=\"P1 众神之像 3 · 解法1（1A) · 图 3/5\"></figure></td><td class=\"guide-cell-top\"><p>放完箭头之后场地情况如下所示，</p></td></tr></tbody></table><aside class=\"guide-note\"><p><strong>神秘小口诀：</strong></p><p>同向看箭头，右手靠场外。   （前往箭头指向，右手侧更靠近场外的一侧）</p><p>异向看箭头，歪头看场地。   （向左歪一下头，以11点为正点）</p><p>左上去左上，右上去右上，   </p><p>左下去左下，右下去右下。   （注意后续放置箭头都在内圈）</p><p>左右放A  C，上下放B  {role:dps}，  </p><p>箭头对方框，看谁先判定。 </p><p>（观察BUFF，以左上为例，前往4{role:dps}方向的标点。观察判定顺序：先上后左，上下放BD，先去标点，再去方框旁边，同理先左后上就先去方框，再去标点。）</p></aside><p class=\"guide-space-before\">之后TN组前往左上，DPS组前往右下处理传毒击退.击退完成后根据自身魅惑/睡眠连线按照常规TN/{role:dps}分组前往如图所示对应位置处理魅惑/睡眠</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-3548fab773d13776d5bb5b9e1e82b20f\" alt=\"P1 众神之像 3 · 解法1（1A) · 传毒击退站位 · 图 4/5\"><figcaption>传毒击退站位</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-610840366acfdd82d6b8872337424e65\" alt=\"P1 众神之像 3 · 解法1（1A) · 魅惑/睡眠站位 · 图 5/5\"><figcaption>魅惑/睡眠站位</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m07-s02": {
+      "title": "解法2：斜点放置",
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-71d3940976b11a08b58d424eb51a55d6\" alt=\"P1 众神之像 3 · 解法2  (斜点放置） · 图 1/3\"></figure></td><td class=\"guide-cell-top\"><p>[同向组]如图所示根据自身箭头方向前往对应斜点放置箭头。</p><p>[异向组]如图所示，根据自身2个箭头所指向的方向前往对应的标点附近斜点放置箭头，比如自身箭头为右和上，就前往右上角的标点附近放置箭头，注意自身箭头倒计时长短先后放置箭头</p></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-ab60ddf6ce0d7cdb553c18387417233e\" alt=\"P1 众神之像 3 · 解法2  (斜点放置） · 图 2/3\"></figure></td><td class=\"guide-cell-top\"><p>之后按照如图所示进行TN组和DPS组分组，处理传毒击退</p></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-4a93e344ea935e3ee5f1ff21a6889f45\" alt=\"P1 众神之像 3 · 解法2  (斜点放置） · 图 3/3\"></figure></td><td class=\"guide-cell-top\"><p>击退完成后根据自身魅惑/睡眠连线按照常规TN/{role:dps}分组前往如图所示对应位置处理魅惑/睡眠</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m07-s03": {
+      "title": "解法3：1A改（NGA优化）",
+      "content": "<p><a class=\"guide-link\" href=\"https://ngabbs.com/read.php?tid=46912673\">https://ngabbs.com/read.php?tid=46912673</a></p><p class=\"guide-space-before\">同向组：按照BUFF指向的方向，去相反的正点顺时针转一下放标记</p><p>异向组：按照【小队列表】中（不可以按自己BUFF窗口，顺序不一样）BUFF靠左一侧的方向，去对应的正点方向反，若左边BUFF倒计时短则先放内后放外，若左边倒计时长则先外后内</p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-27aa5b53d291dda1134d16ce57879426\" alt=\"P1 众神之像 3 · 解法3（1A改，NGA优化） · 示意图\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m07-s04": {
+      "title": "解法4：盗火大圈/回转寿司",
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-783b4ab81e9a0b64ee014ed0c7bfa60e\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 1/15\"></figure></td><td class=\"guide-cell-top\"><p>需要将标点更改为正方向标点，正点标在距场中12M的位置。</p></td></tr></tbody></table><p>最终我们要沿着逆时针将所有标记放一圈，同向组在异色标点之间往正点放</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-e5c40037101f132bd944122f2467bde4\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 2/15\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-79fec3fdec138b99866d6be4b9d70239\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 3/15\"></figure></td></tr></tbody></table><p>异向组需要留意一下BUFF的先后判定顺序，根据小队列表右侧的BUFF去对应侧，该BUFF的标记放在边上，另一个BUFF放在点上。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-2cd07930408d02d0fb556531c34ec4ed\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 4/15\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-2840c07b87b83e39b88a4404a86f5b9c\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 5/15\"></figure></td></tr></tbody></table><p>最终是这样一个图形。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-a2ae05b2bb642f4e2dbe5d16e96f1fb9\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 6/15\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-514e6ad082666b876d3e7577d0d2a86b\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 7/15\"></figure></td></tr></tbody></table><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-f4fdbadb1b5b26d0a5b53744a6b5ff56\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 8/15\"><figcaption>传毒：固定TH左上{role:dps}右下</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-9dea159760fea0afb29efd9c3dd0bc93\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 9/15\"><figcaption>连线站位（以DPS魅惑为例）</figcaption></figure></td></tr></tbody></table><p>回转寿司记忆方法优化（下图演示以1A2标点进行演示，原打法为4A1标点，注意甄别）</p><p>原地址：<a class=\"guide-link\" href=\"https://ngabbs.com/read.php?tid=46918000\">https://ngabbs.com/read.php?tid=46918000</a></p><p class=\"guide-space-before\">基本原则：以B为12点，指哪放哪</p><p>异向组放在同色标点之间，同向组放在异色标点之间</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-1a06e175d2bddffbc3cd081f7edab2e8\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 10/15\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-78f058f05cef35558077a3bffa458d1e\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 11/15\"></figure></td></tr><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-bb0e8ce2653bf3d2874418d1bc13c5d4\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 12/15\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-02380fa0e5d06f2e54aa7242e4f7d692\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 13/15\"></figure></td></tr></tbody></table><p class=\"guide-space-before\">无视高低线站位（该图站位调整为{role:tank:ST}在B的站位分组，与原打法有差异）</p><aside class=\"guide-note\"><p>注意！无视高低线站位较容易触发传送BUG，可能导致处理失败。若团队尝试该解法稳定性不足，请优先采用魅惑外睡眠内常规站位。</p></aside><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-9ace465785358bd97f99f3a2bd1287a7\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 14/15\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-6a8aac74b4b6be9f08b6f971a62ec0dd\" alt=\"P1 众神之像 3 · 解法4（盗火大圈/回转寿司） · 图 15/15\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m08": {
+      "title": "真假火雷"
+    },
+    "yaoxing-p1-m08-pr01": {
+      "content": "<p>随后{entity:boss}读条【<strong>玄乎乎魔法】</strong>，最后一次真假火+真假雷。</p><p>此处石像身上会出现眼睛，没问号的眼睛表示在处理火雷时候需要背对石像，有问号的眼睛表示在处理火雷时候要面对石像。</p>"
+    },
+    "yaoxing-p1-m08-s01": {
+      "title": "解法1",
+      "content": "<p>我们规定不管分摊分散，所有人都选择靠近{entity:boss}的安全区，如果是分摊，TN组在上半场处理分摊 DPS组在下半场处理分摊，如果是分散，则按照如图所示的分散站位处理分散（从上到下分别为NT近战远程。面向{entity:boss}，{role:tank:MT}组靠左，{role:tank:ST}组靠右）。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-6c2115d4d227bb8f00753e1ec7eb6014\" alt=\"P1 真假火雷 · 解法1： · 图 1/2\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-5aa15e71b2fec9ec508ad3311fa518df\" alt=\"P1 真假火雷 · 解法1： · 图 2/2\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p1-m08-s02": {
+      "title": "解法2：固定式（Beta）",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-6a45d5e1235d5f655ae0699ca05e9ac2\" alt=\"P1 真假火雷 · 解法2（Beta）：固定式 · 图 1/7\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-b650e56c6053aae1d2126d98f25c55cf\" alt=\"P1 真假火雷 · 解法2（Beta）：固定式 · 图 2/7\"></figure></td></tr></tbody></table><p class=\"guide-space-before\"><strong>分散情况下：</strong></p><p class=\"guide-space-before\"><strong>每个职能对应一个固定标点：</strong></p><p>{role:tank:MT} = 1点  {role:tank:ST} = 4点  {role:dps:D1} = 2点  {role:dps:D2} = 3点</p><p>{role:healer:H2} = D点  {role:healer:H1} = A点  {role:dps:D3} = C点  {role:dps:D4} = B点</p><p class=\"guide-space-before\">根据自己对应的方向，远程固定在字母点附近躲避，近战在正点方向躲避；</p><p>{entity:boss}脚下为预留位，近战职业根据AOE覆盖情况可以换去场中躲分散避免丢输出</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-7fbb436b8a43e7883407a0d4aa0bad63\" alt=\"P1 真假火雷 · 解法2（Beta）：固定式 · 图 3/7\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-6a7e5ec4b661e93a0f0440241555da9c\" alt=\"P1 真假火雷 · 解法2（Beta）：固定式 · 图 4/7\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-5f40c93941a39cb46cf437cbea824504\" alt=\"P1 真假火雷 · 解法2（Beta）：固定式 · 图 5/7\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-82cee89e66b57c79a6a0234366cba362\" alt=\"P1 真假火雷 · 解法2（Beta）：固定式 · 图 6/7\"></figure></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-2d9ab3994e1e8b7371dca5d8d2238bca\" alt=\"P1 真假火雷 · 解法2（Beta）：固定式 · 图 7/7\"></figure></td><td class=\"guide-cell-top\"><p><strong>分摊的情况下：</strong></p><p>直接按TH1点、DPS3点 去13点分摊即可</p><p>使用该解法可做到先前往固定位置再根据真假调整安全区 微调安全区后再处理正对背对</p><p>不会出现要先看真假确认安全区再全员一起行军调整分散位置 最后容易来不及处理正对背对的问题</p></td></tr></tbody></table><p class=\"guide-space-before\">将{entity:boss}血量削减至15%以下进入P2。P1输出压力不高，以机制处理优先。</p>"
+    },
+    "yaoxing-p1-m08-s03": {
+      "title": "解法3：盗火固定",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-ba474f71ea4a1e6a8fc829e4233275fc\" alt=\"P1 真假火雷 · 解法3：盗火固定 · 图 1/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-f51c5db115ed7393f48d02fb0f535501\" alt=\"P1 真假火雷 · 解法3：盗火固定 · 图 2/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-c6e1e12b70579bb8b31f883a17813732\" alt=\"P1 真假火雷 · 解法3：盗火固定 · 图 3/3\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p2": {
+      "title": "P2：凯夫卡·神"
+    },
+    "yaoxing-p2-m01": {
+      "title": "终末双腕"
+    },
+    "yaoxing-p2-m01-pr01": {
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-c8642244dc5d9a5cc415a566e5c60c29\" alt=\"P2 终末双腕（死刑）说明图\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p2-m02": {
+      "title": "遗弃末世"
+    },
+    "yaoxing-p2-m02-pr01": {
+      "title": "咏唱危机（核心机制）",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-e9dc3d946915f2b028d88c1b6124228d\" alt=\"P2 遗弃末世（运动会） · 图 1/7\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-e17610905ff4c82aab0dd4990b15ed7e\" alt=\"P2 遗弃末世（运动会） · 图 2/7 · [咏唱危机]状态效果\"><figcaption>[咏唱危机]状态效果</figcaption></figure></td></tr></tbody></table><p>{entity:boss}赋予全员4层[咏唱危机]，并生成对应的标记，标记有三种，如下</p><table class=\"guide-table-inner\" data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-cbfdb8e464342389832415ea32a44934\" alt=\"P2 遗弃末世（运动会） · [扇形]【咏唱危机·波动】 · 图 3/7\"><figcaption>[扇形]<br>【咏唱危机·波动】</figcaption></figure></td><td class=\"guide-cell-top\"><p>【咏唱危机·波动】（扇形）</p><p>对最近玩家发动90°的扇形范围攻击，需要1人靠近持有者引导。</p></td></tr><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-93e31e6742b6aa8729c2148d05899f19\" alt=\"P2 遗弃末世（运动会） · [小圈]【咏唱危机·散碎】 · 图 4/7\"><figcaption>[小圈]<br>【咏唱危机·散碎】</figcaption></figure></td><td class=\"guide-cell-top\"><p>【咏唱危机·散碎】（小圈）</p><p>以持有者为中心发动的小范围圆形攻击，需要持有者远离人群。</p></td></tr><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-582827206ecc590aa643bcd0b9330fbc\" alt=\"P2 遗弃末世（运动会） · [分摊]【咏唱危机·驱动】 · 图 5/7\"><figcaption>[分摊]<br>【咏唱危机·驱动】</figcaption></figure></td><td class=\"guide-cell-top\"><p>【咏唱危机·驱动】（分摊）</p><p>以持有者为中心发动的小范围可分摊圆形攻击，需要至少3人分摊。</p></td></tr></tbody></table><p class=\"guide-space-before\">当持有BUFF的玩家踩塔时，就会激活标记对应的机制效果，同时消除一层BUFF，此时标记会变成另一种样式。</p><p>初始刷新情况必定为：3TH扇形/小圈 + 1TH分摊     3DPS小圈/扇形 + 1DPS分摊</p><p>且每奇数轮踩塔时，BUFF会恢复成3扇形+3小圈+2分摊的情况。</p>"
+    },
+    "yaoxing-p2-m02-pr02": {
+      "title": "光之波动",
+      "content": "<p>{entity:boss}会在场中生成2座双人塔，持有<strong><span class=\"guide-color-amber\">咏唱危机</span></strong>BUFF的玩家踩塔会激活当前标记的效果，并消除一层BUFF</p><p>塔会固定刷新在两个相邻的正点或两个相邻的斜点，后续塔会沿顺时针或逆时针持续刷新，总共会有八轮塔。</p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-f911915390c235a47ca4ac1269c51446\" alt=\"P2 遗弃末世（运动会） · 运动会中出现的双人塔 · 图 6/7\"><figcaption>运动会中出现的双人塔</figcaption></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-c2d573a2d3e17814cc623068ffd282be\" alt=\"P2 遗弃末世（运动会） · 踩塔后[咏唱危机]判定 对应效果判定 层数减少 新标识出现 · 图 7/7\"><figcaption>踩塔后[咏唱危机]判定 <br>对应效果判定 层数减少 新标识出现</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p2-m02-pr03": {
+      "title": "过去/未来终结",
+      "content": "<p>{entity:boss}本体会读条随机的【未来终结】或【过去终结】，并生成3个分身，对距离{entity:boss}最近的4个玩家冲锋，造成小范围AOE，并附带易伤。</p><p>在和{entity:boss}保持距离的情况下，分身会和{entity:boss}重合，留在场中。</p><p>随后分身和{entity:boss}会读条【消灭之脚】，对正面或背面发动180°大范围扇形攻击。需要结合先前的【过去/未来终结】读条，引导好分身的面向。</p><p>【未来终结】打正面半场。</p><p>【过去终结】打背面半场。</p>"
+    },
+    "yaoxing-p2-m02-s01": {
+      "title": "解法1：盗火1238 4567",
+      "content": "<p>开始点名时，2分摊+1钢铁+1扇形成为踩塔组（1组）</p><p>其他人成为闲人组（2组）.</p><p class=\"guide-space-before\">（组内需要分优先级判断相同点名谁在左边；之后只看组内的优先级）</p><p>（踩塔组按当前从左到右再分优先级）</p><p class=\"guide-space-before\">2人塔*2 共8轮</p><p>塔1 无机制（2摊1扇1钢→2钢2扇）</p><p>塔2 过去未来（2钢2扇→2摊1钢1扇）</p><p>塔3 消灭之脚（2摊1钢1扇→2钢2扇）</p><p><strong>（1组变成闲人组，之后一直按这次的优先级站位；2组变成踩塔组）</strong></p><p>塔4 过去未来（2钢2扇→2摊1钢1扇）</p><p>塔5 消灭之脚（2摊1钢1扇→2钢2扇）</p><p>塔6 过去未来（2钢2扇→2摊1钢1扇）</p><p>塔7 消灭之脚（2摊1钢1扇→无层数）​</p><p><strong>（1组变成踩塔组，去踩最后一次塔；2组变成闲人组）</strong></p><p>塔8 过去未来（2钢2扇）​</p><p>消灭之脚</p><p>即一开始2摊1钢1扇踩1238轮，剩余2钢2扇踩4567轮</p><p>制裁之光 碎屏</p><p class=\"guide-space-before\"><strong>基本踩塔站位</strong></p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-2af77e0c9cf392cb807913dda4f5d166\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 奇数轮踩塔 · 图 1/11\"><figcaption>奇数轮踩塔</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-29aa994752273a00260da71a9b534192\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 偶数次踩塔 · 图 2/11\"><figcaption>偶数次踩塔</figcaption></figure></td></tr></tbody></table><aside class=\"guide-note\"><p>判定结束之后迅速去引导！！</p></aside><p><a href=\"https://plan.xivstrat.cn/#/plan/eJztWk1v2zYYvudXBO41sUnqu0APuxQYsu7SY1EUikzZmhXJkOglWZFDgWHZhl22Buu5xQ7bYZedhmTbr5nT5rS_MOpjjkS-KrU2dhXYPlkkTb3PQ77ffrq1vd2L6BH7eNi7u60jspMNuAmNXP78lD_wxwk95g-9vft7T8gnvZ1i0A_jOFms4QPp2J3SbJ0XJF5Iy3V84jAYsjGfMBFajI1pMBozYdCLw3zL3h2Uf663iKeuF7BMCoxQPnhSijFKgmFVCnZcCBHFEe3VVjKOcpbQ6uJZEmZrx4xN07uDgRen_aPg85QlLut70SCHOEDWYOJPBqR_SPen7VHV3h2kD6dxENLkfkIzCVgyo1vldC9ldJrywUf52oVw8f5n1GPXE9XJGlTmJiPKFpIVL_TiKJsbuB7jGIolTw7oMJgd9KfRqL76mnjfrxEvkG8atYnE5dtlAjqoNp4yl-Xjjx7X18d8IsgFq_8gCbhE_PXDIKm_ekh9dxayT90DuldcwpKVfoHoQQ6o_psjaftjaSS_M7q2GDrZeTvFwpUWSENoaFC7iTStgTQTSWLv2oYkuDhWiK7XxsZxGMaH1_eqU6BaYzKXjsn3Pbv5djdhsgz5oAz5hu1iDKAySGvZfTdqFHzfIZr3fwXHplWb4C_4KBqFVNbYimbqMlqMLRmtAWgUxu3RKk7KcyyyfxMnhbHdTnjNMrt2zQxNFl23INEtpeg1F7oDgZq6CZ-vW_Lgi2yK2E23ReCRe508kMC5_8aA3mBAbwh4GvbtgGTowBnZECDndgDiGuMAGqMDkGx0OyCBBgw8JBsrEfHwMJ7kkt_RkWYQwSyn7Di3sL14xsIgEozEImbjwWh9xg2DUR6yeTRiVIiD_DhiD0tS6maianWyT5PVEdlvJDOXjO939cOrq-fP5NCKqyugwwRwfZqt9gZrQub8668uv_8WIBOy8I4JcakOVtecSzAkcyAq9Q2VBZWX35zO_3wlU4kx4NQEtS-5NDZcllz-eDr_9cWblz-__un8ze-_zF-evb74EtB4U2KWaBrEbPtoNIiGgefyPP-Bm0xEKpohlV5WM9sBXXhZC0hcwbjOhEJVp32KsGpccuBAgLgBss7OxqT8Fza8-O3v8_MieLh3eXYxP73454_vitHC3Ny7Ont29fwvyBnKqlEUJEW2O6saJpCAWkD-iQ3IMTnqlOdD4TIlXFiXLdkuAY-rkviU3x5vVUBuKp6ViaVWPDV0U_WZlVcHNVR3kp0uebau42po-YXcd6sdwqU0oDAg5tYlLnVcuGLpwTogBvNWdHOFwLf51vetN-ug7OpK4IplB4uYUDUJtXd_q6Id8HEGlAYhdW1v1awTSXKw4IXVJbzl9Sfsd-hPOLK5BbCKJ1eCVVf3lgaWCKa-FdhdWwMuJWDIdCiebNGNWZOspG1yLpc9iAZpDVFfpE4UvmG_Ad0VU53BdgKRDoQgYEvMVEcgnQAENygxgWpCpjow6QQmsRNeQoJMsqmOV9bERjU3XKDulQMFf9bG4CvIxBiIFcTdSzI3HRdFm0BsChclIPD_CZv6qIJLKKgDfYDVPrPuQF8AcNcG2N5sn0B9-K4ABAoyx446t1qTW_8-XQFZMQgCezDtKx8d6ApgDSifa9C_VFH7DL2jXQENUA4dVVKo8lvZFdjKvp38C9e21oA\" class=\"guide-link\"><span class=\"guide-color-sky\">战术板-站位简易版</span></a></p><p><a href=\"https://plan.xivstrat.cn/#/plan/eJztXV1v20YWfc-vCNzXOOaQnKFUoA-7DwWKbPclwL7URaHItK21IhmyvEm2CJC0-WwcbzbNbpomwaJusumiTQO0i8DxR_bPiFL8lL-wpEjLEnlYXkcUOTTpJ4qkpTmXwzt3zj135vNjx49PNczz7Y_mpt4_Lrh6wjlRaZmNiv35c_uD_XHJvGB_mDr14anP1D9MnXBPztebzdbgHvvEymJl2XTuq9Za1brp3WdfOFebay86364og3OLZm1hse07WW3W-1859Z7S_zv4iuZypVprO61gitI_edFrxkKrNjfcivYFtxGNZsOcGrmzbaNcbZnDN6-26s69i-328sr7MzPV5srJ87W_rLRblfbJamOmD3FGMWaW5pdm1JPnzDPLdFQjv11bOb3crNXN1oct02lBu7VqHvMuT620zeUV--Qn_XsHjWue-bNZbR9cGL7oGrzdai71wb6nKxpXq4PGeZcv1PtXm6vteq1hjl7dt5NjldErlXptodF_jmajbbZGL843G-3Ttb86_6rykSsHD2--_zf6fyMPcORKq9mutGtN5xdHL_RbZn9fZ_OrzuatN5fX3ny5212_u_fNv2Yb1o1r3b9_Zd1d6-x8Y1290dt61n10qbO7_ubS1c7mFuttX3mz-R_ru3v2gX3z1Zed3Qd6Z2vLvqbap_bu_2J_sA9G23je_rVpMXLKabCqjp7r9zetJAbnLp7I9fPZu7ux9_XlD7r3tq3r22931ro3r1u7Gx_s3bu89_VrYGEjYGEmDGDhcrSFw1u9b77lSsu-Pmp3zzwlGsxatdnoO0fmuCSuBwH5O4jTnmnOgpB0VZUREg9CYqXgU5rWywiSJiMkASBpZSokXUZIRhBSSaMi4nIh0kvoLQp2OQFfIsn8gs_ioe8PBmPIBcbntrw3J9jPOOxmJcnAqGD0CXoB_GDKkVj2W1xrzNWqlXaz9XGlteQfkMMBe6g0cUhUhoJenuAQVAZhi65Fj0BpwUI9r8SDsECsoGvRo1BasGh9EKOKHohSQiVAzKCqegDWNEN-QosejtLCBQMHEN4x-LyiR6a0cIHoAfTCaQZ9RvQYtQ_rTLPSmvvI_tVDAhKhc45yCKLyaGebr9eW_2S22rZRnSn9fKW-YgYhBzsofo7S-n7w3hnB3ommU7quyAoKDGhMDYYcArkSnUmLKjieMR_SC8HbPFTSjtLAQarkZ5WlQVpVgXtUESp5B7Og0zfAjFFDoAp2y2O3DvjCIJXFfLMl9wc4sCePdr45secBN4vsCSItXUH2fAe3f7pdqS6N_mirMldbdRh2X5gaiiIcuDdfQaEi8IWc8IKlAkBTAwD8EZjbfnpMmGD7UdgwDd5HrkczFWk0H8RyuPlDAap39OmxITD0HNLAcVRaC6bPdTgDiXNtplK14c-4t3x21rQxnz253FgYvXvYY4wk73zAfSHswIS-brZiW7B__pNPaaZt1ewW2T8_V_M5uTlzvrJab_-xctY85SYyPaucdBF93AcU9EbBWA15IoXuiXx5UZ_VFGWOm6Uwq2khVhPgJQakif-c1_bRl32xWa83z00NspNSoaKD0iYOan6-Wgrv4GGgDMCZgABimkHORKFzQfOVRmjLz5RVrXrYljN9tKPYP_C7xkI_HCmHDv8l4N8Y8m8o_lToQXXEo6qWDfVMHI_K_1jCs3wKfWxPqJ9xlChCJIEiWTqin_pSADMMXxwVOmjJkhJhkDhgT315Mg9QNDslBaDA83DfGDSHZtHTIykgYQcGEUWHBTmZ8LnyEKADYSp4h1U0pLNoOiwnxnR1T8CYyMPDBCCLJuFybksOvBYMyVh0SJYTU7qSL0DoMDCoqShmYtEBX05s2dm89Gb3Z-u7e9a_v7Aevp5tdNefdjZvdR8_daiz7trN3hevrDu3ez8-6Ozenm04_KS1_bK3_bzz6pZ183bv2ysDTaR7D_IWgaeiMhSGM2kTmlAEgcg3TUe43oH-SS1rhIZJHbr26MAwJ--QS9j7hanu2Sh5KsgRwzBclTbziMQZOhrUdJjPkvbdALlHxpFOFcWQBWUqC2WqKfTstmTkopYAuZg8D6\" class=\"guide-link\"><span class=\"guide-color-sky\">战术板-详细文字说明版</span></a>（场内选择双竖排排队、战术板内使用了双横排，其余相同）</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-a819e9b8119aca75df5ab4fb4cec6bb6\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 3/11\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-b78a5ea145a6958501d9323faa0e36f5\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 4/11\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-28aea6a0a2b766e44b9f5701b13644bd\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 5/11\"></figure></td></tr><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-8fb3a4b0aaa18bac1414c9048bf82764\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 6/11\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-505cdf8eae466efa2dc7bd9b0b0b9730\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 7/11\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-cbc45eff8378e5190ed7ddd396d89ca6\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 8/11\"></figure></td></tr><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-d01386665232fc98c537e3804ad52b4b\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 9/11\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-e68c14841f065d2b4d20a5f76394972e\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 10/11\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-a3ebfb71cc2307a07a8511289ce6423f\" alt=\"P2 遗弃末世（运动会） · 解法1：盗火1238 4567 · 图 11/11\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p2-m02-s02": {
+      "title": "解法2：灰九（宏头标法）",
+      "content": "<p>机制开始时，按照如图位置排队看点名情况，刷3扇形+1分摊的组之后称为【扇形组】，刷3钢铁+1分摊的组之后称为【钢铁组】</p><aside class=\"guide-note\"><p><span class=\"guide-color-orange\">注：灰九团的优先级为HTD，与文档整体优先级有区别，可根据队伍情况自己调整</span></p></aside><p class=\"guide-space-before\"><strong>第一轮踩塔</strong></p><p>去第一轮塔的位置，面向场中，按扇形左钢铁右分组。</p><p>[扇形组]分摊在塔中部靠近boss，组内优先级最高的人在<strong>塔外</strong>参与分摊，优先级最低的人<strong>踩塔</strong>并参与分摊，优先级第二的人靠近引导扇形。</p><p>[钢铁组]分摊在塔边缘贴近boss，高优先级两人在塔外参与分摊，优先级最低的人踩塔并放置钢铁。</p><p>第一轮踩塔的四人会随机获得 2扇形 2钢铁，扇形给自己头上标记锁链12，钢铁给自己头上标记攻击12。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-df35493cbcaba425eddb75f6641acaf2\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 排队确认点名（本轮可不标点，仅作为优先级演示） · 图 1/12\"><figcaption>排队确认点名（本轮可不标点，仅作为优先级演示）</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-d03e2ae5ebda59c3e0e489efbadaff28\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 找第一轮塔 · 图 2/12\"><figcaption>找第一轮塔</figcaption></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-f37d5d2a179ff52358996ce16ef19364\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 第一轮踩塔 · 图 3/12\"><figcaption>第一轮踩塔</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-e14ed311790169b8c21fa29ef2e5af20\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 踩塔的四人根据刷新后的点名上标记 · 图 4/12\"><figcaption>踩塔的四人根据刷新后的点名上标记</figcaption></figure></td></tr></tbody></table><p><strong>第二轮踩塔</strong></p><p>踩塔：后续塔会随机沿顺时针或逆时针依次刷新，仍然面向{entity:boss}，第一轮没有踩塔的四人（2扇形+2钢铁）负责踩塔，其中优先级高的去左边，优先级低的去右边。扇形二人在{entity:boss}目标圈内环，钢铁二人在塔边缘。</p><p>引导扇形：上一轮的两个分摊，<strong>按照上一轮踩塔时的左右分组，</strong>站在点和塔之间向场外引导。</p><p>引导分身：上一轮的扇形二人，<strong>按照上一轮踩塔时的左右分组，</strong>站在{entity:boss}目标圈外引导。</p><p>第二轮踩塔的四人会随机获得 2分摊 1扇形 1钢铁，分摊给自己头上标记禁止12，扇形给自己头上标记锁链3，钢铁给自己头上标记攻击3。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-0cddca7ecc6009c6265c898e56c0141d\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 5/12\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-b37651dff3b3f7b3fa70b6771e353586\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 6/12\"></figure></td></tr></tbody></table><p><strong>第三及后续轮踩塔</strong></p><p>如图所示，根据自己头上的标记去对应位置。</p><p>此时点名情况会恢复为<strong>3扇形+2分摊+3钢铁</strong>，但职能已发生变化，因此我们需要根据前一轮处理完成后的标记来重新处理。</p><p>扇形：锁链标记</p><p>分摊：禁止标记</p><p>大圈：攻击标记</p><p>与第一轮类似，扇形组的三人为：锁链123+禁止1，大圈组三人为：攻击123+禁止2，确认分组之后需要清空标记，之后延续处理即可，每两轮为一个循环，每个循环中都需要变更一次标记情况。</p><p>站位：面向{entity:boss}，扇形组去左，大圈组去右</p><p class=\"guide-space-before\"><a href=\"https://plan.xivstrat.cn/#/plan/eJztXVtvG8cVfvevEJTHmhZnZm_MWxLUReG0AeqiL7ER0NRKYkWTArWqrQYGnCKp7doW3NRpA9dGnSBB0CKQ06Io7Fhp_4xIS0_-C11eRHJnPopnd2ntjHf1YJPcJXfOmduZ73znnA9PLSwsNv2rwU-XF99cEG7ldO-DattvVsP3H4Zvwrfr_nb4ZvHc2XMf8HcXTw8-XGm0Wu3RPeEHm2vVDb93X63erjX84X3hhSv15WAtvOCUy6PP1vz66logfVhrNfo_ufhGuf83_onWRrVWD3qtYOVy_8Nrw2astuvLk60ItgeNaLaa_mLkziCUcqvtT9681W707l0Lgo3NN5eWaq3NM1frv9kM2tXgTK251Bdxqewura-sL_EzV_xLG3SpIs-ub57faNUbfvts2--1IGhv-aeGlxc3A39jM_zw_f69o8a1Lv3arwXjC5MXI6IG1faqH4xaNnhgrdXsXVuq1oJQhsEtHzR6_53ZaK5Gbx7rfWUlondJ944dudCuLte3Ngd9ErmwGVSD_oX3L0a_0Aov1PsNi36hXQ-bFD5_ud6OPnvZX6luNYKfVy_75waDcKiVMwOJ3u39G_3KVeXXt5VP-kPGYqOPrp3GGo4Mu9NI9xvVdng9Kn39t71L3KPJ3uup_uSzmSJHyWOKJCUXycI1k4WrsgzWlqgsTPrlgTBCL2EsD3SMOsRKzHOBMJZmwlSAMEIVhls2EMbWSxjWW61sS5HIcVSBnAqQx9FRHpskD-MOEMjVUSBHFchD0wcJ5OkokKsK5KIpxIFAlZkCHTW73lyu16rh9n0-qNbWo-0f7b28TJNgupb6SwBjoEdcobbfLuvYflambi727F3_qP3Vln-22pxmDMnNGEkkop-vVJtvNVcbvV-sEGUd9AhHW4zFgEizN3-dRaqAXdOebQLoIhKw0LgNVjJ7tiEwIdI70TMUVSqOpgaY2Q7Y3O3Zm_uraSCzwajwLNDC2dv1K2oh2H85nIqz99_wdNla77fxDassbF6TNqZguz8KF1tbQaPelNo_OvKFZ9nolWqjvto_8dX8ZuBLx6iVVjM4P9zxosqePPr1_sjqmjYr-i0Lf-_Ft9_uP71-8MNuZ-9655vbnVt3LzS7O58efv43ynGNSfZ1X7nubFtA2Xp-Vm2vy9qYLtXQKhAOTdaRVeCoJpsLBrUF9iMeY1CftFSq3eaCkwJzgJnACTMhK7FU6w11FudQLG3HoAt2J2SVMgasUm4nMEtPSC4Ai7gWGobAjuBOAnP1hORCEAk6iAuwFHKHbsaetFwCyAXmlw02eO7Q7b6TFktFGVxg-jEGe2vC9hu-unhqQsgC85248CoxX8LynTXm66q2pous9dkLdtaIr6Wu0hYA4QhLdNZwr6seoSC4QFiVswZ7kSjIgHM08yhMg3pLlrpnCmAJEHYWLaBe-Wi-rZp2A3k08ytMQ3pLQl2YbdQ_WroW1KNCiZXVAcc4sKkd-sHusl9be6e11Tu4_7J1RTZmRnuuQ4VEp4pX6z2kpw71019VG1t-1PLo_UU2qIXoFxcWRPStNfHuoqo64DSTWz446NORqHxojqy4BFjCceC8Q1TO8eA8ONW4wPh36IhBQsyX2XMBfaE1ABBfN5arISFcaavtoy9RLh2TPsHxUgKGow0MR7cAW2Ww9eDp3ztf3L_Q7N65tb_3eeeTmy--_yY53qovJqQOGlsVygFzksfYlbMHujzVq8ksCDBoi7YCmKtCHH_c0RZsBYC_DGj1j7vg4M4dbacVAPxLgBeAaAHc1RZoBXh_qaIC40yALYbH2MOzByRLttpZyI_KXTpjIHv02FMBMSzUxAl_-KoAWbMAWbnQH2XlyEJG9oLQH2cFrBosi6U_0gqYFsxC-41u7G0AtXJVFITkc93I21OhVoEmDZTIFLAV2NfQL6kbi3sq2gqgCQEFMgVuFWBBcKBEBdw6fkQsuJUTWOP5Uh1dcwlOqNoArlzas9bqyxOxaTSpzEBiufS4hJJmAdFyyXhN0nQNsVsu2bFxxCpAXQTqgiAumfo91LxIPxfa7daVZEddWQ1HYbSSm3gUSSuP_6lq67\" class=\"guide-link\"><span class=\"guide-color-sky\">灰九式战术板</span></a></p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-c4b2fb1e80f76583501a206b6d3d65d5\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 7/12\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-2ce988747473ace5e66d1d66fcc4ad13\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 8/12\"></figure></td></tr></tbody></table><p class=\"guide-space-before\"><strong>总结</strong></p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-e2f0863ca56b3b47bdad15fb7dcd2371\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 9/12\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-c19f5cff8acc4ca3cf26a4d3bb83d1dd\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 10/12\"></figure></td></tr></tbody></table><p class=\"guide-space-before\"><strong>过去未来脚</strong></p><p>{entity:boss}+分身会在偶数轮点四人引导，按照这个站位，锁链123+攻击3会引导到</p><p>接着根据读条，在【下一轮塔】（本轮必定是奇数塔）之间或对面引导</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-dbf5c829fcfdb40b42bf6719aff71526\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 11/12\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-d2a7ee599934a04599d7cef934e7f013\" alt=\"P2 遗弃末世（运动会） · 解法2：灰九（宏头标法） · 图 12/12\"></figure></td></tr></tbody></table><p><strong>过去</strong>去塔之间引导</p><p><strong>未来</strong>在塔对面引导</p>"
+    },
+    "yaoxing-p2-m02-s03": {
+      "title": "解法3：盗火闲固（盗火更改分组）",
+      "content": "<p>默认在了解机制原理的情况下观看该解法</p><p class=\"guide-space-before\">视频链接：<a href=\"https://www.bilibili.com/video/BV1N6EP6TEgz/?share_source=copy_web&amp;vd_source=8bf28f8f70923be734ceb6b6bd9d1cb0\" class=\"guide-link\"><span class=\"guide-color-sky\">盗火闲固</span></a></p><p>文档链接：<a href=\"https://docs.qq.com/doc/DSG5ST0J3bGFQR05i\" class=\"guide-link\"><span class=\"guide-color-sky\">盗火闲固文档</span></a></p>"
+    },
+    "yaoxing-p2-m02-s04": {
+      "title": "解法4：融合改+2222",
+      "content": "<p>踩塔站位类L团踩塔站位，踩塔轮次安排同盗火1238 4567，此解法为人员分组形式优化，有助于快速区分优先级，同时给出了最简判断流程。此解法源于<a class=\"guide-link\" href=\"https://docs.qq.com/doc/DTFBPRkJ0bVFoeGVV\">https://docs.qq.com/doc/DTFBPRkJ0bVFoeGVV</a>。</p>"
+    },
+    "yaoxing-p2-m03": {
+      "title": "异三角"
+    },
+    "yaoxing-p2-m03-pr01": {
+      "title": "小三角与破坏之翼",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-f94c37952bc1ba6c5afa66869798b809\" alt=\"P2 异三角（地火+死刑） · 图 1/8\"></figure></td></tr></tbody></table><p>场地随机落下小三角。</p><p>小三角位置固定，必定指向正左/右，外围小三角方向固定，中心小三角有左/右两种，如图</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-11add7d7e0339d10ca672a3db283f316\" alt=\"P2 异三角（地火+死刑） · 图 2/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-846b3ccfb874963633af40b9bddd7dd7\" alt=\"P2 异三角（地火+死刑） · 图 3/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-2e64b7dbfbde11bcdc967df624560d52\" alt=\"P2 异三角（地火+死刑） · 图 4/8\"></figure></td></tr></tbody></table><p>小三角分三轮落下，三轮分别落下3、1、3个小三角，并按顺序在小三角的顶点处发动小钢铁。</p><p>【{skill:\"异三角\"}】读条开始后，凯夫卡先固定发动单翅膀发光的半场刀【破坏之翼】，直接躲避即可，但要注意同时观察小三角的出现顺序。之后凯夫卡发动双翅膀发光的远近死刑【破坏之翼】，对距离凯夫卡最近和最远的玩家同时发动圆形AOE死刑，与第三轮小三角的钢铁同时判定。</p>"
+    },
+    "yaoxing-p2-m03-s01": {
+      "title": "解法：安全区与站位处理",
+      "content": "<p>规定以A点作为12点，以第一轮小三角位置作为死刑时的安全区，观察第一轮小三角出现的顺序，按A点逆时针的优先级，双{role:tank}在第一个小三角位置，{role:tank:MT}引导近死刑，{role:tank:ST}引导远死刑，人群去其它小三角处躲避。</p><p class=\"guide-space-before\">双{role:tank}安全区：<strong>以A点为基准（包括A），逆时针第一个第一轮地火。</strong></p><p>人群安全区：<strong>以A点为基准（<span class=\"guide-color-red\">不</span>包括A），顺时针第一个第一轮地火。</strong></p><p class=\"guide-space-before\">站位细节：由于场中小三角的范围较为模糊，{role:tank:MT}很难找到最靠近场中的位置:</p><p>{role:tank:MT}在不吃小三角钢铁的情况下尽可能靠近场中，引导近死刑；</p><p>{role:tank:ST}贴紧场地边缘，引导远死刑；</p><p>人群在场地边缘靠内一点点的位置（如场地花纹由外向内一环处），不站最远即可。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-193f8777e3f54ce12b1da8e131297f98\" alt=\"P2 异三角（地火+死刑） · 图 5/8\"><figcaption>小三角出现顺序举例</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-8f4ec042cd06817a994f8dd99e620eba\" alt=\"P2 异三角（地火+死刑） · 图 7/8\"><figcaption>小三角第一轮判定</figcaption></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-fdbf69648907dc198221b9bc884d377a\" alt=\"P2 异三角（地火+死刑） · 图 6/8\"><figcaption>小三角第二轮判定</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-e03327923419ff8d9a32403f238c09c9\" alt=\"P2 异三角（地火+死刑） · 图 8/8\"><figcaption>小三角第三轮判定</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p2-m04": {
+      "title": "终末双腕"
+    },
+    "yaoxing-p2-m04-pr01": {
+      "content": "<p><a href=\"#yaoxing-p2-m01\" class=\"guide-link\">参见本阶段第一次「终末双腕」的说明图。</a></p>"
+    },
+    "yaoxing-p3": {
+      "title": "P3：艾克斯迪斯&amp;卡奥斯"
+    },
+    "yaoxing-p3-m01": {
+      "title": "阶段通用"
+    },
+    "yaoxing-p3-m01-pr01": {
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-4167304de0dd17c72c0528f68e2cfcb3\" alt=\"P3 阶段通用 · 示意图\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p3-m02": {
+      "title": "重构+决战（防火墙）"
+    },
+    "yaoxing-p3-m02-pr01": {
+      "content": "<aside class=\"guide-note\"><p>艾克斯迪司平a伤害：约10w</p><p>卡奥斯平a伤害：约9w</p><p>【{skill:\"深层痛楚\"}】全屏AOE约26<strong>W</strong>，为魔法伤害<strong>。</strong></p></aside><p>转场后，凯夫卡读条【{skill:\"重构\"}】召唤卡奥斯和艾克斯迪司。两{entity:boss}出现后读条【{skill:\"决战\"}】，对距离最近的1T1H2D附加α和β的防火墙DEBUFF，α只能对卡奥斯造成伤害，β只能对艾克斯迪司造成伤害。</p><p>防火墙会在第一轮BUFF期间，艾克斯迪司读条钢铁【暴雷】时解除。</p><table data-compact-cols=\"1 2\"><tbody><tr><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-38c1cd7af6ca8caf2d21cfa41ae82db8\" alt=\"P3 重构+决战 · （防火墙） · 图 1/2\"></figure></td><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-3c4b5245dd3f2a4d8ce1e85e12ac0328\" alt=\"P3 重构+决战 · （防火墙） · 图 2/2\"></figure></td></tr></tbody></table><p class=\"guide-space-before\"><strong>机制全程过程，卡奥斯和艾克斯迪司可以被拉动位置和面向。</strong></p><p>艾克斯迪司和卡奥斯会持续平a玩家，艾克斯迪斯单次平a伤害约10w，卡奥斯约9w。</p><p>4次平A后，卡奥斯读条大伤害AOE【{skill:\"深层痛楚\"}】进入运动会。</p><p><strong>建议让队内输出较高的t、dps与学者这类目标团辅分在同一个组集火一个boss，更好的处理后续狂暴。</strong></p><p>若无队内特殊规定，则MTH1D1D2靠近卡奥斯，STH2D3D4靠近艾克斯迪司。（6.25日补充）</p>"
+    },
+    "yaoxing-p3-m03": {
+      "title": "深层痛楚（一运）"
+    },
+    "yaoxing-p3-m03-pr01": {
+      "title": "属性 DEBUFF",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-27faf13dc87b83f30dca51e3dbd3320b\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 1/15\"></figure></td></tr><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-43bb61f05a8a69ed9320ce57f8f4744d\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 2/15\"></figure></td></tr></tbody></table><table class=\"guide-table-inner\" data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-2a14214d91344c722fb8d1f041a5cadf\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 3/15\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之炎】：效果时间结束时，发动以自身为中心的半径5米的圆形AOE【混沌之炎】，附加4秒魔法易伤。</p><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-789abeeffe32c0e062fe1ef3c05b5059\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 4/15\"></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-7ced687c60b3827f59419f7cded64392\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 5/15\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之水】：效果时间结束时，发动以自身为中心的半径10米的环形AOE【混沌之水】。</p><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-4afe5104995bbfa6544f9f22e87c0f3c\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 6/15\"></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-d410318ed380afb57c36d57a8829a52f\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 7/15\"></figure><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-4f26a9cfe57bd074d953ef6dbcb80bd4\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 8/15\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之风】【混沌之逆风】：需要通过击退解除，否则时间结束时被强制击飞场外。</p><p>受到击退效果时会解除状态。</p><p>【混沌之风】需要<strong>背对</strong>击退源，【混沌之逆风】需要<strong>面对</strong>击退源，否则击退距离翻倍飞出场外，正面背面范围为90°。</p><p>可以记为图标小人背面向上背对，正面向上正对。</p></td></tr></tbody></table><p>*玩家在持有以上状态的过程中死亡时，会选择随机玩家进行攻击。</p>"
+    },
+    "yaoxing-p3-m03-pr02": {
+      "title": "属性水晶",
+      "content": "<p>场地上三斜点位置出现火水晶/风水晶/水水晶，风一定会夹在水火之间。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-dc9684dc803aec15a6be7fa457de39fb\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 火水晶 · 图 9/15\"><figcaption>火水晶</figcaption></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-693494708bcfe75d09f484f23d327d6b\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 风水晶 · 图 10/15\"><figcaption>风水晶</figcaption></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-d9385e929244096c1fc1e0ec78269735\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 水水晶 · 图 11/15\"><figcaption>水水晶</figcaption></figure></td></tr></tbody></table><p>每个属性debuff解除时，水晶会发动对应攻击：</p><table class=\"guide-table-inner\" data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-6b48f0fc8137c2bab6aee95d8b3387d1\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 12/15\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之炎】解除后，火水晶对最近玩家发动半径10米的环形AOE【烈焰】，附加4秒魔法易伤。</p><p><em>*</em>该伤害可以击退其他玩家。</p></td></tr><tr><td><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-c1b2b578c495898f78b8f2579d3bb930\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 13/15\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之水】解除后，水水晶对最近玩家发动半径5米的圆形AOE【海啸】，附加4秒魔法易伤。</p><p><em>*</em>该伤害可以击退其他玩家。</p></td></tr><tr><td><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-71e4ddf7946e90fc28ffa71ca7078844\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 14/15\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之风】或【混沌之逆风】解除后，风水晶对最近玩家发动半径6米的需要二人分摊的圆形AOE【龙卷风】，附加1秒风属性易伤，人数不足2人时伤害大幅提高。</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p3-m03-pr03": {
+      "title": "点名时间分布",
+      "content": "<p>1DPS+1TN被点19秒【混沌之水】/【混沌之炎】</p><p>1DPS+1TN被点46秒【混沌之炎】/【混沌之水】</p><p>全员被点68秒【混沌之风】或【混沌之逆风】</p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-5748d1fe6f79ec6171bd884dc00f7a5e\" alt=\"P3 深层痛楚 · （一运） · 机制介绍 · 图 15/15\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p3-m03-pr04": {
+      "title": "经纬度聚爆与本影爆碎",
+      "content": "<p>【经度聚爆】先打前后，再打左右的90°扇形；【纬度聚爆】先打左右，再打前后的90°扇形。</p><p>【本影爆碎】卡奥斯读条开始时，锁定离自身最远的一名玩家<strong>的所在位置</strong>，并面向该位置。读条结束时，卡奥斯跳至该位置并发动距离衰减AOE。</p>"
+    },
+    "yaoxing-p3-m03-s01": {
+      "title": "解法1：盗火（靠近同属性水晶）",
+      "content": "<p><strong>以<span class=\"guide-color-red\">火</span><span class=\"guide-color-red\">buff</span>先判定为例。</strong></p><aside class=\"guide-note\"><p><strong><span class=\"guide-color-sky\">·</span><span class=\"guide-color-sky\">防护职能注意</span><span class=\"guide-color-sky\">·</span></strong></p><p>将艾克斯迪司拉到长buff水晶（图为水水晶）方向贴边，当{entity:boss}读条【暴雷】时去自己对应的位置处理机制。</p></aside><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-bf16743d2ab6185179ab274d5eef3ae4\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 1/9\"></figure></td></tr></tbody></table><p>第一轮buff：</p><p>火buff两人去火水晶位置，按照TN靠近场中，DPS靠近场外的职能站位。</p><p>水buff两人先在场中，等待火buff钢铁判定，调整位置和面向吃火月环击退，消除身上的风buff。</p><p>只有风buff的人在风球位置，面朝场中按照TN左DPS右的站位，左右分散引导风圈的分摊（左右两组需要有1人略微靠近水晶，1人离水晶稍远）。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-d9b029fb3284eb8c51ff3300e801b5a9\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 2/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-15ec273fcaf92b19bb6c1efadba0b175\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 3/9\"></figure></td></tr></tbody></table><aside class=\"guide-note\"><p><strong><span class=\"guide-color-sky\">·</span><span class=\"guide-color-sky\">防护职能注意</span><span class=\"guide-color-sky\">·</span></strong></p><p>第一轮buff结束后，艾克斯迪司读条【暴雷】，对<strong>最近玩家</strong>连续释放两次死刑，拉艾克斯迪司的{role:tank}无敌处理。</p><p>拉卡奥斯的{role:tank}迅速将卡奥斯拉回场中，并朝向未判定的两个球之间的正点。</p></aside><p>卡奥斯读条【经度聚爆/纬度聚爆】，经度先打前后，再打左右；纬度先打左右，再打前后。</p><p>前后刀第二段打完后约2s，第二轮buff判定；在躲避前后左右刀的同时，需要注意在下一轮需要靠近的水晶处处理。</p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-5670ac57c39e7cbe597a4a9ea9e15f78\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 4/9\"></figure></td></tr></tbody></table><p>第二轮buff：</p><p>水buff两人去水水晶位置分散。</p><p>火buff两人先在场中，略微靠近靠场中的水buff，等待水buff月环判定，调整位置和面向吃水钢铁击退，消除身上的风buff。</p><p>风buff的4人按照上一轮一样的方法处理。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-b71e0d19fb6dae61c205680608d48b7f\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 5/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-aef011ee3e091100ca47dba5758ae37f\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 6/9\"></figure></td></tr></tbody></table><p>第二轮结束后，将艾克斯迪司和卡奥斯一起拉到风球靠近场外处。除了{role:dps:D3}外，其余人集合站在风球处。</p><p>卡奥斯转向读条【本影爆碎】，规定{role:dps:D3}去往远离风球的场边，引导卡奥斯的超级跳。</p><p>艾克斯迪司读条【真空波】击退全部玩家。规定只有风buff的四人站在艾克斯迪司目标圈上，调整面向被击退，击退分组和左右按照刚才在风水晶处引导分摊方式处理。</p><p>剩下四人开防击退，按照面朝boss，左2人水buff，右2人火buff，TN在内侧，DPS在外侧。</p><p>带有风buff的四人在被击退后原地不动，开防击退的4人在风buff被击退后，调整站位站在风buff4人的后面，等待风buff的人引导到22分摊后再移动。</p><p>随后风球判定，22分摊。如果之前有人的风buff没有正确消除，这里可以开启三段tlb硬吃2个分摊，但仍需22分组。</p><p>期间凯夫卡每隔2秒发动一次【究极冲击波】，注意治疗。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-52a071482e7307b62dd230668635f2f0\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 7/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-9db817d42149b6cfd1b8041ef2675e40\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 8/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-8cfba3d69df7dbc463f22847f5037e79\" alt=\"P3 深层痛楚 · （一运） · 解法1（盗火·靠近同属性水晶） · 图 9/9\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p3-m03-s02": {
+      "title": "解法2：OverClock逃课",
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-054a16003ae744b587611bf9cb0a89f9\" alt=\"P3 深层痛楚 · （一运） · 解法2：OverClock逃课 · 示意图\"></figure></td><td class=\"guide-cell-top\"><p><a class=\"guide-link\" href=\"https://www.bilibili.com/video/BV1Q4EL6yET1\">https://www.bilibili.com/video/BV1Q4EL6yET1</a></p><p>以风在1位为例，全员按此站位处理冰火，dps全员在风外，t职将卡奥斯拉在风处并将面向拉正，艾克斯迪斯拉在3点附近处理暴雷，dps在外侧注意处理经度/纬度聚爆。</p><p>水火处理完毕后，d3提前出人群引导本影爆碎，全员回到卡奥斯背后22分组处理真空波，在真空波读条即将结束时使用3段tlb硬吃下8次分摊伤害，机制处理结束。</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p3-m03-s03": {
+      "title": "解法3：夜音式",
+      "content": "<p><a class=\"guide-link\" href=\"https://www.bilibili.com/video/BV1aPE56rE9f\">https://www.bilibili.com/video/BV1aPE56rE9f</a></p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-dc43edcca0ba4105de0b33aed491de9c\" alt=\"P3 深层痛楚 · （一运） · 解法3：夜音式 · 图1 水火站位 · 图 1/2\"><figcaption>图1 水火站位</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-65600f5e530679c0fb9d15632f23389d\" alt=\"P3 深层痛楚 · （一运） · 解法3：夜音式 · 图2 【真空波】击退后风分摊站位 · 图 2/2\"><figcaption>图2 【真空波】击退后风分摊站位</figcaption></figure></td></tr></tbody></table><p>卡奥斯固定拉到火水晶处（图1左下位置）。</p><p>除火点名以外的玩家（包括水点名或者无水火）去火水晶场边集合。</p><p>火点名在场中附近散开，注意远离火水晶，防止被月环击中。</p><p>两轮水火均以此站位处理。</p><p>注意第一轮水火时，{role:tank}需要将艾克斯迪司拉至水水晶处放置钢铁（图1右上位置），之后迅速返回人群位置寻找自身站位。并记得第一轮水火后处理死刑。之后将艾克斯迪司拉至火水晶处与卡奥斯重叠。</p><p>注意第二轮水火前，{role:tank}需要将卡奥斯面向拉正，方便处理【经度聚爆】和【纬度聚爆】，躲完后迅速前往对应站位。</p><p>水火处理结束后，{role:dps:D3}去火水晶对侧引导【本影爆碎】，人群在艾克斯迪司脚下附近躲避距离衰减，并准备调整【真空波】击退面向。</p><p>需要一名{role:tank}玩家开启TLB，使其覆盖风分摊的伤害。</p><p>风分摊按图2站位处理。不开LB的{role:tank}在【真空波】击退后，突进回艾克斯迪司处分摊（图2上方位置）；开LB的{role:tank}由于硬直无法移动，击退后大概在卡奥斯位置分摊（图2下方位置）。</p><p>此次风分摊固定点8人，与职能或距离无关，图2中站位仅为示意，实际战斗中寻找同组队友保证22分摊即可。开打前可以自行讨论调整站位，并提前分好谁开TLB。</p><p>主要难点集中在开LB的{role:tank}身上。开启LB时机可以观察自身的风debuff剩余时长，剩余7s开启即可（此时【本影爆碎】读条也即将结束），且需要注意由于LB有硬直，在开启LB前就要提前调整好位置和面向。</p><aside class=\"guide-note\"><p>*注意由于面向锁定机制，如果需要面对击退源处理风buff，建议直接选中艾克斯迪司攻击。若选中卡奥斯进行攻击，会导致卡奥斯【本影爆碎】后，自身面向跟随卡奥斯而导致面向改变。</p></aside>"
+    },
+    "yaoxing-p3-m04": {
+      "title": "麻将冲锋"
+    },
+    "yaoxing-p3-m04-pr01": {
+      "content": "<p>凯夫卡在经纬度聚爆时候读条幻化，当【本影爆碎】【真空波】读条时，从随机一个标点开始顺/逆时针冲锋。</p><p>冲锋的过程中，赋予全员1~8号麻将，麻将的效果是：从开始冲锋的点，与刚才的冲锋方向相反（刚才是顺时针现在就是逆时针），对麻将1~8标记释放12m范围直线距离衰减伤害，不贴边即死。</p><p>例如：冲锋时是A点顺时针开始（A-2-B-3-C-4-D-1），麻将判定时就是A点逆时针向1~8麻发动八次直线攻击（冲锋起始点A-1-D-4-C-3-B-2）。</p>"
+    },
+    "yaoxing-p3-m04-s01": {
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-e9652fc398bd4f2a584b89c34c62432c\" alt=\"P3 麻将冲锋 · · 解法1 · 示意图\"></figure></td><td class=\"guide-cell-top\"><p>在超级跳和击退前就要观察冲锋的起始点和方向。</p><p>去冲锋起始点的对面，按照冲锋的<strong>相反</strong>方向，顺/逆时针旋转22.5°，在正点和斜点夹角中间固定站位处理。</p><p>如图，图中是从A点开始顺时针冲锋，则C点开始逆时针数，按照图中站位处理麻将。</p></td></tr></tbody></table><p class=\"guide-space-before\">麻将结束后，艾克斯迪司读条【暴雷】，近死刑。</p>"
+    },
+    "yaoxing-p3-m05": {
+      "title": "地震（二运）"
+    },
+    "yaoxing-p3-m05-pr01": {
+      "title": "转场与进入二运",
+      "content": "<p>随后两{entity:boss}读条【{skill:\"决战\"}】，对距离最近的1T1H2D附加α和β的防火墙DEBUFF，α只能对卡奥斯造成伤害，β只能对艾克斯迪司造成伤害。本次防火墙持续直到一个{entity:boss}死亡才会结束。<strong>建议让队内输出较高的t、dps与学者这类目标团辅分在同一个组集火一个boss，更好的处理后续狂暴。</strong></p><p>艾克斯迪司再次读条【暴雷】，近死刑。</p><p>卡奥斯读条【地震】进入二运，全员一血并且获得DEBUFF。</p>"
+    },
+    "yaoxing-p3-m05-pr02": {
+      "title": "混沌之土与土水晶",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-a55472a699d3c28239ba32c05bd3e6cb\" alt=\"P3 地震 · （二运） · 机制介绍 · 图 1/6\"></figure></td></tr></tbody></table><table class=\"guide-table-inner\" data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-0fe4101794f3926888aebe79dfce3154\" alt=\"P3 地震 · （二运） · 机制介绍 · 图 2/6\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之土】：受到致命伤害时，锁1血并解除。</p><p>按时间短到长分为麻将123   72/106/139秒</p><p>#1点名1TN+1{role:dps}+1混沌之泥土</p><p>#2点名1TN+1{role:dps}+1混沌之泥土</p><p>#3点名1TN+1{role:dps}</p></td></tr><tr><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-23958ccdcf3ae733d5b35d27a7f6a482\" alt=\"P3 地震 · （二运） · 机制介绍 · 图 3/6\"></figure></td><td class=\"guide-cell-top\"><p>【混沌之泥土】：需要奶满血量解除。</p><p>点1N+1{role:dps}</p></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-60\"><img data-asset=\"img-6a809c2c3a8c41fbdb8d9772e3aad130\" alt=\"P3 地震 · （二运） · 机制介绍 · 图 4/6 · 土水晶\"><figcaption>土水晶</figcaption></figure></td><td class=\"guide-cell-top\"><p>场地中心出现土水晶。【混沌之土】或【混沌之泥土】效果解除后，会发动全屏AOE【地震】，带有2秒土易伤。</p><p>*玩家不会受到由其本人的【混沌之土】或【混沌之泥土】解除所触发的【地震】伤害。</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p3-m05-pr03": {
+      "title": "响亮亮耳光",
+      "content": "<p>凯夫卡随机出现在一个正点或斜点，举起一只手，释放对该半场的三连攻击（吃到有小饼干），第四下打中间并释放扇形。</p><p>举左手（打右半场的手，左半场安全）：最后一下附带职能点名3个扇形分散，左半场从上到下THD职能分散。</p><p>举右手（打左半场的手，右半场安全）：最后一下附带8人分摊扇形，所有人右半场正右集合。</p>"
+    },
+    "yaoxing-p3-m05-pr04": {
+      "title": "黑洞",
+      "content": "<p>场地上出现若干黑洞，不可以碰到。</p><table class=\"guide-table-inner\" data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-5c88a75b58ea4d61358506b9ae763b0e\" alt=\"P3 地震 · （二运） · 机制介绍 · 图 5/6\"></figure></td><td class=\"guide-cell-top\"><p>场边的黑洞释放若干轮连线，可以被截。黑洞会向接线的玩家释放直线AOE，附带1层无之侵蚀。</p></td></tr><tr><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-ca893b5d36b90751a78537c5396c1d66\" alt=\"P3 地震 · （二运） · 机制介绍 · 图 6/6\"></figure></td><td class=\"guide-cell-top\"><p>直线AOE吃到2层会变成无之腐蚀，无之腐蚀状态下再吃一个黑洞直线会立刻死亡，可以触发【混沌之土】的死超效果。无之腐蚀死亡也不会消除。</p></td></tr></tbody></table><p>*黑洞的连线总数是24，正好八人每人吃3个解除死超。</p>"
+    },
+    "yaoxing-p3-m05-pr05": {
+      "title": "诅咒敕令与白洞",
+      "content": "<p>【诅咒敕令】卡奥斯对前方180°进行攻击。</p><p>【白洞】血量检测，满血无事发生，50%~100%血量石化，小于50%血量秒杀。</p>"
+    },
+    "yaoxing-p3-m05-pr06": {
+      "title": "冰封 + 轰击 + 轰隆隆跺脚",
+      "content": "<p>点名全员在所在位置释放两轮黄圈，随后职能点名4人分摊（带人数检测），同时凯夫卡两只脚的位置会生成两轮双人塔。</p>"
+    },
+    "yaoxing-p3-m05-s01": {
+      "title": "解法1",
+      "content": "<aside class=\"guide-note\"><p><strong><span class=\"guide-color-green\">·</span><span class=\"guide-color-green\">治疗职能注意</span><span class=\"guide-color-green\">·</span></strong></p><p>清一血后，将血量控制在半血，10w以上，地震一下打奶妈大约8W</p><p>先奶满治疗职业的【混沌之泥土】。</p><p>易伤过后，群抬奶满血，消除DPS的【混沌之泥土】。</p><p>注意此时{entity:boss}还有平A，适当关注一下{role:tank}的血量。</p></aside><p>【响亮亮耳光】</p><p>凯夫卡随机出现在一个正点或斜点，举起一只手，释放对该半场的三连攻击（吃到有小饼干），第四下打中间并释放扇形。</p><p>举左手（打右半场的手，左半场安全）：最后一下附带职能点名3个扇形分散，左半场从上到下THD职能分散。</p><p>举右手（打左半场的手，右半场安全）：最后一下附带8人分摊扇形，所有人右半场正右集合。</p><p>此处建议直接记忆左右半场安全区，即<strong>左半场安全为THD职能点名，右半场安全为八人分摊</strong>。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-d836d0ed10b1b7c1f403e8cc3413eb0e\" alt=\"P3 地震 · （二运） · 解法1 · 图 1/5\"><figcaption>左半场安全+职能分散</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-8d7d28d1cf81824933341381edee217a\" alt=\"P3 地震 · （二运） · 解法1 · 图 2/5\"><figcaption>右半场安全+分摊</figcaption></figure></td></tr></tbody></table><p>*分散站在标点方向，避免两组过近。</p><p>【黑洞】</p><p>需要用黑洞的直线AOE按顺序消除每个人身上的【混沌之土】DEBUFF，接线顺序如下。接线时，顺时针拉线，不要打到场中，也不要打到其他拉线的人，未连线玩家的黑洞碰到会附加伤害降低和伤害，请注意走位。</p><p>按照优先级，给1麻标攻击123，2麻标锁链123，3麻标禁止12。</p><p>黑洞接线顺序：</p><p>第一轮 攻击1</p><p>第二轮 攻击12</p><p>第三轮 攻击123</p><p>第四轮 锁链1 攻击23</p><p>第五轮 锁链12 攻击3</p><p>第六轮 锁链123</p><p>第七轮 禁止1 锁链23</p><p>第八轮 禁止12 锁链3</p><p>第九轮 禁止12</p><p>第十轮 禁止2</p><p>在实战中黑洞的刷新遵循一定规律：即射线黑洞固定刷在场外四个正点中<strong>随机三个正点</strong>上，内场的干扰黑洞固定刷新在正点或斜点。我们可以按照如图的拉线角度对着下一个正点黑洞顺时针拉</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-40f4c8722394fe6277b3e4b0d4c6c6c6\" alt=\"P3 地震 · （二运） · 解法1 · 图 3/5\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-40f4c8722394fe6277b3e4b0d4c6c6c6\" alt=\"P3 地震 · （二运） · 解法1 · 图 4/5\"></figure></td></tr></tbody></table><p>在实际过程中，还会加入其他机制，实际流程为</p><table class=\"guide-table-grid\"><tbody><tr><td><p class=\"guide-center\">黑洞接线轮次</p></td><td colspan=\"3\"></td></tr><tr><td><p class=\"guide-center\">1</p></td><td><p><span class=\"guide-color-yellow\">攻击1</span></p></td><td></td><td></td></tr><tr><td><p class=\"guide-center\">2</p></td><td><p><span class=\"guide-color-yellow\">攻击1</span></p></td><td><p><span class=\"guide-color-yellow\">攻击2</span></p></td><td></td></tr><tr><td></td><td colspan=\"3\"><p>【暴雷】死刑</p></td></tr><tr><td></td><td colspan=\"3\"><p>【诅咒敕令】180°攻击</p></td></tr><tr><td></td><td colspan=\"3\"><p>【响亮亮耳光】左右刀+分摊/职能分散</p></td></tr><tr><td><p class=\"guide-center\">3</p></td><td><p><span class=\"guide-color-yellow\">攻击1</span></p></td><td><p><span class=\"guide-color-yellow\">攻击2</span></p></td><td><p><span class=\"guide-color-yellow\">攻击3</span></p></td></tr><tr><td><p class=\"guide-center\">4</p></td><td><p><span class=\"guide-color-violet\">锁链1</span></p></td><td><p><span class=\"guide-color-yellow\">攻击2</span></p></td><td><p><span class=\"guide-color-yellow\">攻击3</span></p></td></tr><tr><td><p class=\"guide-center\">5</p></td><td><p><span class=\"guide-color-violet\">锁链1</span></p></td><td><p><span class=\"guide-color-violet\">锁链2</span></p></td><td><p><span class=\"guide-color-yellow\">攻击3</span></p></td></tr><tr><td></td><td colspan=\"3\"><p>【诅咒敕令】180°攻击</p></td></tr><tr><td></td><td colspan=\"3\"><p>【本色出演的我】凯夫卡躺上桌子，打中间直线</p></td></tr><tr><td></td><td colspan=\"3\"><p>【暴雷】死刑</p></td></tr><tr><td><p class=\"guide-center\">6</p></td><td><p><span class=\"guide-color-violet\">锁链1</span></p></td><td><p><span class=\"guide-color-violet\">锁链2</span></p></td><td><p><span class=\"guide-color-violet\">锁链3</span></p></td></tr><tr><td><p class=\"guide-center\">7</p></td><td><p><span class=\"guide-color-red\">禁止1</span></p></td><td><p><span class=\"guide-color-violet\">锁链2</span></p></td><td><p><span class=\"guide-color-violet\">锁链3</span></p></td></tr><tr><td><p class=\"guide-center\">8</p></td><td><p><span class=\"guide-color-red\">禁止1</span></p></td><td><p><span class=\"guide-color-red\">禁止2</span></p></td><td><p><span class=\"guide-color-violet\">锁链3</span></p></td></tr><tr><td></td><td colspan=\"3\"><p>【白洞】奶满血</p></td></tr><tr><td></td><td colspan=\"3\"><p>【经度聚爆】/【纬度聚爆】前后左右刀</p></td></tr><tr><td></td><td colspan=\"3\"><p>【响亮亮耳光】左右刀+分摊/职能分散</p></td></tr><tr><td><p class=\"guide-center\">9</p></td><td><p><span class=\"guide-color-red\">禁止1</span></p></td><td><p><span class=\"guide-color-red\">禁止2</span></p></td><td></td></tr><tr><td><p class=\"guide-center\">10</p></td><td><p><span class=\"guide-color-red\">禁止2</span></p></td><td></td><td></td></tr><tr><td></td><td colspan=\"3\"><p>【本色出演的我】凯夫卡躺上桌子，打中间直线</p></td></tr></tbody></table><p>最后一轮接线会与凯夫卡的直线AOE几乎同时判定，注意躲避。</p><aside class=\"guide-note\"><p>整个P3死刑较多，请合理安排无敌和团减。</p></aside><aside class=\"guide-note\"><p><strong><span class=\"guide-color-green\">·</span><span class=\"guide-color-green\">治疗职能注意</span><span class=\"guide-color-green\">·</span></strong></p><p>从第二轮黑洞开始，场上会有人解除【混沌之土】DEBUFF，每次会有大约8W的全屏AOE，同时会有一人1血，需要注意单奶群奶的节奏。</p><p>这个阶段死刑和平A不断，注意{role:tank}的血量。</p></aside><h4><strong>二运流程（请配合第一视角阅读）</strong></h4><p>视频攻略：<a class=\"guide-link\" href=\"https://www.bilibili.com/video/BV12CjN6KEHt/?spm_id_from=333.337.search-card.all.click&amp;vd_source=761cceda39d861004ce4979b34f2e81e\">https://www.bilibili.com/video/BV12CjN6KEHt/?spm_id_from=333.337.search-card.all.click&amp;vd_source=761cceda39d861004ce4979b34f2e81e</a></p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-1ccfb094ad14e4b5b3970bbc45b6f77b\" alt=\"P3 地震 · （二运） · 解法1 · 图 5/5\"></figure></td></tr></tbody></table><table class=\"guide-table-grid\"><tbody><tr><td><p class=\"guide-center\">黑洞接线轮次</p></td><td colspan=\"3\"></td></tr><tr><td><p class=\"guide-center\">1</p></td><td><p><span class=\"guide-color-yellow\">攻击2</span></p></td><td></td><td></td></tr><tr><td><p class=\"guide-center\">2</p></td><td><p><span class=\"guide-color-yellow\">攻击1（接两根）</span></p></td><td></td><td></td></tr><tr><td></td><td colspan=\"3\"><p>【暴雷】死刑</p></td></tr><tr><td></td><td colspan=\"3\"><p>【诅咒敕令】180°攻击</p></td></tr><tr><td></td><td colspan=\"3\"><p>【响亮亮耳光】左右刀+分摊/职能分散</p></td></tr><tr><td><p class=\"guide-center\">3</p></td><td><p><span class=\"guide-color-yellow\">攻击1</span></p></td><td><p><span class=\"guide-color-yellow\">攻击2</span></p></td><td><p><span class=\"guide-color-yellow\">攻击3</span></p></td></tr><tr><td><p class=\"guide-center\">4</p></td><td><p><span class=\"guide-color-violet\">锁链1</span></p></td><td><p><span class=\"guide-color-yellow\">攻击2</span></p></td><td><p><span class=\"guide-color-yellow\">攻击3</span></p></td></tr><tr><td><p class=\"guide-center\">5</p></td><td><p><span class=\"guide-color-violet\">锁链1</span></p></td><td><p><span class=\"guide-color-violet\">锁链2</span></p></td><td><p><span class=\"guide-color-yellow\">攻击3</span></p></td></tr><tr><td></td><td colspan=\"3\"><p>【诅咒敕令】180°攻击</p></td></tr><tr><td></td><td colspan=\"3\"><p>【本色出演的我】凯夫卡躺上桌子，打中间直线</p></td></tr><tr><td></td><td colspan=\"3\"><p>【暴雷】死刑</p></td></tr><tr><td><p class=\"guide-center\">6</p></td><td><p><span class=\"guide-color-violet\">锁链1</span></p></td><td><p><span class=\"guide-color-violet\">锁链2</span></p></td><td><p><span class=\"guide-color-violet\">锁链3</span></p></td></tr><tr><td><p class=\"guide-center\">7</p></td><td><p><span class=\"guide-color-red\">禁止1</span></p></td><td><p><span class=\"guide-color-violet\">锁链2</span></p></td><td><p><span class=\"guide-color-violet\">锁链3</span></p></td></tr><tr><td><p class=\"guide-center\">8</p></td><td><p><span class=\"guide-color-red\">禁止1</span></p></td><td><p><span class=\"guide-color-red\">禁止2</span></p></td><td><p><span class=\"guide-color-violet\">锁链3</span></p></td></tr><tr><td></td><td colspan=\"3\"><p>【白洞】奶满血</p></td></tr><tr><td></td><td colspan=\"3\"><p>【经度聚爆】/【纬度聚爆】前后左右刀</p></td></tr><tr><td></td><td colspan=\"3\"><p>【响亮亮耳光】左右刀+分摊/职能分散</p></td></tr><tr><td><p class=\"guide-center\">9</p></td><td><p><span class=\"guide-color-red\">禁止2（接两根）</span></p></td><td></td><td></td></tr><tr><td><p class=\"guide-center\">10</p></td><td><p><span class=\"guide-color-red\">禁止1</span></p></td><td></td><td></td></tr><tr><td></td><td colspan=\"3\"><p>【本色出演的我】凯夫卡躺上桌子，打中间直线</p></td></tr></tbody></table><p class=\"guide-space-before\">在boss读条地震后，全员获得DEBUFF，此时请立刻找到巨大化凯夫卡的位置，<strong>在整个二运流程中都将以凯夫卡的位置为12点进行处理</strong></p><p>在将两个混沌之泥土buff处理结束之后，凯夫卡读条【响亮亮耳光】，我们直接记忆安全的半场，如果安全的半场在左则是tnd职能点名，如果是右半场安全，则是8人分摊。点名伤害判定后请所有玩家回到场地中间。</p><p>此时艾克斯迪斯读条【黑洞】，场上刷新若干个黑洞，并且场外有一个黑洞连线玩家，我们让攻击1出人群拉线，第一次黑洞连线判定后，该黑洞消失，场地上剩下的两个正点黑洞再次连线玩家，我们规定以凯夫卡为12点顺时针找黑洞并且顺时针由攻击1与攻击2拉线，黑洞直线判定后，场上所有黑洞消失，第一轮黑洞结束。</p><p>艾克斯迪斯再次读条【暴雷】，请<strong>{role:tank}进入boss目标圈进行引导处理，其余玩家务必远离艾克斯迪斯的目标圈</strong>。此时凯夫卡消失，并且随机出现在场地一侧，需要玩家<strong>迅速找到凯夫卡</strong>，并将其作为新的12点。</p><p>接下来卡奥斯读条【诅咒敕令】，同时凯夫卡读条【响亮亮耳光】。所有的玩家尽量在场地中间靠近卡奥斯引导诅咒敕令，然后避开卡奥斯正面刀前往安全半场处理。</p><p>伤害判定后，第二轮黑洞出现在场上，同时三个正点黑洞连线玩家，我们按照攻击1&gt;攻击2&gt;攻击3&gt;锁链1&gt;锁链2&gt;锁链3&gt;禁止1&gt;禁止2的优先级顺时针找连线黑洞。在这一次初始为攻击1 2 3 ，第二轮的第一次黑洞判定后，攻击1混沌之土触发，请锁链1接过攻击1的线，同理第二次锁链2接攻击2，第三次无需接线，第二轮黑洞结束。</p><p>凯夫卡在第二轮黑洞期间再次瞬移到某一正/斜点，第三轮黑洞判定结束后释放【本色出演的我】，卡奥斯读条第二次【诅咒敕令】，躲避后<strong>艾克斯迪斯读条【暴雷】，请t靠近引导。</strong></p><p>死刑结束后第三轮黑洞出现，我们依旧按照第二轮黑洞的流程和优先级顺时针进行接线，此处为锁链1 2 3 ，同时请禁止1 2提前准备好接锁链1 2的线，三次黑洞后第三轮黑洞结束。</p><p>凯夫卡依旧会在第三轮黑洞期间瞬移到任意正斜点，这一次请t在第一时间将卡奥斯的面向拉到与凯夫卡<strong>位置相反</strong>的点上（即凯夫卡在字母点，卡奥斯面向数字点/凯夫卡在数字点，卡奥斯面向字母点）。接下来艾克斯迪斯读条【白洞】，请奶妈保持<strong>所有人满血</strong>，卡奥斯读条【经度/纬度聚爆】，凯夫卡读条【响亮亮耳光】，人群在安全半场先处理【经度/纬度聚爆】，再处理【响亮亮耳光】。</p><p>伤害判定后最后一轮黑洞出现，这一轮与第一轮黑洞类似，场外有两个黑洞连线，需要禁止1 2进行接线，第一次黑洞判定后，该黑洞消失，同时凯夫卡再次瞬移并读条本色出演的我（<strong>请着重记忆这次凯夫卡位置，以应对后面的踩塔机制</strong>），将场地分为两个半场，此处请禁止2前往最后一个黑洞的半场处理拉线，其余玩家前往另一个安全区躲避，如果来不及，请尽量远离黑洞拉线，这一次黑洞拉线可以直接向场外射。</p><aside class=\"guide-note\"><p>细节：1、尽量不要让拉卡奥斯的t头标攻击3，可能会导致boss被拉离场地中心，可能导致后续卡奥斯半场刀安全           区变小，若卡奥斯t为攻击3请其他人提前预警。</p><p>         2、第四轮的第一次黑洞连线可以让禁止2同时接两根线，禁止1接第二次黑洞线，可以减少跑位。</p></aside><p class=\"guide-space-before\">p3二运作为一个机制不复杂但是对执行力要求高的机制，这里附上三种职能的第一视角，作为参考。</p><p><strong>[盗火{role:healer:H1}的p3二运第一视角.mp4]</strong></p><p><strong>[P3二运CCHH的{role:tank:MT}视角.mp4]</strong></p><p><strong>[盗火{role:dps:D3}的P3二运第一视角.mp4]</strong></p>"
+    },
+    "yaoxing-p3-m05-s02": {
+      "title": "解法2：黑洞接线美野",
+      "content": "<p><a class=\"guide-link\" href=\"https://docs.google.com/presentation/d/1aTnFt8TO4y1P7kd6i-dS2uJobg2auHyu4VWO6Hr6DtM\">https://docs.google.com/presentation/d/1aTnFt8TO4y1P7kd6i-dS2uJobg2auHyu4VWO6Hr6DtM</a></p><table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-88425a6e9c8a0c82dab609a256f97288\" alt=\"P3 地震 · （二运） · 解法2（黑洞接线美野） · 示意图\"></figure></td></tr></tbody></table><p>按图中右侧表格所示顺序接线。</p><p>以凯夫卡为12点，DPS接顺时针第一个黑洞，TN接顺时针第二个黑洞，被附加过【混沌之泥土】的玩家接顺时针第三个黑洞。注意【混沌之泥土】奶满后会解除，需要自己记住。</p>"
+    },
+    "yaoxing-p3-m06": {
+      "title": "踩塔"
+    },
+    "yaoxing-p3-m06-pr01": {
+      "title": "冰封 + 轰击 + 轰隆隆跺脚",
+      "content": "<p>接线后</p><p>点名全员在所在位置释放两轮黄圈，随后职能点名4人分摊（带人数检测），同时凯夫卡两只脚的位置会生成两轮双人塔。</p>"
+    },
+    "yaoxing-p3-m06-pr02": {
+      "title": "顶起与阶段狂暴",
+      "content": "<p>【冰封】+【顶起】：保持移动不要被冻住，离开分摊位置躲避顶起。</p><p class=\"guide-space-before\">最后卡奥斯读条【顶起】，对刚才处理分摊的位置的aoe，艾克斯迪斯读条强化【冰封】。请玩家远离场中保持移动处理，随后在几下平a之后，若双目标boss同时存活则双boss不可选中，读条狂暴，若在狂暴时间前某一个boss被击杀，则防火墙buff消失，另一个boss在可选中的情况下读条狂暴，至此p3结束。</p>"
+    },
+    "yaoxing-p3-m06-s01": {
+      "title": "解法1：no cchh 处理方法",
+      "content": "<p>机制判定后所有人在场中集合，艾克斯迪斯读条【冰封】，点名全员脚下出现两轮的黄圈，卡奥斯读条【轰击】，点名tn dps两轮4人分摊。我们在场中集合放置第一个黄圈，随后tn组dps组以<strong>第四轮黑洞凯夫卡位置</strong>为12点（或直接以<strong>凯夫卡脚后跟所指方向为12点</strong>）分别朝南北出，贴着第一轮黄圈范围放置第二轮黄圈，同时观察同职能是否被点分摊，若同职能点了分摊则回到场中4人分摊，若同职能未点分摊，则踩塔，交替处理两轮。（mth1、d13踩左半场塔；sth2、d24踩右半场塔）</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-78881bd1179bce15eb49dafb2779af4b\" alt=\"P3 踩塔 · 图 1/5\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-04143de71f83b2ed4854ee08291ed473\" alt=\"P3 踩塔 · 图 2/5\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p3-m06-s02": {
+      "title": "解法2：盗火处理方法",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-7f40d82dd7ef8759c83274b0a9a73000\" alt=\"P3 踩塔 · 图 3/5\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-78ffbfa8a8532b9e77a86e1f494a0076\" alt=\"P3 踩塔 · 图 4/5\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-4d247914a3ca2dc3b593a77e5b43502d\" alt=\"P3 踩塔 · 图 5/5\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p4": {
+      "title": "P4：凯夫卡&amp;卡奥斯&amp;新生艾克斯迪斯"
+    },
+    "yaoxing-p4-m01": {
+      "title": "阶段通用"
+    },
+    "yaoxing-p4-m01-pr01": {
+      "content": "<table data-compact-cols=\"3\"><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-7b707530986ccc60aaa04d637c47ead4\" alt=\"P4 阶段通用 · 图 1/3\"></figure></td><td><figure class=\"guide-figure guide-figure-w-60\"><img data-asset=\"img-9b2b7fcc1b6fd87e536b61bdc80b091b\" alt=\"P4 阶段通用 · 图 2/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-0f97672e644751bcb012276ccf272983\" alt=\"P4 阶段通用 · 图 3/3\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p4-m01-pr02": {
+      "title": "主要技能与魔法储存",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-b2163355873cc76d6731372550ba7708\" alt=\"P4 阶段通用 · 机制介绍 · 图 1/19\"></figure></td></tr></tbody></table><p class=\"guide-space-before\">【{skill:\"大十字\"}】30w AOE，新生艾克斯迪司发动，读条时{entity:boss}身上可能带有<span class=\"guide-color-violet\">问号</span>，影响其赋予的debuff的性质。</p><p>【海啸】/【烈焰】24w AOE，卡奥斯发动，读条时候{entity:boss}身上可能带有<span class=\"guide-color-violet\">问号</span>，影响其赋予的debuff的性质。</p><p>【{skill:\"玄乎乎魔法\"}】，凯夫卡发动，身上出现冰雷环并且伴随真假。处理方式同P1</p><p class=\"guide-space-before\">【魔法储存】+（【劈啪啪暴雷】+【{skill:\"扩大大冰封\"}】）+【魔法放出】</p><p>机制中会出现单独的【劈啪啪暴雷】（真假直线）和【{skill:\"扩大大冰封\"}】（真假扇形），并记忆他们的真假。</p><p>在【魔法放出】读条时，凯夫卡周围又出现了冰雷真假预兆。</p><p>其最终实际效果需要根据存储时的真假和放出时的真假同时判定：</p><p>即：都为真或都为假，则放出时为真；一真一假则为假。</p>"
+    },
+    "yaoxing-p4-m01-pr03": {
+      "title": "DEBUFF 效果一览",
+      "content": "<p>先来认一认BUFF的效果</p><table class=\"guide-table-inner\" data-compact-cols=\"1 2\"><tbody><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-f0a13e69f431c017b12dd197f9b6289f\" alt=\"P4 阶段通用 · 机制介绍 · 混沌之水 · 图 2/19\"><figcaption>混沌之水</figcaption></figure></td><td class=\"guide-cell-top\"><p>卡奥斯海啸读条结束时赋予，时间结束时，放置半径为40米，安全区半径为6米的月环，5秒后判定，</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，则该BUFF效果变为放置半径6米的钢铁，同样5秒后判定</p></td></tr><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-394ef3c5ac7c5b050d421f32aa545ad0\" alt=\"P4 阶段通用 · 机制介绍 · 混沌之火 · 图 3/19\"><figcaption>混沌之火</figcaption></figure></td><td class=\"guide-cell-top\"><p>卡奥斯烈焰读条结束时赋予，时间结束时，放置半径6米的钢铁，5秒后判定</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，则该BUFF效果变为放置半径为40米，安全区半径为6米的月环，同样5秒后判定。</p></td></tr><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-8e905457ccdce29fc406af39a499536e\" alt=\"P4 阶段通用 · 机制介绍 · 水属性压缩 · 图 4/19\"><figcaption>水属性压缩</figcaption></figure></td><td class=\"guide-cell-top\"><p>新生艾克斯迪司大十字读条结束后赋予，时间结束时，以自身为中心发动半径8米的圆形分摊AOE</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，则该BUFF效果变为同范围钢铁</p></td></tr><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-8a6bba7332b7713d57156f10002ab092\" alt=\"P4 阶段通用 · 机制介绍 · 叉形闪电 · 图 5/19\"><figcaption>叉形闪电</figcaption></figure></td><td class=\"guide-cell-top\"><p>新生艾克斯迪司大十字读条结束后赋予，时间结束时，以自身为中心发动半径8米的钢铁，需要分散处理</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，则该BUFF效果变为同范围分摊</p></td></tr><tr><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-344ea00e94ae2aed83bf15a4e051149e\" alt=\"P4 阶段通用 · 机制介绍 · 生者之伤 · 图 6/19\"><figcaption>生者之伤</figcaption></figure></td><td><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-a690ed4fd0aa93a765838cc66fd0bac3\" alt=\"P4 阶段通用 · 机制介绍 · 死者之伤 · 图 7/19\"><figcaption>死者之伤</figcaption></figure></td><td class=\"guide-cell-top\"><p>新生艾克斯迪司大十字读条结束后赋予，效果为吃到相同属性攻击时，受到即死伤害</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，则该BUFF效果变为吃到相反属性攻击时，受到即死伤害。</p></td></tr><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-56f4f9886e8d0cbaea49412800fbe907\" alt=\"P4 阶段通用 · 机制介绍 · 超越死亡 · 图 8/19\"><figcaption>超越死亡</figcaption></figure></td><td class=\"guide-cell-top\"><p>新生艾克斯迪司大十字读条结束后赋予，倒计时结束后死亡，吃到即死伤害解除</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，该BUFF无效果</p></td></tr><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-fabcc017bf25db27dd8f631dbef9c754\" alt=\"P4 阶段通用 · 机制介绍 · 亚拉戈领域 · 图 9/19\"><figcaption>亚拉戈领域</figcaption></figure></td><td class=\"guide-cell-top\"><p>新生艾克斯迪司大十字读条结束后赋予，积蓄受到的伤害，时间结束时将积蓄的伤害量×10作为全屏AOE放出（简单来讲就是持续时间不能吃到高伤害）</p><p>如果赋予BUFF时，{entity:boss}身上出现问号时间结束时将max((66999-积蓄伤害量)×10,0)作为全屏AOE放出（简单来讲就是持续时间要吃到高伤害）</p></td></tr><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-f67ca4905bdffeffbbcce983f58ebb48\" alt=\"P4 阶段通用 · 机制介绍 · 诅咒之嚎 · 图 10/19\"><figcaption>诅咒之嚎</figcaption></figure></td><td class=\"guide-cell-top\"><p>新生艾克斯迪司大十字读条结束后赋予，倒计时结束时以自身为中心施法石化，石化所有面向自己的玩家。</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，该效果变化为石化所有未面对自己的玩家</p></td></tr><tr><td colspan=\"2\"><figure class=\"guide-figure guide-figure-plain\"><img data-asset=\"img-169a18b21b15f8091c7e83f34512402a\" alt=\"P4 阶段通用 · 机制介绍 · 加速度炸弹 · 图 11/19\"><figcaption>加速度炸弹</figcaption></figure></td><td class=\"guide-cell-top\"><p>新生艾克斯迪司大十字读条结束后赋予，倒计时结束时自身不能有任何动作，否则会被炸上天</p><p>如果赋予BUFF时，{entity:boss}身上出现问号，该效果变为倒计时结束时自身需要移动或者跳跃，否则会被炸上天</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p4-m01-pr04": {
+      "title": "无之泛滥（鸳鸯锅）",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-150\"><img data-asset=\"img-29a7c28a9de81cbddda142fcd3c1ceea\" alt=\"P4 阶段通用 · 机制介绍 · 图 12/19\"></figure></td></tr></tbody></table><p>【无之泛滥】：新生艾克斯迪司在场边随机位置重新出现，并带有鸳鸯锅预兆，且可能带有<span class=\"guide-color-violet\">问号</span>。若带有<span class=\"guide-color-violet\">问号</span>，表示实际生效的颜色相反。注意在鸳鸯锅中心分界处存在一个宽2米的即死直线AOE【生死之境】，请不要在场中左右小幅度平移处理鸳鸯锅。</p><p class=\"guide-space-before\">*固定包含一个经过场地中心的宽2m的直线【生死之境】，造成3倍体力上限伤害，附加伤害降低，无视减伤。</p><p>*吃异色会受到999点伤害，无视盾值/减伤。</p><p>*不带有【亚拉戈领域】的情况下吃同色会受到受到3倍体力上限伤害，无视盾值/减伤。</p><p>*带有【亚拉戈领域】（无论之前的【大十字3】发动时是否带有问号）的情况下吃同色会受到66000点伤害，无视盾值/减伤。</p><p class=\"guide-space-before\">即正常处理的情况下：</p><p>如果【大十字3】没有问号：</p><p>【死之超越】玩家会受到3倍体力上限伤害，血条清空。</p><p>【亚拉戈领域】玩家会受到999点伤害，血条无明显变化。</p><p>如果【大十字3】有问号：</p><p>【死之超越】玩家会受到999点伤害，血条无明显变化。</p><p>【亚拉戈领域】玩家会受到66000点伤害，血条约掉1/3。</p><p>因此正常处理时，有可能出现四个人血条清空，或仅掉1/3血条的情况，均为正常现象。</p><p>若血条清空，治疗职业需要迅速抬血，以应对即将到来的水雷分摊分散。</p>"
+    },
+    "yaoxing-p4-m01-pr05": {
+      "title": "大十字 1/2 与海啸/烈焰处理顺序",
+      "content": "<p>{entity:boss}先后读条。</p><p>玄乎乎魔法1+海啸/烈焰+大十字1</p><p>玄乎乎魔法2+海啸/烈焰+大十字2</p><p>2次玄乎乎魔法固定冰+雷，按照P1方式处理即可</p><p>第1和2次【{skill:\"大十字\"}】分别赋予【压缩水】/【叉形闪电】/【加速度炸弹】/【诅咒之嚎】</p><p>然而，处理对应buff的顺序与【{skill:\"大十字\"}】发动的先后顺序不一定一致，需要通过观察buff时间判断：</p><p>比如【大十字1】给予了时长1min+的水雷buff，则为第二轮处理。</p><p>比如【大十字1】给予了时长51s的水雷buff，则为第一轮处理。</p><p class=\"guide-space-before\">我们先考虑【诅咒之嚎】，大十字1固定给予2名玩家倒计时60秒的【诅咒之嚎】BUFF，大十字2固定给予2名玩家倒计时69秒的【诅咒之嚎】BUFF，被点名BUFF的玩家记忆自己需要第几轮处理石化BUFF。我们规定，在{entity:boss}大十字读条时，根据大十字轮次和{entity:boss}身上的真假标记，立即点击下列宏（有一人点击即可）。</p><p class=\"guide-space-before\">大十字1 真</p><pre>/p 第一轮 石化 出</pre><p class=\"guide-space-before\">大十字2 真</p><pre>/p 第二轮 石化 出</pre><p class=\"guide-space-before\">大十字1 假</p><pre>/p 第一轮 石化 进</pre><p class=\"guide-space-before\">大十字2 假</p><pre>/p 第二轮 石化 进</pre><p class=\"guide-space-before\">然后考虑加速度炸弹，第一次和第二次【{skill:\"大十字\"}】均会各给4人真假【加速度炸弹】，两次后8人均会有【加速度炸弹】，我们规定让所有人使用默语宏记忆自身【加速度炸弹】的真假。注意事项，因为加速度炸弹为本机制的一大灭点，所以我们规定不管你是短加速度炸弹还是长加速度炸弹，在水雷分摊时都要处理自己的加速度炸弹，来辅助记忆。</p><p class=\"guide-space-before\">加速度炸弹 真</p><pre>/e 静止</pre><p class=\"guide-space-before\">加速度炸弹 假</p><pre>/e 移动</pre><p class=\"guide-space-before\">现在我们考虑【水属性压缩】和【叉形闪电】。我们只能在【{skill:\"大十字\"}】读条结束后观测到其时间长短，从而判定其是第一轮处理的水雷还是第二轮处理的水雷。实际上，仅需观测【大十字1】的水雷倒计时，就可以推出【大十字2】的水雷倒计时。我们在点击上述有关【加速度炸弹】和【诅咒之嚎】的宏后，再根据大十字1的【水属性压缩】、【叉形闪电】的debuff时间判断：</p><p>若【大十字1】给予了时长1min+（长）的水雷buff，则表示该轮水雷为第二轮处理（长水雷）。大十字2则必定为短水雷</p><p>若【大十字1】给予了时长51s（短）的水雷buff，则表示该轮水雷为第一轮处理（短水雷）。大十字2则必定为长水雷</p><p class=\"guide-space-before\">然后再根据两轮水雷分别对应的大十字真假点击下列宏：</p><p class=\"guide-space-before\">短水雷 真</p><pre>/p 第一轮 水分摊 雷分散</pre><p class=\"guide-space-before\">长水雷 真</p><pre>/p 第二轮 水分摊 雷分散</pre><p class=\"guide-space-before\">短水雷 假</p><pre>/p 第一轮 水分散 雷分摊</pre><p class=\"guide-space-before\">长水雷 假</p><pre>/p 第二轮 水分散 雷分摊</pre><p class=\"guide-space-before\">最后考虑卡奥斯所发动的【烈焰】或【海啸】，无论读条先后顺序，判定时间均为火先水后并且赋予全体玩家，所以其情况较为简单，在卡奥斯开始读条后，根据其读条名称和问号有无点击下列宏：</p><p class=\"guide-space-before\">烈焰 真</p><pre>/p 第一轮 钢铁</pre><p class=\"guide-space-before\">海啸 真</p><pre>/p 第二轮 月环</pre><p class=\"guide-space-before\">烈焰 假</p><pre>/p 第一轮 月环</pre><p class=\"guide-space-before\">海啸 假</p><pre>/p 第二轮 钢铁</pre><p class=\"guide-space-before\">在后续的机制处理时，观察宏来判断接下来的机制处理方式。</p><p>举例（DN团视角）：</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-b919d55e8acc12702fdfc423e51ca142\" alt=\"P4 阶段通用 · 机制介绍 · 图 13/19\"><figcaption>【大十字1】后</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-d7bdf99faff0d61a1cd293fa5bd02b90\" alt=\"P4 阶段通用 · 机制介绍 · 图 15/19\"><figcaption>【烈焰】后</figcaption></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-b9a790737345aef8288a693ad29422f6\" alt=\"P4 阶段通用 · 机制介绍 · 图 14/19\"><figcaption>【大十字2】后</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-51eda2d64c918da1d4386ebfc685e5b7\" alt=\"P4 阶段通用 · 机制介绍 · 图 16/19\"><figcaption>【海啸】后</figcaption></figure></td></tr></tbody></table><p>时间轴：</p><p>【大十字1】有问号</p><p>【烈焰】有问号</p><p>【大十字2】无问号</p><p>【海啸】有问号</p><p class=\"guide-space-before\">按宏时间轴与思路：</p><p>观察到【大十字1】有问号，点击“大十字1 假”。</p><p>【大十字1】读条后，发现水雷buff为51s（短），点击“短水雷 假”。</p><p>观察到【烈焰】有问号，点击“烈焰 假”</p><p>观察到【大十字2】无问号，点击“大十字2 真”，并点击与第一次水雷时间不同的宏“长水雷 真”。</p><p>观察到【海啸】有问号，点击“海啸 假”</p><p class=\"guide-space-before\">则输出结果为：</p><pre>/p 短石化眼 面对</pre><pre>/p 第一轮 水分散 雷分摊</pre><pre>/p 混沌之火 月环</pre><pre>/p 长石化眼 背对</pre><pre>/p 第二轮 水分摊 雷分散</pre><pre>/p 混沌之水 钢铁</pre><pre>/e 静止 or /e 移动</pre>"
+    },
+    "yaoxing-p4-m01-pr06": {
+      "title": "大十字 3 与无之泛滥判定",
+      "content": "<p>分别赋予4名玩家【生者之伤】/【死者之伤】</p><p>分别赋予4名玩家【亚拉戈领域】/【死之超越】</p><p><strong>无需</strong>观察新生艾克斯迪司是否带有<span class=\"guide-color-violet\">问号，</span>仅需观察之后鸳鸯锅【无之泛滥】是否带有<span class=\"guide-color-violet\">问号</span></p><p>若【无之泛滥】为真（无问号），【死亡超越】吃同色，【亚拉戈领域】吃异色。</p><p>若【无之泛滥】为假（有问号），【死亡超越】吃异色，【亚拉戈领域】吃同色。</p><p class=\"guide-space-before\">*关于<strong>无需</strong>观察【大十字3】是否带有问号的证明：</p><p>如果无问号：</p><p>【死亡超越】需要致死伤害，鸳鸯锅debuff为真 → 需要吃同色；</p><p>【亚拉戈领域】需要少吃伤害，鸳鸯锅debuff为真 → 需要吃异色。</p><p>如果有问号：</p><p>【死亡超越】需要少吃伤害，鸳鸯锅debuff为假 → 需要吃同色；</p><p>【亚拉戈领域】需要致死伤害，鸳鸯锅debuff为假 → 需要吃异色。</p>"
+    },
+    "yaoxing-p4-m01-pr07": {
+      "title": "魔法储存与魔法放出判定",
+      "content": "<p>在机制处理过程中，我们还需要记忆【劈啪啪暴雷】和【{skill:\"扩大大冰封\"}】的性质，点击下列宏：</p><p class=\"guide-space-before\">直线 真</p><pre>/p 真雷</pre><p class=\"guide-space-before\">扇形 真</p><pre>/p 真冰</pre><p class=\"guide-space-before\">直线 假</p><pre>/p 假雷</pre><p class=\"guide-space-before\">扇形 假</p><pre>/p 假冰</pre><p class=\"guide-space-before\">在【魔法放出】时，根据宏输出结果，和凯夫卡周围的冰雷真假预兆，判断最终冰雷的性质。</p><p>举例：L团视角</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-426daf9307de7b773cf67b56bbf0e2a0\" alt=\"P4 阶段通用 · 机制介绍 · 【劈啪啪暴雷】 · 图 17/19\"><figcaption>【劈啪啪暴雷】</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-05f463bc9a4f457b7b16c17ceb7a5ed8\" alt=\"P4 阶段通用 · 机制介绍 · 【扩大大冰封】 · 图 18/19\"><figcaption>【{skill:\"扩大大冰封\"}】</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-da84587881fa65db1ac93d40dd918b20\" alt=\"P4 阶段通用 · 机制介绍 · 【魔法放出】 · 图 19/19\"><figcaption>【魔法放出】</figcaption></figure></td></tr></tbody></table><p>按宏时间轴与思路：</p><p>观察到【劈啪啪暴雷】有问号，点击“直线 假”</p><p>观察到【{skill:\"扩大大冰封\"}】无问号，点击“扇形 真”</p><p class=\"guide-space-before\">输出结果为：</p><pre>/p 假雷</pre><pre>/p 真冰</pre><p class=\"guide-space-before\">最终【魔法放出】中，雷有问号，冰无问号。即：雷为 假和假，最终为真；冰为 真和真，最终为真。</p><p>所以最终安全区为直线外+扇形外。</p><p>这边也可以根据之前记忆的真假，用宏来进行提示。</p><p class=\"guide-space-before\">冰前后真假相同 雷前后真假相同</p><pre>/p 真冰真雷 注意水火</pre><p class=\"guide-space-before\">冰前后真假相同 雷前后真假不同</p><pre>/p 真冰假雷 注意水火</pre><p class=\"guide-space-before\">冰前后真假不同 雷前后真假相同</p><pre>/p 假冰真雷 注意水火</pre><p class=\"guide-space-before\">冰前后真假不同 雷前后真假不同</p><pre>/p 假冰假雷 注意水火</pre><p class=\"guide-space-before\">如果认为上述思考过程较为复杂，也可以按下列思考过程处理：</p><p>原理为不再记忆储存过程中冰火的“真假”，而改为安全区位置（雷为直线，冰为扇形）：</p><p class=\"guide-space-before\">直线 真</p><pre>/p 线外</pre><p class=\"guide-space-before\">扇形 真</p><pre>/p 扇外</pre><p class=\"guide-space-before\">直线 假</p><pre>/p 线内</pre><p class=\"guide-space-before\">扇形 假</p><pre>/p 扇内</pre><p class=\"guide-space-before\">在最终的【魔法放出】读条过程中，观察冰雷有无问号，若无问号，则安全区不变，若有问号，则安全区相反。</p><p>同样以上文中的L团视角三张图举例：</p><p>按宏时间轴与思路：</p><p>观察到【劈啪啪暴雷】有问号，点击“直线 假”</p><p>观察到【{skill:\"扩大大冰封\"}】无问号，点击“扇形 真”</p><p class=\"guide-space-before\">输出结果为：</p><pre>/p 线内</pre><pre>/p 扇外</pre><p class=\"guide-space-before\">最终【魔法放出】中，雷有问号，冰无问号。即安全区为线外扇外。</p>"
+    },
+    "yaoxing-p4-m01-pr08": {
+      "title": "P4 流程处理图",
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-1daa3ca710df7d5bb988338e047a7506\" alt=\"P4 阶段通用 · P4流程处理图 · 图 1/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-f88761264ebfd4eeffb454ca9880d3bf\" alt=\"P4 阶段通用 · P4流程处理图 · 图 2/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-7edb6281c27b220cb662fba51218eb27\" alt=\"P4 阶段通用 · P4流程处理图 · 图 3/9\"></figure></td></tr><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-86e2c500fa57eed4e420d4cdb6e861e4\" alt=\"P4 阶段通用 · P4流程处理图 · 图 4/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-0a99da81a0411d0be4b30372a93d85c4\" alt=\"P4 阶段通用 · P4流程处理图 · 图 5/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-5968f4ee2a0e7444317271fa7e083038\" alt=\"P4 阶段通用 · P4流程处理图 · 图 6/9\"></figure></td></tr><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-3df12bd83b0a8f0b457e10c02354b34f\" alt=\"P4 阶段通用 · P4流程处理图 · 图 7/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-a7772a6280500a418df26f41095744b5\" alt=\"P4 阶段通用 · P4流程处理图 · 图 8/9\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-4672c99546d28971ddb36aebe2f07fd3\" alt=\"P4 阶段通用 · P4流程处理图 · 图 9/9\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p4-m01-s01": {
+      "title": "解法：Beta",
+      "content": "<h4><strong>无之泛滥</strong></h4><p>首先，艾克斯迪斯会随机刷新在场地一点释放无之泛滥，观察其真假选择安全区</p><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-90\"><img data-asset=\"img-3d5f4a26dce392a089613d184b660e62\" alt=\"P4 阶段通用 · 解法1（Beta） · 图 1/14\"></figure></td><td class=\"guide-cell-top\"><p>如图所示</p><p>如果该机制为假，则死之超越BUFF玩家前往异色安全区，亚拉戈领域BUFF玩家前往同色安全区。</p><p>如果该机制为真，则死之超越BUFF玩家前往同色安全区，亚拉戈领域BUFF玩家前往异色安全区。</p><p>注意避开中间即死区，站好安全区后找AC，处理接下来的第一轮水雷BUFF</p></td></tr></tbody></table><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-e635af1bbb10d2eb3aa6262395145629\" alt=\"P4 阶段通用 · 解法1（Beta） · BUFF为假 · 图 2/14\"><figcaption>BUFF为假</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-67287b7b0edcf0538d731d4470961e93\" alt=\"P4 阶段通用 · 解法1（Beta） · BUFF为真 · 图 3/14\"><figcaption>BUFF为真</figcaption></figure></td></tr></tbody></table><h4><strong>第一轮水雷</strong></h4><p>TN前往A点处理分摊，DPS前往C点处理分摊，观察自身BUFF倒计时，如果该轮水雷为真，雷BUFF玩家顺时针出人群处理分散，如果该轮水雷为假，则水BUFF玩家顺时针出人群处理分散。此时加速度炸弹即将判定，所有人根据自身加速度炸弹真假处理机制。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-9154484d80f51aa589089fb4a84d0e86\" alt=\"P4 阶段通用 · 解法1（Beta） · 真水真雷 · 图 4/14\"><figcaption>真水真雷</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-3a8d7e53919ecc8adca84451bab75062\" alt=\"P4 阶段通用 · 解法1（Beta） · 假水假雷 · 图 5/14\"><figcaption>假水假雷</figcaption></figure></td></tr></tbody></table><h4><strong>劈啪啪暴雷+第一次石化眼判定</strong></h4><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-d7f619ebb1a03f3ed59f0ed49876b480\" alt=\"P4 阶段通用 · 解法1（Beta） · 图 6/14\"></figure></td><td class=\"guide-cell-top\"><p>所有人在靠近{entity:boss}的安全区集合，如果是真石化，则石化BUFF玩家站在人群后方面对{entity:boss}，如果是假石化，石化玩家站在人群前方互相面对。</p></td></tr></tbody></table><h4><strong>混沌之火+第二轮水雷+扩大大冰封</strong></h4><p>所有人场中集合，放置混沌之火，如果是真火，则在BUFF倒计时结束之后，TN组立即前往A点，DPS立即前往C点躲避钢铁，如果是假火，则原地等待月环判定之后再根据自身职能前往A/C点。（如果是真火，因为集合不可能完全精准的原因，最好多走点防止吃到钢铁），此时{entity:boss}会读条一次究极，全屏AOE注意减伤</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-0bbab3a96b8b619eecf873bcd7b37975\" alt=\"P4 阶段通用 · 解法1（Beta） · 场中集合放置混沌之火 · 图 7/14\"><figcaption>场中集合放置混沌之火</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-5521d00f8c214bb6446396b7cf20bf29\" alt=\"P4 阶段通用 · 解法1（Beta） · 真火在放置后立即离开危险区 · 图 8/14\"><figcaption>真火在放置后立即离开危险区</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-ffa3fdf523d91ccc433b1953b5eb4aa1\" alt=\"P4 阶段通用 · 解法1（Beta） · 假火等待月环判定后根据职能前往A/C · 图 9/14\"><figcaption>假火等待月环判定后根据职能前往A/C</figcaption></figure></td></tr></tbody></table><p>之后根据第一轮水雷的处理方法处理分摊分散（此时第二轮加速度炸弹也同时判定，处理方式依旧同第一轮），此时{entity:boss}会读条扩大大冰封，处理分摊分散时候要进入冰封安全区。下图为一些情况的站位举例。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-b56c93acf98ffb88a804e2105f7330ec\" alt=\"P4 阶段通用 · 解法1（Beta） · 真水真雷真冰 · 图 10/14\"><figcaption>真水真雷真冰</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-f373b910055f421ad5eb64c1654855d7\" alt=\"P4 阶段通用 · 解法1（Beta） · 假水假雷假冰 · 图 11/14\"><figcaption>假水假雷假冰</figcaption></figure></td></tr></tbody></table><h4><strong>第二轮石化眼</strong></h4><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-6e5b379b0e935976a6fa4077614431d4\" alt=\"P4 阶段通用 · 解法1（Beta） · 图 12/14\"></figure></td><td class=\"guide-cell-top\"><p>所有人C点贴目标圈集合，石化眼BUFF玩家同第一轮。如果是真石化，则石化BUFF玩家站在人群后方面对{entity:boss}，如果是假石化，石化玩家站在人群前方互相面对。</p></td></tr></tbody></table><h4><strong>混沌之水+魔法放出</strong></h4><p>石化眼判定之后，立即前往场中放置混沌之水。此时{entity:boss}读条魔法放出。该机制寻找安全区的处理方式参考前文</p><p>我们根据混沌之水的BUFF真假选择是在场中寻找安全区还是远离目标圈寻找安全区。如果是真，则在场中寻找安全区，如果是假，则远离目标圈寻找安全区。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-20451dceef2ad1908afafe2e0142e3a5\" alt=\"P4 阶段通用 · 解法1（Beta） · 真水，场中寻找安全区 · 图 13/14\"><figcaption>真水，场中寻找安全区</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-8215ee96b16325779d686c491fc7a722\" alt=\"P4 阶段通用 · 解法1（Beta） · 假水，远离目标圈寻找安全区 · 图 14/14\"><figcaption>假水，远离目标圈寻找安全区</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p5": {
+      "title": "P5：魔法少女凯夫卡"
+    },
+    "yaoxing-p5-m01": {
+      "title": "阶段通用"
+    },
+    "yaoxing-p5-m01-pr01": {
+      "content": "<table><tbody><tr><td><figure class=\"guide-figure guide-figure-max-w-120\"><img data-asset=\"img-5123b39d4f3d6fc6f79e8280eb739b93\" alt=\"P5 阶段通用 · 示意图\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p5-m02": {
+      "title": "连续究极"
+    },
+    "yaoxing-p5-m02-pr01": {
+      "content": "<p>四次全屏AOE</p>"
+    },
+    "yaoxing-p5-m03": {
+      "title": "魔击（平A）"
+    },
+    "yaoxing-p5-m03-pr01": {
+      "content": "<table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-d70f89df5e47e4cf4f2dc62511d30a25\" alt=\"P5 【魔击】（平A） · 示意图\"></figure></td><td class=\"guide-cell-top\"><p>对一仇玩家点2人分摊死刑【魔击】，对随机1N点2人分摊【魔击】，对随机1{role:dps}点4人分摊【魔击】。伤害存在1s的魔法易伤，重叠即死。</p><p>均无人数检测，伤害较低，不穿无敌。连续3次，按职能分组集合处理。</p></td></tr></tbody></table>"
+    },
+    "yaoxing-p5-m04": {
+      "title": "洪水（地火）"
+    },
+    "yaoxing-p5-m04-pr01": {
+      "content": "<p>出现四连直线地火预兆。之后地火按顺序判定【{skill:\"洪水\"}】。地火判定顺序为固定旋转一周场中（顺时针逆时针随机）。地火判定时，对随机一人发动8人分摊【混沌洪水】。</p>"
+    },
+    "yaoxing-p5-m04-s01": {
+      "content": "<p>所有人场中集合，只关注场中地火刷新顺序。</p><p>当第一轮地火和第二轮地火预兆出现后，所有人前往2轮地火未覆盖的安全区集合。等待第一轮地火判定之后立即穿入第一轮地火所在位置。之后在该位置等待第二轮地火判定之后，进入第二轮地火即可。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-f779939c0ad402cdbfdfeb9d8bfcd6dd\" alt=\"P5 【洪水】（地火） · 解法1： · 图 1/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-2073d7b92ecbd01a5e7428570fb01faf\" alt=\"P5 【洪水】（地火） · 解法1： · 图 2/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-03b7934369634c3066884c787c155d08\" alt=\"P5 【洪水】（地火） · 解法1： · 图 3/3\"></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p5-m05": {
+      "title": "癫狂交响曲"
+    },
+    "yaoxing-p5-m05-pr01": {
+      "content": "<p>读条结束时，点前二仇范围死刑【核爆】；随机三名非前二仇玩家【神圣】。</p><p>【核爆】附加1s魔法易伤；【神圣】附加4s魔法易伤。</p><p>赋予一仇倒计时6s的【顺手加个核爆】BUFF，二仇倒计时6s的【顺手加个神圣】BUFF。</p><p>3秒之后，点名一仇分摊死刑【混沌核爆】；点名最近三名玩家【神圣】。</p><p>【顺手加个核爆】：效果结束时，发动以自身为中心的半径25m范围死刑。</p><p>【顺手加个神圣】：效果结束时，发动以自身为中心的半径5m分摊.</p>"
+    },
+    "yaoxing-p5-m05-s01": {
+      "title": "解法1：CCHH",
+      "content": "<aside class=\"guide-note\"><p><strong><span class=\"guide-color-sky\">·</span><span class=\"guide-color-sky\">防护职能注意</span><span class=\"guide-color-sky\">·</span></strong></p><p>神圣{role:tank}一定要在核爆{role:tank}去场边前挑衅完成换仇，如果boss被拉动将无法处理后续的【{skill:\"三星\"}】</p></aside><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-3f4aaf66d847463e871f565a48d9479c\" alt=\"P5 【癫狂交响曲】 · 解法1：CCHH · 图 1/4\"></figure></td><td class=\"guide-cell-top\"><p>全员按下图所示站在自己标点对应方向的目标环上八方分散等待第一轮核爆神圣判定。</p></td></tr></tbody></table><p>第一轮核爆神圣判定后，非T组观察自身有无被第一轮神圣点名，如果没有，则原地不动引导第二轮神圣，如果有，则远离{entity:boss}目标圈。</p><p>{role:tank:ST}寻找{role:tank:MT}进行第二轮核爆分摊（注意双{role:tank}需要远离目标圈，以免引导到第二轮神圣）此时<strong>神圣{role:tank}需要挑衅{entity:boss}变为1仇便于之后处理机制时{entity:boss}保持不动。</strong></p><p>如图假如第一轮H1H2D2吃到了神圣伤害，则第二轮D3D4D1原地不动，H1H2D2远离</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-a6daa6dc34d534e0828e1e5c7c164ef8\" alt=\"P5 【癫狂交响曲】 · 解法1：CCHH · 第一轮参考 · 图 2/4\"><figcaption>第一轮参考</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-9ed2acd812bf64204174956d1e280632\" alt=\"P5 【癫狂交响曲】 · 解法1：CCHH · 第二轮参考 · 图 3/4\"><figcaption>第二轮参考</figcaption></figure></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-d3ab1eb297df3be9f3a35b0499b10c67\" alt=\"P5 【癫狂交响曲】 · 解法1：CCHH · 图 4/4\"></figure></td><td class=\"guide-cell-top\"><p>之后神圣{role:tank}开启无敌处理【顺手加个神圣】核爆{role:tank}前往A点方向场地边缘处理【顺手加个核爆】</p><p>其余人前往C点远离{entity:boss}避免吃到核爆钢铁</p></td></tr></tbody></table><p class=\"guide-space-before\">魔击x2</p>"
+    },
+    "yaoxing-p5-m05-s02": {
+      "title": "解法2：灰九",
+      "content": "<table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-1574eaab40fda064cad990efa7ec4a21\" alt=\"P5 【癫狂交响曲】 · 解法2：灰九 · 图 1/4\"><figcaption>【核爆】+随机3人【神圣】</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-f56ec6fc3abd2b76ec3c7ba79b97ae0e\" alt=\"P5 【癫狂交响曲】 · 解法2：灰九 · 图 3/4\"><figcaption>【混沌核爆】+近引导3人【神圣】</figcaption></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-6bbf06c29522a970327d7ab1983f85ac\" alt=\"P5 【癫狂交响曲】 · 解法2：灰九 · 图 2/4\"><figcaption>【核爆扩散】+【混沌神圣】</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-a1975338f744b59604f10ebf77ff6436\" alt=\"P5 【癫狂交响曲】 · 解法2：灰九 · 图 4/4\"><figcaption>【魔击】</figcaption></figure></td></tr></tbody></table><p>采用绝欧P1末尾的分散站位。</p><p>第一轮【神圣】全员站在目标圈外（或目标圈外环上），第二轮【神圣】负责引导的人进入目标圈，其余DPS和N从目标圈外侧绕回C点。</p><p>双{role:tank}注意【混沌核爆】时不要进入目标圈，以免引导到【神圣】。</p><p>负责开无敌的【混沌神圣】{role:tank}最晚要在【混沌核爆】后挑衅，防止boss移动，并可以利用无敌吃后续平A【魔击】。</p><p>（图中的{role:tank:MT}/{role:tank:ST}仅供站位参考，实际处理过程中，前后两轮【{skill:\"癫狂交响曲\"}】双{role:tank}交替使用无敌，请自行安排）</p>"
+    },
+    "yaoxing-p5-m06": {
+      "title": "三星"
+    },
+    "yaoxing-p5-m06-pr01": {
+      "content": "<p>读条结束时，赋予六人冰火雷属性20s易伤，其中冰、火、雷易伤各两人（在第三轮塔前会消失。）。</p><p>出现九座塔预兆，冰火雷各三座且相邻。</p><p>共三轮塔，每轮四座塔发光，发光塔表示其即将判定。</p><p>第一轮塔和第三轮塔会配合凯夫卡的【二选一的灾祟】（土属性10m钢铁【地震】/风属性10m月环【龙卷】）（两轮有可能均为钢铁或均为月环，所以请{role:tank:MT}务必保持{entity:boss}在场地中间）</p><aside class=\"guide-note\"><p><strong>*凯夫卡可以被拉动，若凯夫卡远离场中，可能导致钢铁月环覆盖塔。</strong></p></aside><p>对于每轮塔：三种属性分别至少亮一座，其中一个属性会亮两座，且三轮塔中同时亮两座的属性不会重复。</p><p>塔是2人人数检测，少人不会炸塔但会直接吃死。炸塔伤害极低，不吃易伤，但带有伤害降低。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-552f155f88ba70c95722c4481a7c5bde\" alt=\"P5 【三星】 · 总示意 · 图 1/4\"><figcaption>总示意</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-f3dc3a84339a1eefd6a50fc26158b491\" alt=\"P5 【三星】 · 第一轮示意 · 图 2/4\"><figcaption>第一轮示意</figcaption></figure></td></tr><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-3a269bcec4b2f2536f68c9a421ebe701\" alt=\"P5 【三星】 · 第二轮示意 · 图 3/4\"><figcaption>第二轮示意</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-a2e0eb81a1b4d6cc62f9c9fe8a8daf4e\" alt=\"P5 【三星】 · 第三轮示意 · 图 4/4\"><figcaption>第三轮示意</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p5-m06-s01": {
+      "content": "<p>易伤组：以自身易伤相同的塔为12点，顺时针寻找第一个属性不同的塔</p><p>闲人组：以A为12点，逆时针寻找第一个亮起两座的属性塔</p><p>以上面示意图为例：</p><p>第一轮塔，从冰属性塔开始顺时针下一个属性是雷塔，则冰属性易伤去踩顺时针第一个雷塔</p><p>第一轮塔，从雷属性塔开始顺时针下一个属性是火塔，则雷属性易伤去踩顺时针第一个火塔</p><p>第一轮塔，从火属性塔开始顺时针下一个属性是冰塔，则火属性易伤去踩顺时针第一个冰塔</p><p>第一轮塔双塔是雷塔，则闲人以12点开始踩逆时针第一个雷塔</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-8fd5d774744126daaa43727d1ec79639\" alt=\"P5 【三星】 · 解法1： · 机制开始 · 图 1/4\"><figcaption>机制开始</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-4d6e9cfc88a0304e86e468644f560591\" alt=\"P5 【三星】 · 解法1： · 第一轮示意（月环为例） · 图 2/4\"><figcaption>第一轮示意（月环为例）</figcaption></figure></td></tr></tbody></table><p>后面几轮同理，易伤组根据新产生的易伤顺时针寻找下一个属性不同的塔。闲人依旧负责补逆时针第一个双塔。</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-b5a5563be528c88a6b01a4806a3d7f6f\" alt=\"P5 【三星】 · 解法1： · 第二轮示意 · 图 3/4\"><figcaption>第二轮示意</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-cc1a4893db016930a933e41738db7e74\" alt=\"P5 【三星】 · 解法1： · 第三轮示意（钢铁为例） · 图 4/4\"><figcaption>第三轮示意（钢铁为例）</figcaption></figure></td></tr></tbody></table><p class=\"guide-space-before\">连续究极+【魔击】×2</p>"
+    },
+    "yaoxing-p5-m07": {
+      "title": "混沌末世"
+    },
+    "yaoxing-p5-m07-pr01": {
+      "content": "<p>从场地1点钟方向和2点钟方向轮流产生步进式圆形AOE地火，每个方向3轮，共计6轮。地火范围大致参考下图，同一方向每轮不重复。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-348105bb517c0a8bebf42ece1c11c4b1\" alt=\"P5 【混沌末世】 · 图 1/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-ae423678e06ca2e2523decbcb0d80ff9\" alt=\"P5 【混沌末世】 · 图 2/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-2343210f03465090ecd9b5875b85326e\" alt=\"P5 【混沌末世】 · 图 3/3\"></figure></td></tr></tbody></table><p>6轮地火结束后，boss使用【混沌涡旋】，点名八人不能重合的aoe，需要八人分散处理。</p>"
+    },
+    "yaoxing-p5-m07-s01": {
+      "content": "<p>将视角对准第一轮地火方向。先寻找第一轮地火和第二轮地火共同的形成的安全区。等待第一轮地火经过自己后。沿着第二轮地火的方向平移进入第三轮地火的安全区。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-efb8b896513a97dfb706bf5642539e9b\" alt=\"P5 【混沌末世】 · 解法1： · 图 1/3\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-61d57523d209e955a7b75846599635e4\" alt=\"P5 【混沌末世】 · 解法1： · 图 2/3\"></figure></td></tr></tbody></table><table data-compact-cols=\"1\"><tbody><tr><td><figure class=\"guide-figure guide-figure-w-75\"><img data-asset=\"img-4e79f2577bc8d4943ae0c93e20584a6f\" alt=\"P5 【混沌末世】 · 解法1： · 图 3/3\"></figure></td><td class=\"guide-cell-top\"><p>之后等待第二轮地火经过自己后，沿着第三轮地火方向平移进入第4轮地火安全区。后面几轮地火同理</p></td></tr></tbody></table><p class=\"guide-space-before\">最后接八人分散【混沌涡旋】。</p>"
+    },
+    "yaoxing-p5-m08": {
+      "title": "遗弃末世"
+    },
+    "yaoxing-p5-m08-pr01": {
+      "title": "机制概览",
+      "content": "<aside class=\"guide-note\"><p><strong><span class=\"guide-color-green\">·</span><span class=\"guide-color-green\">治疗职能注意</span><span class=\"guide-color-green\">·</span></strong></p><p>boss读条的第一个遗弃末世裸伤约40w，后续每次分摊（八人）和全屏AOE裸伤均约30w，请奶妈一定注意治疗</p></aside><p>该机制为狂暴阶段</p><p>读条结束后每一轮{entity:boss}都会在场上生成2紫圈和1黄圈。紫圈判定后会破坏场地，掉进去或者踩进显示范围后会被直接击杀且无法再次复活，共计四轮</p><table><tbody><tr><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-aa17ef4cba28e707c3274af0027c3be5\" alt=\"P5 【遗弃末世】 · 紫圈可能刷新的位置 · 图 1/2\"><figcaption>紫圈可能刷新的位置</figcaption></figure></td><td class=\"guide-cell-top\"><figure class=\"guide-figure\"><img data-asset=\"img-e36f58e683baf0c21cc00ddfa36ceaf7\" alt=\"P5 【遗弃末世】 · 黄圈可能刷新的位置 · 图 2/2\"><figcaption>黄圈可能刷新的位置</figcaption></figure></td></tr></tbody></table>"
+    },
+    "yaoxing-p5-m08-pr02": {
+      "title": "紫圈刷新规律",
+      "content": "<p>第一轮必定出现在场中和距离随机一名玩家最近的斜点</p><p>第二轮必定出现在距离随机一名玩家最近的1个斜点+剩余随机的1个斜点</p><p>第三轮必定出现在距离随机一名玩家最近的正点（如果玩家在斜点可能为2个靠近的正点2选1）和最后的斜点</p><p>第四轮必定出现在距离随机一名玩家最近（如果玩家在斜点可能为2个靠近的正点2选1）和最远的2个正点</p>"
+    },
+    "yaoxing-p5-m08-pr03": {
+      "title": "黄圈与分摊判定",
+      "content": "<p>每一轮必定刷新在随机一名玩家最近的黄圈刷新点位。如果该点位是正点并且同时刷新紫圈，则黄圈变为最近的一个斜点。</p><p class=\"guide-space-before\">{entity:boss}在刷新紫圈和黄圈的同时都会进行一次无读条的全屏AOE 并且在其中一名玩家身上产生分摊标记，分摊伤害和黄圈紫圈同时判定。</p>"
+    },
+    "yaoxing-p5-m08-s01": {
+      "title": "解法：大香蕉团",
+      "content": "<p>第一轮：所有人在固定斜点集合，引导第一轮黄圈和紫圈。等待第一轮黄圈和紫圈预兆出现后，顺时针前往下一个斜点处理分摊。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-8fb29911063dbbd6e082ef54d8ffabbe\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 1/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-7b8a2335911ab03a7182d3f5a933b5a9\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 2/8\"></figure></td></tr></tbody></table><p>第二轮：原地等待第二轮黄圈和紫圈预兆出现。继续前往下一个斜点处理分摊。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-4ced68061c3bf4e285bfca532aa16484\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 3/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-4043d59d232cb2a281531b7a8e4f5a78\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 4/8\"></figure></td></tr></tbody></table><p>第三轮：继续在该点引导第三轮紫圈和黄圈，注意观察此时左右两边正点紫圈刷新的位置，沿着未刷新紫圈的方向移动到下个斜点处理分摊。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-39801e59557206f929bc9993c725da2b\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 5/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-f0c6338f75536899863973de44f9c3b1\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 6/8\"></figure></td></tr></tbody></table><p>第四轮：同第三轮，观察左右两边2个正点哪个没有刷新紫圈，则移动到该正点处理最后的分摊。</p><table><tbody><tr><td><figure class=\"guide-figure\"><img data-asset=\"img-e63d0abbfb813a98246b345c3be3ac63\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 7/8\"></figure></td><td><figure class=\"guide-figure\"><img data-asset=\"img-946c641e5d20857ef7140c89120f65cc\" alt=\"P5 【遗弃末世】 · 解法1：大香蕉团 · 图 8/8\"></figure></td></tr></tbody></table>"
+    }
+  }
+}

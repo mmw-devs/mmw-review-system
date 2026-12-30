@@ -58,5 +58,5 @@ body:
           required: true
         - label: 我已说明这项改动如何验证、如何回滚。
           required: true
-        - label: 标题符合 Conventional Commits 格式（如 `ci(scope): 中文描述` 或 `chore(infra): 中文描述`，英文半角冒号加空格）。
+        - label: '标题符合 Conventional Commits 格式（如 `ci(scope): 中文描述` 或 `chore(infra): 中文描述`，英文半角冒号加空格）。'
           required: true

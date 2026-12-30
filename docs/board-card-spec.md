@@ -2,7 +2,7 @@
 
 本仓库的协作对象只有三类：Issue（一个工作项的范围与验收标准）、Pull Request（一次实际变更，下文叫 PR）、看板卡片（GitHub Project 里对某个 Issue 或 PR 的引用，本身不保存内容）。团队成员和 GitHub Actions 里的自动化共同推进它们。一次改动通常这样流动：先有 Issue，或者直接开 PR；在短分支上提交；PR 通过 `branch-policy` 检查；目标团队的另一名成员审核并合并进集成分支（`lane/dev` 或 `lane/content`）；promotion bot 再把它推进 `main`。
 
-本文是这些规则的唯一来源：分支、路径、团队、标题、描述、Issue 必填项、审核与合并、状态流转和看板字段只在这里定义。其他文件只引用本文，不重复规则：
+本文是这些规则的唯一来源：分支、路径、团队、标题与提交信息、描述、Issue 必填项、审核与合并、状态流转和看板字段只在这里定义。其他文件只引用本文，不重复规则：
 
 | 文件 | 它的职责 |
 | --- | --- |
@@ -78,17 +78,63 @@
 - 合并资格（平台强制）：只有目标分支对应的团队可以审核并合并。
 - 两个团队都不应拥有仓库 Admin 权限（约定）：管理员可以绕过受保护分支的限制。
 
-## 4. 标题
+## 4. 标题与提交信息
 
-Issue 和 PR 的标题写成 `[区域] 动词 + 对象`（机器提示）：
+本项目采用 [Conventional Commits 1.0.0](https://www.conventionalcommits.org/zh-hans/v1.0.0/) 约定：英文类型前缀配中文描述，便于检索、评审和后续自动生成变更说明。
 
-- 使用中文；代码标识符、分支名、文件名可以保留英文。
-- 一个标题只写一个可验收的结果，不写"优化一下""看一下""处理问题"这类没有对象的标题。
+### Issue 与 PR 标题
+
+PR 标题由 `branch-policy` 执行**机器提示**（不阻塞）；Issue 标题为**约定**。统一写成：
+
+- `<type>(<scope>): <中文描述>`
+- `<type>: <中文描述>`
+- 破坏性变更：`<type>(<scope>)!: <中文描述>` 或 `<type>!: <中文描述>`
+
+允许的 `<type>`（以 `src/github/branch-policy.ts` 的 `CONVENTIONAL_TYPES` 常量为准）：
+
+| 适用范围 | 类型 | 含义 |
+| --- | --- | --- |
+| 开发类（`lane/dev`） | `feat` | 新增功能或能力 |
+| 开发类（`lane/dev`） | `fix` | 修复缺陷或错误 |
+| 开发类（`lane/dev`） | `docs` | 文档变更（长期有效说明） |
+| 开发类（`lane/dev`） | `refactor` | 重构（不改变外部行为） |
+| 开发类（`lane/dev`） | `test` | 新增或调整测试 |
+| 开发类（`lane/dev`） | `ci` | GitHub Actions、工作流或 CI 检查变更 |
+| 开发类（`lane/dev`） | `build` | 构建脚本、打包配置或依赖变更 |
+| 开发类（`lane/dev`） | `perf` | 性能优化 |
+| 开发类（`lane/dev`） | `style` | 格式、空白等不影响语义的调整 |
+| 开发类（`lane/dev`） | `chore` | 维护、清理、治理、流程或基础设施杂项 |
+| 开发类（`lane/dev`） | `revert` | 回滚既有提交 |
+| 内容类（`lane/content`） | `content` | 攻略 JSON 与图片资源的新增、修订或下架 |
+
+`promote` 保留给 `promote-main` 机器人自动晋级提交使用，人工与投稿代理不使用。
+
+格式与语义要求：
+
+- **分隔符**：`<type>`（及可选 `(<scope>)`、`!`）后必须使用**英文半角冒号加一个半角空格**（`: `），禁止使用中文全角冒号（`：`）或省略空格。
+- **`<scope>`（可选）**：用英文半角圆括号 `(...)` 包裹，不含空白、括号和冒号，最多 30 个字符；建议填写模块、目录、工作流名或副本短 ID（如 `word-to-json`、`branch-policy`、`infra`、`m5s`），也可使用简洁中文名词。
+- **`!`（可选）**：涉及破坏性变更时在冒号前加英文叹号 `!`，并在正文或尾注补充 `BREAKING CHANGE:` 说明迁移影响。
+- **`<中文描述>`**：使用中文；代码标识符、分支名、文件名、版本或副本 ID 可以保留英文。一个标题只写一个可验收的结果（动词 + 对象），末尾不加句号。
+- 不写"优化一下""看一下""处理问题""fix bug""update"这类没有对象、无法检索的标题。
 - 标题以变更对象和行为为主；日期和紧急程度放在正文或 Priority。
-- PR 标题与它要解决的 Issue 保持同一主题；不用"fix bug""update"这类无法检索的标题。
+- PR 标题与它要解决的 Issue 保持同一主题。
 - 标题是 Issue 或 PR 本身的标题，不是看板字段；改标题要改 Issue 或 PR 本身。
 
-`branch-policy` 只检查标题的外形（方括号区域加正文），不检查语义；正则见 `src/github/branch-policy.ts` 里的 `TITLE_PATTERN`。其余要求靠审核人判断。
+正例：
+
+- 开发类：`feat(word-to-json): 支持识别段前留白样式`、`fix(branch-policy): 修正重命名路径边界判断`、`docs(spec): 补充 Conventional Commits 标题规范`、`ci(promote): 仅从 lane/content 同步 content 目录`、`chore(infra): 调整过期分支清理周期`、`feat(schema)!: 调整攻略 JSON 顶层字段结构`
+- 内容类：`content(m5s): 新增 M5S 攻略`、`content(m5s): 修订 P2 站位图说明`、`content: 下架过期活动攻略`
+
+`branch-policy` 只检查 PR 标题的外形（小写类型、可选作用域、可选 `!`、英文半角 `: ` 与非空描述，正则见 `src/github/branch-policy.ts` 的 `CONVENTIONAL_TYPES` 与 `TITLE_PATTERN`）、120 字符长度建议，以及开发/内容 lane 与 `content` 前缀是否一致；Issue 标题与语义要求靠审核人判断。
+
+### 提交信息（Commit Message）
+
+普通非合并提交的首行遵循与 PR 标题一致的 Conventional Commits 1.0.0 格式：`<type>[optional (<scope>)][optional !]: <中文描述>`（英文半角 `: `），作为**约定**，不新增阻塞检查。
+
+- 需要补充背景或取舍时，在首行后空一行写中文正文。
+- 破坏性变更在尾注写 `BREAKING CHANGE: <说明>`；关联 Issue 可写 `Closes #<编号>` 或 `Refs #<编号>`。
+- 合并提交与 `promote-main` 自动生成的 `promote: ...` 提交不受人工提交类型约束。
+- 机器人（`mmw-tools-app[bot]`）提交的内容 PR，每个非合并提交仍必须携带 `Feishu-Member-Id: <id>` 与 `Feishu-Member-Name: <name>` 尾注（标准 git trailer 格式，与 Conventional Commits footer 兼容；**机器强制**，详见第 3 节与 [投稿资格检查与分支清理的实现说明](branch-permissions.md)）。
 
 ## 5. Issue
 
@@ -124,7 +170,7 @@ PR 描述的推荐结构（机器提示）：`## 关联 Issue`、`## 改了什�
 
 其他约定：
 
-- PR 的标题、描述和讨论使用中文；代码、命令、日志、文件路径和标识符可以保留英文。
+- PR 的标题描述、正文和讨论使用中文；Conventional Commits 的英文类型前缀、可选英文作用域，以及代码、命令、日志、文件路径和标识符保留英文。
 - 不提交密钥、令牌、生产地址、个人隐私数据。
 - 不提交带时效性的临时文档、运行日志、调试记录、一次性排查笔记、按日期命名的进度报告、会议速记、生成的报告或截图。
 - `docs/` 只放长期有效、客观、能脱离某次会话独立成立的文档；临时信息放在 PR 描述或评论、Issue、Actions 日志或本地 `privacy/`。无法判断是否长期有效时先不提交，在 PR 里说明。
@@ -242,7 +288,7 @@ Project 的 draft issue 只是 Project 内部的草稿，不是仓库 Issue，�
 
 | 自动化 | 做什么 | 不做什么 |
 | --- | --- | --- |
-| `branch-policy` | 校验投稿资格、分支名、目标分支、改动路径、fork PR 和内容来源章节；标题样式与推荐章节只给非阻塞提示 | 不授予审核或合并权限 |
+| `branch-policy` | 校验投稿资格、分支名、目标分支、改动路径、fork PR 和内容来源章节；Conventional Commits 标题样式与推荐章节只给非阻塞提示 | 不授予审核或合并权限 |
 | `branch-policy-tests` | 在开发 PR 里以只读权限执行投稿策略、Word 转换与内容校验的离线回归 | 不接收组织成员读取凭证，不代替真实账号的合并权限验收 |
 | `review-gate` | 校验内容 PR 的审核：机器人 PR 检查当前提交上的插件审核记录，人工 PR 检查 GitHub 批准 | 不授予审核或合并权限 |
 | `content-json-validation` | 校验内容 PR 改动到的攻略目录，包括 JSON 语法与结构、HTML 与锚点、样式类与令牌、资源引用与文件是否存在，拒绝提交 CSS。失败时在 PR 评论和 Actions 摘要列出位置与原因，并写回提交状态 | 不改攻略文字内容、不执行 PR 分支代码、不替代人工内容审核、不授予合并权限 |
@@ -286,4 +332,5 @@ Project 的 draft issue 只是 Project 内部的草稿，不是仓库 Issue，�
 - PR 合并进集成分支就把工作项标成"已完成"。
 - 作者自己批准自己的 PR。
 - 把临时日志、调试记录、按日期命名的进度报告提交进仓库。
+- 在标题或提交信息里使用中文全角冒号（如 `feat：...`）、旧的 `[区域]` 前缀，或写"优化一下""fix bug"这类没有对象的标题。
 - 在 `README.md`、`AGENTS.md` 或其他文档里重复本文的规则，而不是引用本文。

@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.TITLE_PATTERN = exports.CONVENTIONAL_TYPES = void 0;
 exports.formatIssuesOf = formatIssuesOf;
 exports.evaluateBranchPolicy = evaluateBranchPolicy;
 exports.teamMembership = teamMembership;
@@ -10,7 +11,21 @@ const CONTENT_BASE = 'lane/content';
 const DEV_BASE = 'lane/dev';
 const MAX_CHANGED_FILES = 3000;
 const TEAM_SLUGS = ['dev-team', 'review-team'];
-const TITLE_PATTERN = /^\[[^\]\n]{1,20}\]\s+\S/;
+exports.CONVENTIONAL_TYPES = [
+    'feat',
+    'fix',
+    'docs',
+    'style',
+    'refactor',
+    'perf',
+    'test',
+    'build',
+    'ci',
+    'chore',
+    'revert',
+    'content',
+];
+exports.TITLE_PATTERN = new RegExp(`^(${exports.CONVENTIONAL_TYPES.join('|')})(?:\\([^()\\s:\\r\\n]{1,30}\\))?!?: \\S`);
 const RECOMMENDED_PR_SECTIONS = ['改了什么', '为什么', '验证', '风险与回滚'];
 const CONTENT_PR_SECTION = '来源与授权';
 const FORMAT_COMMENT_MARKER = '<!-- branch-policy-format -->';
@@ -34,8 +49,18 @@ function formatIssuesOf(pr, kind) {
     const errors = [];
     const warnings = [];
     const title = typeof pr.title === 'string' ? pr.title.trim() : '';
-    if (!TITLE_PATTERN.test(title)) {
-        warnings.push('建议标题采用 `[区域] 动词 + 对象`，例如 `[文档] 修正投稿说明`。');
+    const titleMatch = exports.TITLE_PATTERN.exec(title);
+    if (!titleMatch) {
+        warnings.push('建议标题采用 Conventional Commits 格式 `<type>(<scope>): <中文描述>`（英文半角冒号加空格，`<scope>` 可选），例如 `docs(spec): 修正投稿说明` 或 `content(m5s): 新增 M5S 攻略`。');
+    }
+    else {
+        const type = titleMatch[1];
+        if (kind === 'content' && type !== 'content') {
+            warnings.push('内容 PR 建议使用 `content` 类型前缀，例如 `content(副本ID): 新增或修订攻略`。');
+        }
+        else if (kind === 'dev' && type === 'content') {
+            warnings.push('开发 PR 不应使用 `content` 类型前缀，请改用 `feat`、`fix`、`docs`、`ci`、`chore` 等开发类型。');
+        }
     }
     if (title.length > 120)
         warnings.push('建议标题不超过 120 个字符。');

@@ -8,7 +8,7 @@ function fixture(overrides: any = {}) {
     state: 'open',
     user: { id: 42, login: 'author' },
     changed_files: 1,
-    title: overrides.dev ? '[开发] 补充示例检查' : '[内容] 补充示例内容',
+    title: overrides.dev ? 'feat(policy): 补充示例检查' : 'content(demo): 补充示例内容',
     body: [
       '## 改了什么', '补充示例。',
       '## 为什么', '验证策略。',
@@ -212,7 +212,7 @@ test('fork 与达到文件上限的 PR 留言关闭，文件清单缺失时保�
 test('标题格式、长度和描述结构只给建议，格式提示只保留一条', async () => {
   for (const options of [
     { title: '补充示例' },
-    { title: `[开发] ${'示例'.repeat(60)}` },
+    { title: `feat(policy): ${'示例'.repeat(60)}` },
     { body: '## 改了什么\n只写了一句。' },
   ]) {
     const value = fixture({ dev: true, ...options });
@@ -238,6 +238,73 @@ test('标题格式、长度和描述结构只给建议，格式提示只保留�
   assert.equal((await cleared.run()).allowed, true);
   assert.equal(cleared.commentDeletes.length, 1);
   assert.equal(cleared.commentDeletes[0].comment_id, existing.id);
+});
+
+test('Conventional Commits 标题校验：合法格式无建议，非法格式与错配 lane 仅给非阻塞建议', async () => {
+  const validDevTitles = [
+    'feat: 新增示例能力',
+    'feat(word-to-json): 支持段前留白',
+    'fix(branch-policy): 修正路径边界判断',
+    'docs(规范): 补充标题约定',
+    'style(lint): 统一代码格式',
+    'refactor(content): 拆分校验函数',
+    'perf(parser): 减少重复解析',
+    'test(policy): 补充标题回归用例',
+    'build(deps): 更新依赖版本',
+    'ci(promote): 调整同步条件',
+    'chore(infra): 清理过期分支',
+    'revert(policy): 回滚标题规则',
+    'feat(schema)!: 调整顶层字段结构',
+    'fix!: 修正破坏性变更示例',
+  ];
+  for (const title of validDevTitles) {
+    const value = fixture({ dev: true, title });
+    assert.equal((await value.run()).allowed, true, `合法开发标题应通过：${title}`);
+    assert.equal(value.comments.length, 0, `合法开发标题不应产生格式建议：${title}`);
+  }
+
+  const validContentTitles = [
+    'content: 下架过期活动攻略',
+    'content(m5s): 新增 M5S 攻略',
+    'content(绝伊甸)!: 重写 P2 站位说明',
+  ];
+  for (const title of validContentTitles) {
+    const value = fixture({ title });
+    assert.equal((await value.run()).allowed, true, `合法内容标题应通过：${title}`);
+    assert.equal(value.comments.length, 0, `合法内容标题不应产生格式建议：${title}`);
+  }
+
+  const invalidTitles = [
+    '[开发] 补充示例',
+    'feat：补充示例',
+    'feat:补充示例',
+    'feat(): 补充示例',
+    'feat(a b): 补充示例',
+    'Feat: 补充示例',
+    'promote: 同步内容',
+    'unknown: 未知类型',
+  ];
+  for (const title of invalidTitles) {
+    const value = fixture({ dev: true, title });
+    assert.equal((await value.run()).allowed, true, `非法标题不应阻塞：${title}`);
+    assert.equal(value.comments.length, 1, `非法标题应产生格式建议：${title}`);
+    assert.match(value.comments[0].body, /branch-policy 格式建议/);
+    assert.doesNotMatch(value.comments[0].body, /检查未通过/);
+  }
+
+  const contentWithDevType = fixture({ title: 'feat(demo): 新增攻略' });
+  assert.equal((await contentWithDevType.run()).allowed, true);
+  assert.equal(contentWithDevType.comments.length, 1);
+  assert.match(contentWithDevType.comments[0].body, /branch-policy 格式建议/);
+  assert.match(contentWithDevType.comments[0].body, /`content` 类型前缀/);
+  assert.doesNotMatch(contentWithDevType.comments[0].body, /检查未通过/);
+
+  const devWithContentType = fixture({ dev: true, title: 'content(demo): 调整脚本' });
+  assert.equal((await devWithContentType.run()).allowed, true);
+  assert.equal(devWithContentType.comments.length, 1);
+  assert.match(devWithContentType.comments[0].body, /branch-policy 格式建议/);
+  assert.match(devWithContentType.comments[0].body, /不应使用 `content` 类型前缀/);
+  assert.doesNotMatch(devWithContentType.comments[0].body, /检查未通过/);
 });
 
 test('格式检查不覆盖或删除人工、其他机器人及正文中引用标记的评论', async () => {

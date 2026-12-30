@@ -1,6 +1,6 @@
 name: 基础设施变更
 description: 分支规则、Actions、Secrets、Project 或仓库设置；目标分支 lane/dev。
-title: "[基础设施] "
+title: "chore(infra): "
 body:
   - type: markdown
     attributes:
@@ -57,4 +57,6 @@ body:
         - label: 我没有直接修改 main 的写入权限、分支保护或 promotion bot。
           required: true
         - label: 我已说明这项改动如何验证、如何回滚。
+          required: true
+        - label: 标题符合 Conventional Commits 格式（如 `ci(scope): 中文描述` 或 `chore(infra): 中文描述`，英文半角冒号加空格）。
           required: true

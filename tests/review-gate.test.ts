@@ -53,7 +53,7 @@ function botPr(overrides: any = {}) {
     number: 7,
     state: 'open',
     user: { id: 9001, login: BOT, type: 'Bot' },
-    title: '[内容] 机器人投稿',
+    title: 'content(demo): 机器人投稿',
     body,
     changed_files: 1,
     head: { ref: 'content/demo', sha: HEAD, repo: { full_name: REPO } },
@@ -67,7 +67,7 @@ function botCommit(overrides: any = {}) {
     sha: HEAD,
     parents: [{}],
     commit: {
-      message: `补充内容\n\nFeishu-Member-Id: ${AUTHOR.memberId}\nFeishu-Member-Name: ${AUTHOR.memberName}`,
+      message: `content(demo): 补充内容\n\nFeishu-Member-Id: ${AUTHOR.memberId}\nFeishu-Member-Name: ${AUTHOR.memberName}`,
       ...overrides,
     },
   };
